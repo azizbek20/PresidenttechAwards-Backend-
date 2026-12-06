@@ -170,3 +170,49 @@ def test_app_lifespan_closes_claude_http_clients(
 
     assert external_http.is_closed
     assert engine_http.is_closed
+
+
+def _external_eye_type() -> Any:
+    from app.analysis.catalog import get_type
+
+    return get_type("external_eye")
+
+
+def test_external_eye_probs_follow_catalogue_order() -> None:
+    from app.analysis.claude_analyzer import external_eye_probs
+
+    atype = _external_eye_type()
+    payload = _payload()
+    payload["findings"].reverse()  # Claude's order must not matter
+    probs = external_eye_probs(payload, atype)
+
+    assert probs is not None
+    assert len(probs) == len(atype.conditions)
+    by_code = {item["code"]: item["probability"] for item in payload["findings"]}
+    assert probs == [by_code[c.code] for c in atype.conditions]
+
+
+def test_external_eye_probs_is_none_for_ungradable_or_non_eye() -> None:
+    from app.analysis.claude_analyzer import external_eye_probs
+
+    atype = _external_eye_type()
+    assert external_eye_probs(_payload(gradable=False), atype) is None
+    other = _payload()
+    other["image_type"] = "other"
+    assert external_eye_probs(other, atype) is None
+
+
+def test_external_eye_risk_comes_from_the_catalogue_not_from_claude() -> None:
+    """Claude labels a low-risk sign 'high': the server verdict must ignore that."""
+    from app.analysis.claude_analyzer import external_eye_probs
+    from app.api.analyze import overall_risk
+
+    atype = _external_eye_type()
+    payload = _payload()
+    for item in payload["findings"]:
+        item["probability"] = 0.6 if item["code"] == "pinguecula" else 0.02
+        item["risk"] = "high"
+    probs = external_eye_probs(payload, atype)
+
+    assert probs is not None
+    assert overall_risk(atype, probs) == "low"  # pinguecula is "low" in the catalogue
