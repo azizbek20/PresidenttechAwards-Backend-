@@ -224,3 +224,19 @@ def test_high_risk_condition_escalates_even_when_not_top() -> None:
     probs[codes.index("melanoma_suspect")] = 0.1
     probs[codes.index("benign_keratosis")] = 0.3
     assert overall_risk(skin, probs) == "low"
+
+
+@pytest.mark.parametrize(("key", "ready"), [("test-key", True), ("", False)])
+def test_external_eye_is_ready_when_the_claude_engine_has_a_key(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, key: str, ready: bool
+) -> None:
+    gen = build_client(
+        monkeypatch, tmp_path, EYE_MODEL_SOURCE="claude", ANTHROPIC_API_KEY=key
+    )
+    client = next(gen)
+    try:
+        types = {t["code"]: t["model_ready"] for t in client.get("/api/v1/analysis/types").json()}
+    finally:
+        gen.close()
+    assert types["external_eye"] is ready
+    assert types["skin"] is False  # still needs skin.onnx on disk
