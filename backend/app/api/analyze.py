@@ -34,7 +34,7 @@ from app.config import get_settings
 from app.core.errors import ApiError
 from app.db import analysis_crud, crud, models
 from app.inference.engine import ModelUnavailable
-from app.storage import local as storage
+import app.storage as storage
 
 if TYPE_CHECKING:
     from app.analysis.claude_analyzer import ClaudeExternalEyeAnalyzer
