@@ -15,7 +15,7 @@ from __future__ import annotations
 import hashlib
 import logging
 from datetime import datetime, timedelta, timezone
-from typing import Any
+from typing import TYPE_CHECKING, Any
 from uuid import uuid4
 
 from fastapi import APIRouter, File, Form, Query, Request, UploadFile
@@ -35,6 +35,9 @@ from app.core.errors import ApiError
 from app.db import analysis_crud, crud, models
 from app.inference.engine import ModelUnavailable
 from app.storage import local as storage
+
+if TYPE_CHECKING:
+    from app.analysis.claude_analyzer import ClaudeExternalEyeAnalyzer
 
 logger = logging.getLogger("eyedetect.analyze")
 
@@ -153,23 +156,28 @@ async def analyze(
         atype.code == "external_eye"
         and settings.eye_model_source == "claude"
     )
+    external_eye_model: ClaudeExternalEyeAnalyzer | None = None
+    analysis_model: analyzers.Analyzer | None = None
+    model_version: str
     if claude_external_eye:
         from app.analysis.claude_analyzer import ClaudeExternalEyeAnalyzer
 
-        model = getattr(request.app.state, "external_eye_analyzer", None)
-        if model is None:
-            model = ClaudeExternalEyeAnalyzer(settings)
-            request.app.state.external_eye_analyzer = model
-        if not model.model_loaded:
+        external_eye_model = getattr(request.app.state, "external_eye_analyzer", None)
+        if external_eye_model is None:
+            external_eye_model = ClaudeExternalEyeAnalyzer(settings)
+            request.app.state.external_eye_analyzer = external_eye_model
+        if not external_eye_model.model_loaded:
             raise ApiError(503, "model_unavailable", _D_MODEL)
+        model_version = external_eye_model.model_version
     else:
         try:
-            model = analyzers.get_analyzer(
+            analysis_model = analyzers.get_analyzer(
                 atype, model_dir=settings.eye_model_dir, mode=settings.eye_mode
             )
         except ModelUnavailable as exc:
             logger.warning("analysis model unavailable for %s: %s", atype.code, exc)
             raise ApiError(503, "model_unavailable", _D_MODEL) from exc
+        model_version = analysis_model.model_version
 
     content_sha256 = hashlib.sha256(raw).hexdigest()
     try:
@@ -203,8 +211,8 @@ async def analyze(
     if report.ok:
         try:
             async with semaphore_for(request.app):
-                if claude_external_eye:
-                    assessment = await model.assess(raw)
+                if external_eye_model is not None:
+                    assessment = await external_eye_model.assess(raw)
                     if not assessment["gradable"] or assessment["image_type"] != "external_eye":
                         risk_level = "ungradable"
                         findings = []
@@ -233,9 +241,12 @@ async def analyze(
                                 "probability": round(float(item["probability"]), 4),
                                 "risk": item["risk"],
                             })
-                        top = atype.conditions
                         top_condition = next(
-                            (candidate for candidate in top if candidate.code == top_code),
+                            (
+                                candidate
+                                for candidate in atype.conditions
+                                if candidate.code == top_code
+                            ),
                             None,
                         )
                         if top_condition is None:
@@ -246,7 +257,9 @@ async def analyze(
                                 risk_level = "high"
                                 break
                 else:
-                    probs = await run_in_threadpool(model.predict, img)
+                    if analysis_model is None:
+                        raise ApiError(503, "model_unavailable", _D_MODEL)
+                    probs = await run_in_threadpool(analysis_model.predict, img)
                     top, probability = analyzers.top_condition(atype, probs)
                     top_code = top.code
                     risk_level = overall_risk(atype, probs)
@@ -272,7 +285,7 @@ async def analyze(
             top_finding=top_code,
             probability=probability,
             findings=findings,
-            model_version=model.model_version,
+            model_version=model_version,
             processed_at=_utc_now(),
         )
     except Exception as exc:
@@ -281,7 +294,7 @@ async def analyze(
 
     logger.info(
         "analysis %s type=%s risk=%s model=%s",
-        analysis_id, atype.code, risk_level, model.model_version,
+        analysis_id, atype.code, risk_level, model_version,
     )
     return AnalyzeResponse.model_validate(wire)
 
