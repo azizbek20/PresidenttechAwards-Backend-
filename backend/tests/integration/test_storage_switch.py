@@ -117,6 +117,18 @@ def test_a_replay_does_not_upload_again(
     assert len(blob_app.fake.calls) == 1
 
 
+def test_analyze_also_stores_in_blob(
+    blob_app: BlobApp, refer_jpeg_bytes: bytes
+) -> None:
+    response = blob_app.client.post(
+        "/api/v1/analyze", files=upload(refer_jpeg_bytes), data={"analysis_type": "oral"}
+    )
+
+    assert response.status_code == 200, response.text
+    assert response.json()["image_url"] == blob_app.fake.results[0].url
+    assert not blob_app.never.exists()
+
+
 # --------------------------------------------------------------------------
 # no local filesystem, no static mounts
 # --------------------------------------------------------------------------
