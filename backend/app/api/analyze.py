@@ -149,13 +149,27 @@ async def analyze(
 
     # Model gate before any state is read or written (same reasoning as C9 in
     # predict.py: a shadow deployment must never replay a stored mock result).
-    try:
-        model = analyzers.get_analyzer(
-            atype, model_dir=settings.eye_model_dir, mode=settings.eye_mode
-        )
-    except ModelUnavailable as exc:
-        logger.warning("analysis model unavailable for %s: %s", atype.code, exc)
-        raise ApiError(503, "model_unavailable", _D_MODEL) from exc
+    claude_external_eye = (
+        atype.code == "external_eye"
+        and settings.eye_model_source == "claude"
+    )
+    if claude_external_eye:
+        from app.analysis.claude_analyzer import ClaudeExternalEyeAnalyzer
+
+        model = getattr(request.app.state, "external_eye_analyzer", None)
+        if model is None:
+            model = ClaudeExternalEyeAnalyzer(settings)
+            request.app.state.external_eye_analyzer = model
+        if not model.model_loaded:
+            raise ApiError(503, "model_unavailable", _D_MODEL)
+    else:
+        try:
+            model = analyzers.get_analyzer(
+                atype, model_dir=settings.eye_model_dir, mode=settings.eye_mode
+            )
+        except ModelUnavailable as exc:
+            logger.warning("analysis model unavailable for %s: %s", atype.code, exc)
+            raise ApiError(503, "model_unavailable", _D_MODEL) from exc
 
     content_sha256 = hashlib.sha256(raw).hexdigest()
     try:
@@ -189,14 +203,59 @@ async def analyze(
     if report.ok:
         try:
             async with semaphore_for(request.app):
-                probs = await run_in_threadpool(model.predict, img)
+                if claude_external_eye:
+                    assessment = await model.assess(raw)
+                    if not assessment["gradable"] or assessment["image_type"] != "external_eye":
+                        risk_level = "ungradable"
+                        findings = []
+                        top_code = None
+                        probability = None
+                    else:
+                        top_code = assessment["top_finding"]
+                        probability = float(assessment["probability"])
+                        findings = []
+                        for item in sorted(
+                            assessment["findings"],
+                            key=lambda finding: float(finding["probability"]),
+                            reverse=True,
+                        ):
+                            condition = next(
+                                (
+                                    candidate
+                                    for candidate in atype.conditions
+                                    if candidate.code == item["code"]
+                                ),
+                                None,
+                            )
+                            findings.append({
+                                "code": item["code"],
+                                "label": condition.label if condition else item["code"],
+                                "probability": round(float(item["probability"]), 4),
+                                "risk": item["risk"],
+                            })
+                        top = atype.conditions
+                        top_condition = next(
+                            (candidate for candidate in top if candidate.code == top_code),
+                            None,
+                        )
+                        if top_condition is None:
+                            raise ApiError(500, "inference_error", _D_INFERENCE)
+                        risk_level = top_condition.risk
+                        for item in findings:
+                            if item["risk"] == "high":
+                                risk_level = "high"
+                                break
+                else:
+                    probs = await run_in_threadpool(model.predict, img)
+                    top, probability = analyzers.top_condition(atype, probs)
+                    top_code = top.code
+                    risk_level = overall_risk(atype, probs)
+                    findings = _findings(atype, probs)
         except Exception as exc:
+            if isinstance(exc, ApiError):
+                raise
             logger.exception("analysis inference failed (%s)", atype.code)
             raise ApiError(500, "inference_error", _D_INFERENCE) from exc
-        top, probability = analyzers.top_condition(atype, probs)
-        top_code = top.code
-        risk_level = overall_risk(atype, probs)
-        findings = _findings(atype, probs)
 
     patient_code = patient_id or crud.generate_patient_code()
     try:

@@ -354,6 +354,7 @@ class ClaudeEngine:
 
     def __init__(self, settings: "Settings", client: Any = None) -> None:
         self._settings = settings
+        self._owns_client = client is None
         # Boot errors, not runtime fallbacks (plan §3.3).
         self._system_prompt = load_system_prompt(settings.prompt_version)
         self._fewshot = fewshot_blocks(settings.prompt_version)
@@ -369,6 +370,10 @@ class ClaudeEngine:
     @property
     def model_version(self) -> str:
         return f"{self._settings.claude_model}/prompt-{self._settings.prompt_version}"
+
+    async def close(self) -> None:
+        if self._owns_client and self._client is not None:
+            await self._client.close()
 
     async def assess(self, jpeg: bytes) -> ClaudePrediction:
         """One Claude call for one image. Raises on every failure."""

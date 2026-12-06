@@ -18,6 +18,11 @@ val localProperties = Properties().apply {
 }
 val backendApiKey: String = localProperties.getProperty("API_KEY") ?: "dev-key-CHANGE-ME"
 val releaseApiUrl: String = localProperties.getProperty("RELEASE_API_URL") ?: ""
+val releaseKeystorePath = localProperties.getProperty("RELEASE_KEYSTORE_FILE").orEmpty()
+val releaseKeystoreFile = releaseKeystorePath.takeIf { it.isNotBlank() }?.let { rootProject.file(it) }
+val releaseKeystorePassword = localProperties.getProperty("RELEASE_KEYSTORE_PASSWORD").orEmpty()
+val releaseKeyAlias = localProperties.getProperty("RELEASE_KEY_ALIAS").orEmpty()
+val releaseKeyPassword = localProperties.getProperty("RELEASE_KEY_PASSWORD").orEmpty()
 
 // Debug backend address. Overridable from local.properties (which is gitignored)
 // so pointing the app at a laptop on the LAN is a config edit, not a source
@@ -78,12 +83,16 @@ kotlin {
             }
         }
         androidMain.dependencies {
+            // Gradle aligns instrumentation dependencies with this runtime; match Espresso 3.7's API 37 requirements.
+            implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.8.1")
+            implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
+            implementation("androidx.concurrent:concurrent-futures:1.2.0")
             implementation(compose.preview)
             implementation("androidx.activity:activity-compose:1.9.0")
             implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.2")
             implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.2")
             implementation("androidx.compose.material3:material3-window-size-class:1.2.1")
-            implementation("androidx.compose.material:material-icons-extended")
+            implementation(compose.materialIconsExtended)
             implementation("io.ktor:ktor-client-okhttp:2.3.12")
 
             // --- CameraX (rasm olish) ---
@@ -161,7 +170,7 @@ val versionSuffix = "-rc1" // reliz nomzodi; yakuniy relizda bo'sh qoldiring
 android {
     buildFeatures { buildConfig = true }
     namespace = "com.eyedetect.ai"
-    compileSdk = 35
+    compileSdk = 36
 
     sourceSets["main"].manifest.srcFile("src/androidMain/AndroidManifest.xml")
     sourceSets["main"].res.srcDirs("src/androidMain/res")
@@ -178,15 +187,26 @@ android {
     defaultConfig {
         applicationId = "com.eyedetect.ai"
         minSdk = 24
-        targetSdk = 34
+        targetSdk = 36
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         versionCode = versionMajor * 10_000 + versionMinor * 100 + versionPatch
         versionName = "$versionMajor.$versionMinor.$versionPatch$versionSuffix"
         buildConfigField("String", "API_BASE_URL", "\"$debugApiUrl\"")
         buildConfigField("String", "API_KEY", "\"$backendApiKey\"")
     }
 
+    signingConfigs {
+        create("release") {
+            storeFile = releaseKeystoreFile ?: rootProject.file("missing-release-upload-key.jks")
+            storePassword = releaseKeystorePassword
+            keyAlias = releaseKeyAlias
+            keyPassword = releaseKeyPassword
+        }
+    }
+
     buildTypes {
         release {
+            signingConfig = signingConfigs.getByName("release")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
@@ -220,6 +240,16 @@ val checkReleaseSecrets = tasks.register("checkReleaseSecrets") {
         check(backendApiKey.isNotBlank() && backendApiKey != "dev-key-CHANGE-ME") {
             "API_KEY local.properties'da o'rnatilmagan (hali placeholder qiymatda)."
         }
+        check(releaseKeystoreFile?.isFile == true) {
+            "RELEASE_KEYSTORE_FILE local.properties'da yo'q yoki fayl topilmadi."
+        }
+        check(
+            releaseKeystorePassword.isNotBlank() &&
+                releaseKeyAlias.isNotBlank() &&
+                releaseKeyPassword.isNotBlank()
+        ) {
+            "Release upload key credentials local.properties'da to'liq o'rnatilmagan."
+        }
     }
 }
 
@@ -234,6 +264,12 @@ afterEvaluate {
 dependencies {
     add("kapt", "androidx.room:room-compiler:2.7.1")
     add("debugImplementation", "androidx.compose.ui:ui-tooling")
+    add("debugImplementation", "androidx.compose.ui:ui-test-manifest:1.8.0-beta01")
+    add("androidTestImplementation", "androidx.compose.ui:ui-test-junit4:1.8.0-beta01")
+    add("androidTestImplementation", "androidx.test.espresso:espresso-core:3.7.0")
+    add("androidTestImplementation", "androidx.test.ext:junit:1.3.0")
+    add("androidTestImplementation", "androidx.test:runner:1.7.0")
+    add("androidTestImplementation", "androidx.test:rules:1.7.0")
 
     // --- Unit testlar (JVM, `./gradlew :composeApp:testDebugUnitTest`) ---
     add("testImplementation", "junit:junit:4.13.2")

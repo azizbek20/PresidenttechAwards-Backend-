@@ -253,7 +253,7 @@
     <string name="analysis_types_subtitle">Which body part are we analysing?</string>
     <string name="analysis_types_note">This is not a diagnosis — only an initial triage. If in doubt, see a doctor.</string>
     <string name="analysis_type_external_eye">External eye</string>
-    <string name="analysis_type_external_eye_sub">Redness, jaundice, eyelid swelling, cataract signs</string>
+    <string name="analysis_type_external_eye_sub">Eyelid, conjunctiva, cornea, pupil, cataract, pterygium, anisocoria and eye alignment signs</string>
     <string name="analysis_type_skin">Skin</string>
     <string name="analysis_type_skin_sub">Moles, spots and signs of skin tumours</string>
     <string name="analysis_type_oral">Oral cavity</string>
@@ -262,6 +262,7 @@
     <string name="analysis_type_nail_sub">Nail colour, shape and fungal signs</string>
     <string name="analysis_tips_title">For a good photo</string>
     <string name="analysis_tip_external_eye">Photograph the eye up close in good light, without flash. Keep the eye fully open and centred.</string>
+    <string name="analysis_claude_consent">This external-eye photo will be sent to the server and may be processed by Claude Vision. This is not a diagnosis; I agree to send the photo.</string>
     <string name="analysis_tip_skin">Photograph the area from 10–15 cm in daylight. Keep the spot centred and avoid shadows.</string>
     <string name="analysis_tip_oral">Open your mouth wide in good light so the tongue and gums are clearly visible.</string>
     <string name="analysis_tip_nail">Photograph nails without polish on a flat surface in daylight.</string>

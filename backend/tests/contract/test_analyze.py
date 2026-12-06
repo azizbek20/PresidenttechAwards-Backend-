@@ -48,6 +48,46 @@ def test_types_catalogue(authed_client: Any) -> None:
         assert t["model_ready"] is False  # no model files in tmp
 
 
+def test_external_eye_catalogue_includes_requested_visible_conditions(authed_client: Any) -> None:
+    r = authed_client.get("/api/v1/analysis/types")
+    external_eye = next(t for t in r.json() if t["code"] == "external_eye")
+    condition_text = " ".join(external_eye["conditions"]).lower()
+    for condition in (
+        "qovoq",
+        "halazion",
+        "blefarit",
+        "kon'yunktivit",
+        "pterigium",
+        "mikroftalm",
+        "glaukoma",
+        "koloboma",
+        "ptoz",
+        "katarakta",
+        "yalpiq",
+        "entropion",
+        "ektropion",
+        "pinguekula",
+        "qon ketishi",
+        "shox parda",
+        "anizokoriya",
+        "strabizm",
+        "nistagm",
+    ):
+        assert condition in condition_text
+
+
+def test_external_eye_claude_schema_has_all_supported_classes() -> None:
+    from app.analysis.claude_analyzer import external_eye_json_schema
+
+    schema = external_eye_json_schema()
+    finding_schema = schema["properties"]["findings"]["items"]
+    code_schema = finding_schema["properties"]["code"]
+    allowed = code_schema["enum"]
+    assert len(allowed) == 21
+    assert allowed[0] == "normal"
+    assert allowed[-1] == "nystagmus"
+
+
 @pytest.mark.parametrize("atype", TYPES)
 def test_every_type_returns_a_full_result(authed_client: Any, atype: str) -> None:
     r = _post(authed_client, _photo(NEUTRAL, seed=hash(atype) % 1000), analysis_type=atype, patient_id="PT-1")

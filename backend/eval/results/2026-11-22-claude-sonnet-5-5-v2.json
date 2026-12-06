@@ -1,0 +1,207 @@
+{
+  "meta": {
+    "model": "claude-sonnet-5-5",
+    "prompt_version": "v2",
+    "model_version": "claude-sonnet-5-5/prompt-v2",
+    "labels": "labels.csv",
+    "split": "test",
+    "limit": 5,
+    "concurrency": 2,
+    "threshold": 0.5,
+    "uncertain_refers": true,
+    "quality_blur_min_var": 8.0,
+    "claude_max_tokens": 4000,
+    "client_max_retries": 0,
+    "price_in_per_mtok": 2.0,
+    "price_out_per_mtok": 10.0,
+    "estimate_usd": 0.29454
+  },
+  "summary": {
+    "n_images": 5,
+    "n_errors": 0,
+    "errors": {},
+    "n_referable": 0,
+    "n_non_referable": 5,
+    "tp": 0,
+    "fn": 0,
+    "fp": 0,
+    "tn": 5,
+    "sensitivity": null,
+    "sensitivity_ci": null,
+    "specificity": 1.0,
+    "specificity_ci": [
+      0.5655085052479191,
+      1.0
+    ],
+    "sensitivity_incl_ungradable": null,
+    "sensitivity_incl_ungradable_ci": null,
+    "specificity_incl_ungradable": 1.0,
+    "specificity_incl_ungradable_ci": [
+      0.5655085052479191,
+      1.0
+    ],
+    "ungradable": 0,
+    "ungradable_rate": 0.0,
+    "ungradable_rate_referable": null,
+    "ungradable_rate_non_referable": 0.0,
+    "grade_confusion": [
+      [
+        5,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    ],
+    "decision_by_true_grade": {
+      "0": {
+        "REFER": 0,
+        "NO_REFER": 5,
+        "UNGRADABLE": 0
+      },
+      "1": {
+        "REFER": 0,
+        "NO_REFER": 0,
+        "UNGRADABLE": 0
+      },
+      "2": {
+        "REFER": 0,
+        "NO_REFER": 0,
+        "UNGRADABLE": 0
+      },
+      "3": {
+        "REFER": 0,
+        "NO_REFER": 0,
+        "UNGRADABLE": 0
+      },
+      "4": {
+        "REFER": 0,
+        "NO_REFER": 0,
+        "UNGRADABLE": 0
+      }
+    },
+    "non_fundus_n": 0,
+    "non_fundus_rejected": 0,
+    "non_fundus_rejection_rate": null,
+    "non_fundus_not_rejected": [],
+    "claude_calls": 5,
+    "latency_p50_ms": 4244.094600000608,
+    "latency_p95_ms": 5562.785079999776,
+    "mean_input_tokens": 9930.0,
+    "mean_output_tokens": 281.6,
+    "cost_total_usd": 0.11338,
+    "cost_per_scan_usd": 0.022675999999999998
+  },
+  "pass_bar": {
+    "criteria": {
+      "referable_scored>=100": false,
+      "non_referable_scored>=100": false,
+      "sensitivity>=0.90": false,
+      "specificity>=0.80": true,
+      "non_fundus_all_ungradable": false,
+      "no_errors": true,
+      "held_out_split": true
+    },
+    "passed": false
+  },
+  "images": [
+    {
+      "image": "IDRiD_029.jpg",
+      "kind": "fundus",
+      "true_grade": 0,
+      "decision": "NO_REFER",
+      "pred_grade": 0,
+      "image_type": "fundus",
+      "quality_ok": true,
+      "called_claude": true,
+      "latency_ms": 5619.433599999866,
+      "input_tokens": 9930,
+      "output_tokens": 292,
+      "error": null
+    },
+    {
+      "image": "IDRiD_030.jpg",
+      "kind": "fundus",
+      "true_grade": 0,
+      "decision": "NO_REFER",
+      "pred_grade": 0,
+      "image_type": "fundus",
+      "quality_ok": true,
+      "called_claude": true,
+      "latency_ms": 5336.190999999417,
+      "input_tokens": 9930,
+      "output_tokens": 279,
+      "error": null
+    },
+    {
+      "image": "IDRiD_037.jpg",
+      "kind": "fundus",
+      "true_grade": 0,
+      "decision": "NO_REFER",
+      "pred_grade": 0,
+      "image_type": "fundus",
+      "quality_ok": true,
+      "called_claude": true,
+      "latency_ms": 3595.888699999705,
+      "input_tokens": 9930,
+      "output_tokens": 268,
+      "error": null
+    },
+    {
+      "image": "IDRiD_038.jpg",
+      "kind": "fundus",
+      "true_grade": 0,
+      "decision": "NO_REFER",
+      "pred_grade": 0,
+      "image_type": "fundus",
+      "quality_ok": true,
+      "called_claude": true,
+      "latency_ms": 4244.094600000608,
+      "input_tokens": 9930,
+      "output_tokens": 283,
+      "error": null
+    },
+    {
+      "image": "IDRiD_039.jpg",
+      "kind": "fundus",
+      "true_grade": 0,
+      "decision": "NO_REFER",
+      "pred_grade": 0,
+      "image_type": "fundus",
+      "quality_ok": true,
+      "called_claude": true,
+      "latency_ms": 2981.1508000002505,
+      "input_tokens": 9930,
+      "output_tokens": 286,
+      "error": null
+    }
+  ]
+}

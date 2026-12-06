@@ -124,6 +124,34 @@ QUALITY_BLUR_MIN_VAR=8.0 uvicorn app.main:app --port 8000
 `skin.onnx` is picked up automatically from `<EYE_MODEL_DIR>/analysis/`;
 external eye, oral and nail stay on the demo mock (no licence-clean data).
 
+## 3. External-eye conditions — `backend/models/analysis/external_eye.onnx`
+
+The external-eye catalogue has 21 visible screening classes: normal,
+conjunctivitis, blepharitis, scleral icterus, eyelid disorder, chalazion,
+hordeolum, entropion, ectropion, cataract, pterygium, pinguecula,
+subconjunctival hemorrhage, corneal opacity, microphthalmia, glaucoma signs,
+coloboma, ptosis, anisocoria, strabismus, and nystagmus.
+
+The data pipeline is ready, but no clinical model is enabled until a consented,
+expert-labelled and independently validated dataset exists:
+
+```bash
+python training/prepare_external_eye.py \
+  --data <data>/external_eye \
+  --manifest <data>/external_eye_annotations.csv
+
+python training/train_external_eye.py \
+  --data <data>/external_eye \
+  --out <run>/external_eye
+
+cp <run>/external_eye/external_eye.onnx backend/models/analysis/
+```
+
+Read `training/EXTERNAL_EYE_DATASET_SPEC.md` before collecting or annotating
+images. The prepared dataset must use patient-level splits and at least two
+ophthalmology reviewers for adjudicated labels. A successful training run alone
+does not establish clinical validity.
+
 ## Environment
 
 Training uses a separate CUDA venv (the backend pins CPU torch 2.3):
