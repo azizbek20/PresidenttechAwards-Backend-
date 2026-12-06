@@ -121,6 +121,7 @@
     <string name="result_share_button">Поделиться</string>
     <string name="result_find_doctor_button">Найти офтальмолога рядом</string>
     <string name="result_find_doctor_query">офтальмолог</string>
+    <string name="result_model_cloud_api">Облачный vision-ИИ (API)</string>
     <string name="result_share_chooser_title">Поделиться результатом</string>
     <string name="result_share_text">%1$s — результат скрининга\n\nПациент: %2$s\nГлаз: %3$s\nРешение: %4$s\nВероятность referable DR: %5$s\nСтепень ICDR: %6$s\nДата: %7$s\n\n%8$s</string>
 
@@ -252,7 +253,7 @@
     <string name="analysis_types_subtitle">Фото какого органа анализируем?</string>
     <string name="analysis_types_note">Это не диагноз — только первичная сортировка. При сомнениях обратитесь к врачу.</string>
     <string name="analysis_type_external_eye">Наружный глаз</string>
-    <string name="analysis_type_external_eye_sub">Покраснение, желтушность, отёк век, признаки катаракты</string>
+    <string name="analysis_type_external_eye_sub">Веки, конъюнктива, роговица, зрачок, катаракта, птеригиум, анизокория и отклонение глаз</string>
     <string name="analysis_type_skin">Кожа</string>
     <string name="analysis_type_skin_sub">Родинки, пятна и признаки опухолей кожи</string>
     <string name="analysis_type_oral">Полость рта</string>
@@ -261,6 +262,7 @@
     <string name="analysis_type_nail_sub">Цвет, форма ногтей и признаки грибка</string>
     <string name="analysis_tips_title">Для хорошего фото</string>
     <string name="analysis_tip_external_eye">Снимайте глаз крупно, при хорошем освещении, без вспышки. Глаз полностью открыт и в центре кадра.</string>
+    <string name="analysis_claude_consent">Фото наружного глаза будет отправлено на сервер и может обрабатываться Claude Vision. Это не диагноз; я согласен(-на) отправить фото.</string>
     <string name="analysis_tip_skin">Снимайте участок кожи с 10–15 см при дневном свете. Пятно в центре, без теней.</string>
     <string name="analysis_tip_oral">Широко откройте рот при хорошем освещении, чтобы язык и дёсны были хорошо видны.</string>
     <string name="analysis_tip_nail">Снимайте ногти без лака на ровной поверхности при дневном свете.</string>

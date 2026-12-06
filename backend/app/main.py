@@ -110,6 +110,10 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     await run_in_threadpool(db_base.init_db)
 
     app.state.engine = get_engine(settings)
+    if settings.eye_model_source == "claude":
+        from app.analysis.claude_analyzer import ClaudeExternalEyeAnalyzer
+
+        app.state.external_eye_analyzer = ClaudeExternalEyeAnalyzer(settings)
     # Built inside the running loop so the semaphore binds to it.
     app.state.infer_sem = asyncio.Semaphore(settings.inference_concurrency)
     logger.info(
@@ -119,7 +123,17 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         getattr(app.state.engine, "model_loaded", False),
         settings.inference_concurrency,
     )
-    yield
+    try:
+        yield
+    finally:
+        analyzer = getattr(app.state, "external_eye_analyzer", None)
+        try:
+            if analyzer is not None:
+                await analyzer.close()
+        finally:
+            close_engine = getattr(app.state.engine, "close", None)
+            if close_engine is not None:
+                await close_engine()
 
 
 def _db_ok() -> bool:

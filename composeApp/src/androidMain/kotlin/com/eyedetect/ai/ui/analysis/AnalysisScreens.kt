@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -26,6 +27,7 @@ import androidx.compose.material.icons.automirrored.filled.HelpOutline
 import androidx.compose.material.icons.filled.WarningAmber
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -45,7 +47,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -145,12 +149,14 @@ fun AnalysisCaptureScreen(vm: AnalysisViewModel, onAnalyze: () -> Unit, onBack: 
     val ui = typeUi(type)
 
     var pendingCapture by rememberSaveable { mutableStateOf<String?>(null) }
+    var externalEyeConsent by rememberSaveable(type) { mutableStateOf(false) }
     var permissionDenied by remember { mutableStateOf(false) }
 
     val takePicture = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
         val uri = pendingCapture?.let(Uri::parse)
         pendingCapture = null
         if (ok && uri != null) {
+            externalEyeConsent = false
             vm.analyze(uri)
             onAnalyze()
         }
@@ -168,6 +174,7 @@ fun AnalysisCaptureScreen(vm: AnalysisViewModel, onAnalyze: () -> Unit, onBack: 
     }
     val gallery = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri != null) {
+            externalEyeConsent = false
             vm.analyze(uri)
             onAnalyze()
         }
@@ -202,10 +209,30 @@ fun AnalysisCaptureScreen(vm: AnalysisViewModel, onAnalyze: () -> Unit, onBack: 
                     Text(stringResource(ui.tip), style = MaterialTheme.typography.bodyMedium)
                 }
             }
+            if (type == AnalysisTypes.EXTERNAL_EYE) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("external_eye_consent")
+                        .toggleable(
+                            value = externalEyeConsent,
+                            role = Role.Checkbox,
+                            onValueChange = { externalEyeConsent = it },
+                        ),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Checkbox(checked = externalEyeConsent, onCheckedChange = null)
+                    Text(
+                        text = stringResource(R.string.analysis_claude_consent),
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                }
+            }
             if (permissionDenied) WarningBanner(stringResource(R.string.analysis_camera_denied))
         }
         PrimaryButton(
             text = stringResource(R.string.analysis_take_photo),
+            enabled = type != AnalysisTypes.EXTERNAL_EYE || externalEyeConsent,
             onClick = {
                 val granted = ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) ==
                     PackageManager.PERMISSION_GRANTED
@@ -214,6 +241,7 @@ fun AnalysisCaptureScreen(vm: AnalysisViewModel, onAnalyze: () -> Unit, onBack: 
         )
         SecondaryButton(
             text = stringResource(R.string.analysis_pick_gallery),
+            enabled = type != AnalysisTypes.EXTERNAL_EYE || externalEyeConsent,
             onClick = { gallery.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
         )
     }
@@ -340,7 +368,7 @@ private fun AnalysisResultContent(result: AnalyzeResponse, imageUri: Uri?) {
             DetailRow(stringResource(R.string.analysis_detail_patient), result.patientId)
             if (result.bodySite.isNotBlank()) DetailRow(stringResource(R.string.analysis_body_site_label), result.bodySite)
             DetailRow(stringResource(R.string.analysis_detail_quality), qualityLabel(result.quality))
-            DetailRow(stringResource(R.string.analysis_detail_model), result.modelVersion)
+            DetailRow(stringResource(R.string.analysis_detail_model), com.eyedetect.ai.ui.components.modelDisplayName(result.modelVersion))
         }
     }
     DisclaimerText(result.disclaimer)
