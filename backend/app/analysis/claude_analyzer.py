@@ -65,6 +65,18 @@ class ClaudeExternalEyeOutputError(RuntimeError):
     pass
 
 
+def external_eye_probs(assessment: dict[str, Any], atype: Any) -> list[float] | None:
+    """Claude's per-code probabilities in catalogue order, or None if not gradable.
+
+    Claude's own per-finding ``risk`` is ignored: the verdict is computed on the
+    server from the catalogue, exactly like the ONNX analyzers.
+    """
+    if not assessment["gradable"] or assessment["image_type"] != "external_eye":
+        return None
+    by_code = {item["code"]: float(item["probability"]) for item in assessment["findings"]}
+    return [by_code[c.code] for c in atype.conditions]
+
+
 def _close_schema(node: Any, defs: dict[str, Any]) -> Any:
     if isinstance(node, list):
         return [_close_schema(item, defs) for item in node]

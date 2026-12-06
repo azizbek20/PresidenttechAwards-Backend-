@@ -211,64 +211,25 @@ async def analyze(
     if report.ok:
         try:
             async with semaphore_for(request.app):
+                probs: list[float] | None
                 if external_eye_model is not None:
-                    assessment = await external_eye_model.assess(raw)
-                    if not assessment["gradable"] or assessment["image_type"] != "external_eye":
-                        risk_level = "ungradable"
-                        findings = []
-                        top_code = None
-                        probability = None
-                    else:
-                        top_code = assessment["top_finding"]
-                        probability = float(assessment["probability"])
-                        findings = []
-                        for item in sorted(
-                            assessment["findings"],
-                            key=lambda finding: float(finding["probability"]),
-                            reverse=True,
-                        ):
-                            condition = next(
-                                (
-                                    candidate
-                                    for candidate in atype.conditions
-                                    if candidate.code == item["code"]
-                                ),
-                                None,
-                            )
-                            findings.append({
-                                "code": item["code"],
-                                "label": condition.label if condition else item["code"],
-                                "probability": round(float(item["probability"]), 4),
-                                "risk": item["risk"],
-                            })
-                        top_condition = next(
-                            (
-                                candidate
-                                for candidate in atype.conditions
-                                if candidate.code == top_code
-                            ),
-                            None,
-                        )
-                        if top_condition is None:
-                            raise ApiError(500, "inference_error", _D_INFERENCE)
-                        risk_level = top_condition.risk
-                        for item in findings:
-                            if item["risk"] == "high":
-                                risk_level = "high"
-                                break
+                    from app.analysis.claude_analyzer import external_eye_probs
+
+                    probs = external_eye_probs(await external_eye_model.assess(raw), atype)
                 else:
                     if analysis_model is None:
                         raise ApiError(503, "model_unavailable", _D_MODEL)
                     probs = await run_in_threadpool(analysis_model.predict, img)
-                    top, probability = analyzers.top_condition(atype, probs)
-                    top_code = top.code
-                    risk_level = overall_risk(atype, probs)
-                    findings = _findings(atype, probs)
         except Exception as exc:
             if isinstance(exc, ApiError):
                 raise
             logger.exception("analysis inference failed (%s)", atype.code)
             raise ApiError(500, "inference_error", _D_INFERENCE) from exc
+        if probs is not None:  # None: Claude judged the photo ungradable / not an eye
+            top, probability = analyzers.top_condition(atype, probs)
+            top_code = top.code
+            risk_level = overall_risk(atype, probs)
+            findings = _findings(atype, probs)
 
     patient_code = patient_id or crud.generate_patient_code()
     try:
