@@ -108,7 +108,11 @@ private fun ScreenTitle(title: String, subtitle: String? = null, onBack: (() -> 
 //  1. Tahlil turini tanlash
 // =====================================================================
 @Composable
-fun AnalysisTypeScreen(onSelect: (String) -> Unit, onBack: () -> Unit) {
+fun AnalysisTypeScreen(
+    readyTypes: Set<String>?,
+    onSelect: (String) -> Unit,
+    onBack: () -> Unit,
+) {
     Column(
         modifier = Modifier.fillMaxSize().padding(Spacing.xl).verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(Spacing.lg),
@@ -118,7 +122,7 @@ fun AnalysisTypeScreen(onSelect: (String) -> Unit, onBack: () -> Unit) {
             stringResource(R.string.analysis_types_subtitle),
             onBack,
         )
-        AnalysisTypes.ALL.forEach { code ->
+        AnalysisTypes.ALL.filter { readyTypes == null || it in readyTypes }.forEach { code ->
             val ui = typeUi(code)
             MenuCard(
                 title = stringResource(ui.title),

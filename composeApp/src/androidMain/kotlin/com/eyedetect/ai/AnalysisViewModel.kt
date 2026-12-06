@@ -58,7 +58,24 @@ class AnalysisViewModel @JvmOverloads constructor(
     private val _uploadProgress = MutableStateFlow<Float?>(null)
     val uploadProgress: StateFlow<Float?> = _uploadProgress.asStateFlow()
 
+    /** Serverda tayyor turlar; null = hali noma'lum yoki so'rov xato (unda hammasi ko'rsatiladi). */
+    private val _readyTypes = MutableStateFlow<Set<String>?>(null)
+    val readyTypes: StateFlow<Set<String>?> = _readyTypes.asStateFlow()
+
     private var job: Job? = null
+
+    fun loadReadyTypes() {
+        viewModelScope.launch {
+            try {
+                _readyTypes.value = api.readyTypes()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // Oflayn bo'lsa turlarni yashirmaymiz: server baribir 503 bilan himoya qiladi.
+                _readyTypes.value = null
+            }
+        }
+    }
 
     fun selectType(code: String) {
         // Tana qismi faqat teri uchun so'raladi; boshqa turga o'tilganda eski qiymat
