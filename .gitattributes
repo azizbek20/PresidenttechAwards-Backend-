@@ -14,5 +14,4 @@ gradlew.bat text eol=crlf
 *.jpg binary
 *.apk binary
 *.dex binary
-*.onnx binary
 graphify-out/graph.json merge=graphify
