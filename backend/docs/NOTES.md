@@ -386,3 +386,7 @@ The app's log lines are now one JSON object per line, written from an allowlist 
 ## Owner review for model behaviour (2026-12-07)
 
 `.github/CODEOWNERS` makes the owner the code owner of the prompts, the few-shot images, the two Claude adapters, `decision.py`, `catalog.py`, `config.py` and the CODEOWNERS file itself. A branch ruleset on `main` requires a pull request with code-owner review and **0** other approvals, so only PRs that touch those files wait for the owner. Admins can bypass. Side effect: nobody without the admin role can push to `main` directly any more.
+
+## Prompt decision rule (2026-12-07)
+
+The owner approved the v1-vs-v2 decision rule before any v1 result existed: `docs/PROMPT_DECISION_RULE.md`. In short: strict counting (UNGRADABLE and errors count as failures), any non-fundus control not UNGRADABLE disqualifies a prompt, higher strict sensitivity wins unless it costs 4 or more of the 39 non-referable images (more than 10 points of specificity), then specificity, ungradable rate, and v2 break ties. The v1 run itself is billed and still needs the owner's go-ahead.
