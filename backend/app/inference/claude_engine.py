@@ -63,7 +63,15 @@ _EXIF_ORIENTATION = 0x0112
 
 
 class ClaudeOutputError(RuntimeError):
-    """Claude answered, but not with an assessment we may turn into a verdict."""
+    """Claude answered, but not with an assessment we may turn into a verdict.
+
+    ``outcome`` names the kind for the ``claude_call`` log line
+    (app/inference/claude_log.py): the message is never logged.
+    """
+
+    def __init__(self, message: str, *, outcome: str = "invalid_output") -> None:
+        super().__init__(message)
+        self.outcome = outcome
 
 
 def load_system_prompt(prompt_version: str) -> str:
@@ -378,7 +386,9 @@ class ClaudeEngine:
     async def assess(self, jpeg: bytes) -> ClaudePrediction:
         """One Claude call for one image. Raises on every failure."""
         if self._client is None:  # predict.py's 3c gate normally stops this first
-            raise ClaudeOutputError("ANTHROPIC_API_KEY is not configured")
+            raise ClaudeOutputError(
+                "ANTHROPIC_API_KEY is not configured", outcome="not_configured"
+            )
         # Pillow decode/resize/re-encode is CPU work: keep it off the event loop.
         prepared = await asyncio.to_thread(prepare_jpeg, jpeg)
         image = base64.standard_b64encode(prepared).decode("ascii")
@@ -405,7 +415,9 @@ class ClaudeEngine:
 
         stop_reason = response.get("stop_reason")
         if stop_reason in ("refusal", "max_tokens"):
-            raise ClaudeOutputError(f"unusable answer: stop_reason={stop_reason}")
+            raise ClaudeOutputError(
+                f"unusable answer: stop_reason={stop_reason}", outcome=str(stop_reason)
+            )
         text = next(
             (
                 b.get("text")

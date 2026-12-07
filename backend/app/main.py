@@ -43,6 +43,7 @@ from app.api.deps import engine_for, require_api_key
 from app.config import get_settings
 from app.core.errors import register_handlers
 from app.core.limits import MaxBodySizeMiddleware
+from app.core.observability import JsonLineFormatter, RequestLogMiddleware
 from app.core.rate_limit import RateLimitMiddleware
 from app.core.security import warn_if_no_admin_key, warn_if_unprotected
 from app.inference.engine import get_engine
@@ -90,12 +91,15 @@ def configure_logging() -> None:
     log = logging.getLogger("eyedetect")
     log.setLevel(logging.INFO)
     log.propagate = not os.getenv("VERCEL")
-    if any(handler.name == _LOG_HANDLER_NAME for handler in log.handlers):
-        return
-    handler = _CurrentStdoutHandler()
-    handler.name = _LOG_HANDLER_NAME
-    handler.setFormatter(logging.Formatter("%(levelname)s %(name)s %(message)s"))
-    log.addHandler(handler)
+    handler = next((h for h in log.handlers if h.name == _LOG_HANDLER_NAME), None)
+    if handler is None:
+        handler = _CurrentStdoutHandler()
+        handler.name = _LOG_HANDLER_NAME
+        log.addHandler(handler)
+    # One JSON object per line, from an allowlist (app/core/observability.py).
+    # Set on every call: the formatter must read the request context of the
+    # observability module this app was built with (tests re-import app.*).
+    handler.setFormatter(JsonLineFormatter())
 
 
 @asynccontextmanager
@@ -116,12 +120,27 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         app.state.external_eye_analyzer = ClaudeExternalEyeAnalyzer(settings)
     # Built inside the running loop so the semaphore binds to it.
     app.state.infer_sem = asyncio.Semaphore(settings.inference_concurrency)
+    model_loaded = bool(getattr(app.state.engine, "model_loaded", False))
     logger.info(
         "started mode=%s source=%s model_loaded=%s concurrency=%s",
         settings.eye_mode,
         settings.eye_model_source,
-        getattr(app.state.engine, "model_loaded", False),
+        model_loaded,
         settings.inference_concurrency,
+        extra={
+            "event": "startup",
+            "fields": {
+                "mode": settings.eye_mode,
+                "source": settings.eye_model_source,
+                "model_loaded": model_loaded,
+                "concurrency": settings.inference_concurrency,
+                "git_sha": (os.getenv("VERCEL_GIT_COMMIT_SHA") or "")[:12] or None,
+                "region": os.getenv("VERCEL_REGION") or None,
+                "prompt_version": settings.prompt_version,
+                "claude_model": settings.claude_model,
+                "blur_min_var": settings.quality_blur_min_var,
+            },
+        },
     )
     try:
         yield
@@ -232,6 +251,10 @@ def create_app() -> FastAPI:
         allow_headers=["*"],
         allow_credentials=False,
     )
+
+    # Registered LAST, so it is the OUTERMOST middleware: the 413 and 429
+    # rejects above are logged too. One `request` line per HTTP request.
+    app.add_middleware(RequestLogMiddleware)
 
     api = APIRouter(prefix=API_PREFIX, dependencies=[Depends(require_api_key)])
     api.include_router(predict_api.router, tags=["predict"])

@@ -62,7 +62,11 @@ class ExternalEyeAssessment(BaseModel):
 
 
 class ClaudeExternalEyeOutputError(RuntimeError):
-    pass
+    """Like ``ClaudeOutputError``: ``outcome`` is logged, the message is not."""
+
+    def __init__(self, message: str, *, outcome: str = "invalid_output") -> None:
+        super().__init__(message)
+        self.outcome = outcome
 
 
 def external_eye_probs(assessment: dict[str, Any], atype: Any) -> list[float] | None:
@@ -159,8 +163,17 @@ class ClaudeExternalEyeAnalyzer:
             await self._client.close()
 
     async def assess(self, raw_jpeg: bytes) -> dict[str, Any]:
+        assessment, _ = await self.assess_with_usage(raw_jpeg)
+        return assessment
+
+    async def assess_with_usage(
+        self, raw_jpeg: bytes
+    ) -> tuple[dict[str, Any], dict[str, int]]:
+        """The assessment, and ``input_tokens`` / ``output_tokens`` for the log."""
         if not self.model_loaded or self._client is None:
-            raise ClaudeExternalEyeOutputError("ANTHROPIC_API_KEY is not configured")
+            raise ClaudeExternalEyeOutputError(
+                "ANTHROPIC_API_KEY is not configured", outcome="not_configured"
+            )
 
         prepared = await asyncio.to_thread(prepare_jpeg, raw_jpeg)
         image = base64.standard_b64encode(prepared).decode("ascii")
@@ -189,9 +202,10 @@ class ClaudeExternalEyeAnalyzer:
         response = await self._client.create_message(
             body, timeout=self._settings.claude_timeout_s
         )
-        if response.get("stop_reason") in ("refusal", "max_tokens"):
+        stop_reason = response.get("stop_reason")
+        if stop_reason in ("refusal", "max_tokens"):
             raise ClaudeExternalEyeOutputError(
-                f"unusable answer: stop_reason={response.get('stop_reason')}"
+                f"unusable answer: stop_reason={stop_reason}", outcome=str(stop_reason)
             )
         text = next(
             (
@@ -223,4 +237,16 @@ class ClaudeExternalEyeAnalyzer:
                 raise ClaudeExternalEyeOutputError("top_finding does not match the highest probability")
             if abs(top.probability - assessment.probability) > 0.01:
                 raise ClaudeExternalEyeOutputError("probability does not match top_finding")
-        return assessment.model_dump(mode="python")
+        usage = response.get("usage") or {}
+        tokens = {
+            "input_tokens": sum(
+                int(usage.get(k) or 0)
+                for k in (
+                    "input_tokens",
+                    "cache_read_input_tokens",
+                    "cache_creation_input_tokens",
+                )
+            ),
+            "output_tokens": int(usage.get("output_tokens") or 0),
+        }
+        return assessment.model_dump(mode="python"), tokens
