@@ -68,7 +68,6 @@
     <string name="result_header">Результат · %1$s</string>
     <string name="result_unknown_patient">—</string>
     <string name="result_ungradable_warning">Это НЕ означает \"болезни нет\". Качество снимка низкое — переснимите или направьте к специалисту.</string>
-    <string name="result_offline_warning">⚡ Офлайн-результат ИИ: интернета нет, поэтому результат получен ограниченной моделью на устройстве. Снимок поставлен в очередь и будет перепроверен на сервере после восстановления связи.</string>
     <string name="result_new_photo">Ещё один снимок</string>
     <string name="result_ungradable">Невозможно оценить</string>
     <string name="result_confidence">ВЕРОЯТНОСТЬ REFERABLE DR</string>

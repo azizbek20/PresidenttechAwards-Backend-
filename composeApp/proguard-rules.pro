@@ -47,6 +47,4 @@
 -dontwarn com.google.mlkit.**
 -keep class com.google.mediapipe.** { *; }
 -dontwarn com.google.mediapipe.**
--keep class org.tensorflow.lite.** { *; }
--dontwarn org.tensorflow.lite.**
 -dontwarn javax.annotation.**

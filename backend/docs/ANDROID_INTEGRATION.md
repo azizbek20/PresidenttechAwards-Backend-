@@ -227,9 +227,7 @@ Must-do before real patients:
 4. **The "ISHONCH %" label is misleading.** `probability` is the probability of *referable DR*. A healthy eye returns e.g. `0.06`, and "ISHONCH 6%" reads as "6% confident", the opposite of the meaning. Relabel it `Referable DR ehtimoli`, or show `1 − probability` under an explicitly named confidence label.
 5. **`quality`:** map the raw `good` / `poor` to Uzbek text.
 6. **Heatmap card:** hide it when `heatmap_url` is null, which is now always.
-7. **Offline TFLite model:**
-   - Its origin and accuracy are unknown, and it refers at grade > 0 while the server refers at grade ≥ 2.
-   - Offline, show "queued for server check". **Never show a green `NO_REFER`** from it. The app does this (`offlineUiState()`): an offline `NO_REFER` shows as queued, and only an offline `REFER` is shown.
+7. **Offline:** the app shows only "queued for server check"; the on-device TFLite model (unknown origin and accuracy) was removed on 2026-12-07, so no verdict is ever shown offline.
 8. **`/analyses` history:** admin-only, the app must not call it (§7). Show only `/analyze` types whose `model_ready` is true (§7).
 9. **Privacy:** set `allowBackup="false"` (or `dataExtractionRules`), and **encrypt the Room database** (SQLCipher or a `MasterKey`-derived passphrase). Until this lands: synthetic or consented data only.
 10. **Retry:** resend the same retained bytes with the same `patient_id` and `eye` (or the same `Idempotency-Key`). Client timeout 30 s.
