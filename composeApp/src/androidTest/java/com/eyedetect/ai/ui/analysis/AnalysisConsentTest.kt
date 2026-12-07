@@ -62,10 +62,5 @@ class AnalysisConsentTest {
             bodySite: String?,
             onProgress: ((Float) -> Unit)?,
         ): AnalyzeResponse = error("Not expected in this consent test")
-
-        override suspend fun history(
-            patientId: String?,
-            limit: Int,
-        ): List<AnalyzeResponse> = emptyList()
     }
 }

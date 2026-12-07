@@ -69,8 +69,6 @@ interface AnalysisApi {
         bodySite: String?,
         onProgress: ((Float) -> Unit)? = null,
     ): AnalyzeResponse
-
-    suspend fun history(patientId: String? = null, limit: Int = 50): List<AnalyzeResponse>
 }
 
 class KtorAnalysisApi(
@@ -108,13 +106,4 @@ class KtorAnalysisApi(
         client.get("${baseUrl()}api/v1/analysis/types").body<List<AnalysisTypeInfo>>()
             .filter { it.modelReady }
             .mapTo(mutableSetOf()) { it.code }
-
-    override suspend fun history(patientId: String?, limit: Int): List<AnalyzeResponse> {
-        return client.get("${baseUrl()}api/v1/analyses") {
-            url {
-                parameters.append("limit", limit.toString())
-                patientId?.takeIf { it.isNotBlank() }?.let { parameters.append("patient_id", it) }
-            }
-        }.body()
-    }
 }
