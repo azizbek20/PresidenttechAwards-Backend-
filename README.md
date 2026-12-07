@@ -1,81 +1,52 @@
-# EYE DETECT AI — Android ilova (Kotlin + Compose + CameraX)
+# EYE DETECT AI
 
-DR skrining demo mobil qismi: kamera bilan fundus rasm olish → backendga yuborish →
-svetofor natijasi (🔴/🟢/⚪) + ishonch % + Grad-CAM heatmap ko'rsatish.
+Ko'z tubi rasmi orqali diabetik retinopatiya (DR) skriningi: telefon rasmni oladi, backend uni
+baholaydi (ICDR 0–4) va ilova svetofor natijasini ko'rsatadi (🔴 yo'naltirish / 🟢 yo'q / ⚪ baholab
+bo'lmadi). Qo'shimcha: tashqi ko'z tahlili, ko'z mashqlari, Pomodoro va 20-20-20 eslatmasi.
 
-> **Skelet eslatmasi:** bu ishlaydigan skelet — asosiy zanjir tayyor, ustiga qurasiz.
+> Bu skrining vositasi, tashxis emas. DR modeli loyihaning o'z aniqlik talabidan hali o'tmagan;
+> har bir natijani oftalmolog tasdiqlaydi.
 
-## Papka tuzilishi
+| Papka | Nima | Batafsil |
+|---|---|---|
+| `composeApp/` | Android ilova: Kotlin Multiplatform + Jetpack Compose, CameraX, Ktor, Room + SQLCipher, WorkManager, MediaPipe, TFLite | shu fayl |
+| `backend/` | FastAPI backend, Vercel'da: Claude vision (xom HTTP, SDK'siz), Vercel Blob, Postgres | [backend/README.md](backend/README.md), [Android integratsiya qo'llanmasi](backend/docs/ANDROID_INTEGRATION.md) |
+| `training/` | DR va teri modellarini o'qitish/baholash (alohida CUDA venv) | [training/README.md](training/README.md) |
 
-```
-android/
-├── settings.gradle.kts
-├── build.gradle.kts                 # root plaginlar
-├── gradle.properties
-└── app/
-    ├── build.gradle.kts             # <-- API_BASE_URL local.properties'dan o'qiladi
-    ├── proguard-rules.pro
-    └── src/main/
-        ├── AndroidManifest.xml      # CAMERA + INTERNET ruxsatlari
-        ├── res/values/…             # strings, themes
-        └── java/com/eyedetect/ai/
-            ├── MainActivity.kt      # 3 ekran navigatsiyasi
-            ├── ScreeningViewModel.kt# yuborish logikasi + UI holati
-            ├── data/
-            │   ├── ApiService.kt    # Retrofit endpoint (POST /predict)
-            │   ├── ApiClient.kt     # Retrofit/OkHttp sozlamasi
-            │   └── PredictResponse.kt# API kontrakti (javob modeli)
-            └── ui/
-                ├── PatientScreen.kt # bemor ID + ko'z
-                ├── CameraScreen.kt  # CameraX + galereya zaxira
-                └── ResultScreen.kt  # svetofor + heatmap
-```
+## Ilova imkoniyatlari
+
+- **DR skriningi:** bemor ID + ko'z → kamera yoki galereya → server natijasi (qaror, referable DR
+  ehtimoli, ICDR daraja). REFER bo'lsa "oftalmolog topish" tugmasi; natijani ulashish.
+- **Oflayn:** internet yo'q bo'lsa rasm navbatga qo'yiladi va keyin avtomatik yuboriladi. Qurilmadagi
+  TFLite modeli faqat REFER'ni ko'rsatadi; yashil NO_REFER hech qachon oflayn ko'rsatilmaydi.
+- **Tarix:** qurilmada, shifrlangan (SQLCipher) bazada.
+- **Boshqa tahlillar:** tur tanlash ekrani faqat serverda modeli tayyor (`model_ready`) turlarni
+  ko'rsatadi. Hozir production'da faqat tashqi ko'z (Claude, aniqligi baholanmagan).
+- **Ko'z mashqlari:** nuqtani kuzatish, yaqin-uzoq fokus, pilpirash + palming; 20-20-20 eslatmasi va
+  Pomodoro fonda (WorkManager) ishlaydi.
+- Til: o'zbek (asosiy), rus, ingliz.
 
 ## Ishga tushirish
 
-1. **Android Studio** (Giraffe yoki yangiroq) da `android/` papkasini oching.
-   Studio Gradle wrapper va SDK'larni avtomatik sozlaydi/yuklaydi.
-   *(CLI'da qurish uchun avval `gradle wrapper` bilan wrapper yarating.)*
-
-2. **Backend manzilini sozlang** — `local.properties` (repo ildizida, git'ga
-   kirmaydi). Kodni tahrirlash SHART EMAS:
+1. Android Studio'da repo ildizini oching (Gradle wrapper bor).
+2. Repo ildizida `local.properties` (git'ga kirmaydi):
    ```properties
-   API_KEY=demo123
-   API_BASE_URL=http://<NOUTBUK-LAN-IP>:8000/
+   API_KEY=<backend egasi alohida beradi>
+   # debug build: lokal backend (bo'lmasa emulyator uchun http://10.0.2.2:8000/)
+   API_BASE_URL=http://<kompyuter-LAN-IP>:8000/
+   # release build: faqat HTTPS
+   RELEASE_API_URL=https://eye-detect-backend.vercel.app/
    ```
-   - Emulyator (host'dagi backend): kalitni yozmang — standart `http://10.0.2.2:8000/`
-   - Real telefon (bir Wi-Fi): `http://<NOUTBUK-LAN-IP>:8000/` (`ipconfig getifaddr en0`)
-   - ngrok: `https://xxxx.ngrok-free.app/`
-   > Oxirida `/` bo'lishi SHART — qiymat qurish paytida tekshiriladi.
-   > Cleartext `http://` faqat **debug** buildda ruxsat etilgan
-   > (`app/src/debug/res/xml/network_security_config.xml`); asosiy manifestda
-   > `usesCleartextTraffic="false"`, ya'ni release build HTTPS talab qiladi.
-   > Telefondan hotspot ulashsangiz noutbuk IP'si o'zgaradi — qayta tekshiring.
+   URL `/` bilan tugashi shart. Cleartext `http://` faqat debug'da ruxsat
+   (`composeApp/src/debug/res/xml/network_security_config.xml`); release build HTTPS bo'lmasa yoki
+   kalit placeholder bo'lsa qurilmaydi.
+3. Sync + Run. Emulyatorda kamera cheklangan — galereyadan tanlang.
 
-3. **Sync + Run** — real qurilmada (kamera bor) ishga tushiring.
-   Emulyatorda kamera cheklangan — **galereya zaxira rejimi**ni ishlating.
+## Tekshirish
 
-## Oqim (3 ekran)
+```bash
+./gradlew :composeApp:testDebugUnitTest   # unit testlar (Robolectric, sdk=34)
+./gradlew :composeApp:assembleDebug       # debug APK
+```
 
-Bemor ID/ko'z → Kamera (rasm olish yoki galereyadan tanlash) → Natija (svetofor + % + heatmap).
-
-## Qo'shimcha funksiyalar
-
-- **Ko'z mashqlari** (`ui/eyecare/`) — 3 ta interaktiv mashq (Nuqtani kuzatish, Yaqin-uzoq
-  fokus, Pilpirash + Palming), 20-20-20 fon eslatmasi va **Pomodoro** — ekran vaqtini
-  kuzatib, fokus/tanaffus davrlari almashganda ogohlantiradigan taymer
-  (`eyecare/PomodoroWorker.kt`). Ilova yopiq yoki ekran qulflangan bo'lsa ham WorkManager
-  orqali fon rejimida ishlaydi va bildirishnoma chiqaradi.
-- **Natijani ulashish** — Natija ekranida "🔗 Ulashish" tugmasi tizimning standart
-  ulashish oynasini (`Intent.ACTION_SEND`) ochadi; foydalanuvchi natijani istalgan ilova
-  (Telegram, SMS, email) orqali o'zi yuboradi — hech narsa avtomatik jo'natilmaydi.
-
-## Bog'lamalar (asosiy)
-
-Jetpack Compose (Material3), CameraX (1.3.4), Retrofit + OkHttp (multipart),
-Coil (heatmap rasmini yuklash). To'liq ro'yxat — `app/build.gradle.kts`.
-
-## Keyingi qadamlar (skeletdan tashqari)
-
-Xato holatlarini kengaytirish, rasmni yuborishdan oldin ko'rsatish (preview/confirm),
-real fundus linza/adapter bilan sifat, offline rejim (3-hujjat: Room + WorkManager).
+Backend testlari va lokal ishga tushirish: [backend/README.md](backend/README.md).

@@ -1,10 +1,10 @@
 # CLAUDE.md — EYE DETECT AI
 
-Diabetic-retinopathy screening demo: the phone photographs the fundus, the backend grades it (ICDR 0–4), and the app shows a traffic light, confidence and a Grad-CAM heatmap. It also does skin and other analyses and eye-care exercises.
+Diabetic-retinopathy screening demo: the phone photographs the fundus, the backend grades it (ICDR 0–4) with Claude vision, and the app shows a traffic light and the referable-DR probability (no heatmap since the Claude migration). It also does external-eye analysis (Claude; skin, oral and nail have no deployed model) and eye-care exercises.
 
 | Path | What | Rules |
 |---|---|---|
-| `backend/` | FastAPI + SQLAlchemy + PyTorch/ONNX inference, Streamlit admin | `backend/CLAUDE.md` (hard rules, frozen files), `backend/SPEC.md` wins on conflicts |
+| `backend/` | FastAPI + SQLAlchemy, Claude vision over raw HTTP (DR, external eye), ONNX for the skin analyzer, Streamlit admin; deployed on Vercel | `backend/CLAUDE.md` (hard rules, frozen files), `backend/SPEC.md` wins on conflicts |
 | `composeApp/` | Kotlin Multiplatform / Jetpack Compose Android app (CameraX, MediaPipe, TFLite, Room+SQLCipher, WorkManager) | README.md, PLAN.md |
 | `training/` | DR and skin model training/eval (separate CUDA venv) | training/README.md |
 | `docs/superpowers/` | past design specs and plans | |
