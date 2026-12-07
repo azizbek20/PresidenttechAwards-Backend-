@@ -52,10 +52,14 @@ def _build(url: str) -> None:
     global _engine, _engine_url, _session_factory
     if _engine is not None:
         _engine.dispose()
+    # hide_parameters: SQLAlchemy errors otherwise print the bound values
+    # (patient codes, photo hashes) and logger.exception copies them to the
+    # deployed logs. The SQL text itself still shows which query failed.
     _engine = create_engine(
         url,
         connect_args=_connect_args(url),
         pool_pre_ping=True,
+        hide_parameters=True,
         **_pool_args(url),
     )
     _engine_url = url

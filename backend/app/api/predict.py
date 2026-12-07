@@ -303,9 +303,8 @@ async def run_screening(
         # you just submitted was not saved" (C10, step 10 below), and no exam
         # exists yet at this point — see
         # test_a_read_failure_does_not_masquerade_as_persistence_error.
-        logger.exception(
-            "dedup lookup failed before exam creation (sha256=%s)", content_sha256
-        )
+        # No photo hash here: it links a log line to one exact photo.
+        logger.exception("dedup lookup failed before exam creation")
         raise ApiError(500, "inference_error", _D_INFERENCE) from exc
     if outcome == "conflict":
         raise ApiError(409, "idempotency_conflict", _D_IDEMPOTENCY)

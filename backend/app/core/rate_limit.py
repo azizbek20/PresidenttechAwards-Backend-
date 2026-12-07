@@ -95,12 +95,18 @@ class RateLimitMiddleware:
             self._hits[client_id] = hits
             # Issue 9 (plan §2): behind Vercel's proxy the connection address
             # may be the proxy's, putting every phone in one bucket. Logged
-            # once per new bucket so the deployed logs show what the limiter
-            # keys on next to the forwarded address. Keying is NOT changed yet.
+            # once per new bucket so the deployed logs answer that question,
+            # without any IP address (log privacy review): `buckets` stays at
+            # 1 if every phone shares a key, and `key_is_xff_first` says
+            # whether the key is the real client from X-Forwarded-For.
+            # Keying is NOT changed yet.
+            forwarded = _header(scope, b"x-forwarded-for")
+            hops = [h.strip() for h in forwarded.split(",")] if forwarded else []
             logger.info(
-                "rate_limit new_bucket key=%s x_forwarded_for=%s",
-                client_id,
-                _header(scope, b"x-forwarded-for"),
+                "rate_limit new_bucket buckets=%d xff_hops=%d key_is_xff_first=%s",
+                len(self._hits),
+                len(hops),
+                bool(hops) and hops[0] == client_id,
             )
         hits.append(now)
 
