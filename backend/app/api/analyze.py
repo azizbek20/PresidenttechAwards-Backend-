@@ -18,7 +18,7 @@ from datetime import datetime, timedelta, timezone
 from typing import TYPE_CHECKING, Any
 from uuid import uuid4
 
-from fastapi import APIRouter, File, Form, Query, Request, UploadFile
+from fastapi import APIRouter, Depends, File, Form, Query, Request, UploadFile
 from sqlalchemy import select
 from starlette.concurrency import run_in_threadpool
 
@@ -29,6 +29,7 @@ from app.analysis import analyzer as analyzers
 from app.analysis.catalog import ANALYSIS_TYPES, TYPE_CODES, AnalysisType, get_type
 from app.analysis.schemas import AnalysisTypeOut, AnalyzeResponse
 from app.api.deps import semaphore_for
+from app.api.exams import require_admin_key
 from app.api.predict import _clean, _read_capped
 from app.config import get_settings
 from app.core.errors import ApiError
@@ -264,7 +265,13 @@ async def analyze(
     return AnalyzeResponse.model_validate(wire)
 
 
-@router.get("/analyses", response_model=list[AnalyzeResponse])
+# Admin-only: without a patient_id the list holds every patient's analyses and
+# photo URLs, and the app key ships inside the APK. The app never calls these.
+@router.get(
+    "/analyses",
+    response_model=list[AnalyzeResponse],
+    dependencies=[Depends(require_admin_key)],
+)
 async def list_analyses(
     patient_id: str | None = Query(default=None),
     analysis_type: str | None = Query(default=None),
@@ -285,7 +292,11 @@ async def list_analyses(
     return [AnalyzeResponse.model_validate(r) for r in await run_in_threadpool(_read)]
 
 
-@router.get("/analyses/{analysis_id}", response_model=AnalyzeResponse)
+@router.get(
+    "/analyses/{analysis_id}",
+    response_model=AnalyzeResponse,
+    dependencies=[Depends(require_admin_key)],
+)
 async def get_analysis(analysis_id: str) -> AnalyzeResponse:
     mode = get_settings().eye_mode
 
