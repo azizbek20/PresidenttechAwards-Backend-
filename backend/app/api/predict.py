@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import hashlib
 import logging
+import time
 from datetime import datetime, timezone
 from typing import TYPE_CHECKING, Any, cast
 from uuid import uuid4
@@ -38,9 +39,11 @@ import app.inference.preprocess as preprocessing
 import app.inference.quality as quality_gate
 from app.api.deps import engine_for, fill_additive_keys, semaphore_for
 from app.config import Settings, get_settings
+from app.core import observability
 from app.core.errors import ApiError
 from app.db import crud
 from app.inference.decision import DecisionResult, decide, decide_from_assessment
+from app.inference.claude_log import log_claude_call, ms_since
 from app.inference.engine import (
     ClaudePrediction,
     InferenceEngine,
@@ -310,10 +313,13 @@ async def run_screening(
         raise ApiError(409, "idempotency_conflict", _D_IDEMPOTENCY)
     if outcome == "replay" and stored is not None:
         logger.info("replaying exam %s for a duplicate upload", stored.get("exam_id"))
-        return PredictResponse.model_validate(fill_additive_keys(stored, settings))
+        replay = PredictResponse.model_validate(fill_additive_keys(stored, settings))
+        observability.bind(exam_id=replay.exam_id, request_id=replay.request_id)
+        return replay
 
     # ---- 4. identity + original bytes on disk ----------------------------
     exam_id = str(uuid4())
+    observability.bind(exam_id=exam_id)
     try:
         _, image_url = await run_in_threadpool(storage.save_original, raw, exam_id)
     except Exception as exc:
@@ -342,7 +348,19 @@ async def run_screening(
                 # away mid-request is cancelled here, and the permit must still
                 # come back or the server dies of slow permit exhaustion (C16).
                 async with semaphore_for(request.app):
-                    claude_pred = await claude.assess(raw)
+                    started = time.perf_counter()
+                    try:
+                        claude_pred = await claude.assess(raw)
+                    except Exception as exc:
+                        log_claude_call(
+                            logger,
+                            exc=exc,
+                            task="fundus",
+                            exam_id=exam_id,
+                            model_version=claude.model_version,
+                            latency_ms=ms_since(started),
+                        )
+                        raise
             else:
                 tensor = await run_in_threadpool(
                     _to_tensor, img, settings.engine_input_size
@@ -380,6 +398,7 @@ async def run_screening(
     # ---- 10. unconditional persistence (C10) -----------------------------
     processed_at = _utc_now()
     request_id = str(uuid4())
+    observability.bind(request_id=request_id)
     if wants_jpeg:
         # The engine's version even when the gate stopped the call, so a
         # Claude deployment never records "mock-v0".
@@ -390,20 +409,20 @@ async def run_screening(
         claude_pred["assessment"].model_dump_json() if claude_pred else None
     )
     if claude_pred is not None:
-        # One line per Claude call (backend/CLAUDE.md). Never the image bytes,
-        # the key or the patient id.
-        logger.info(
-            "claude_call request_id=%s exam_id=%s model_version=%s "
-            "latency_ms=%.0f input_tokens=%d output_tokens=%d image_type=%s "
-            "decision=%s",
-            request_id,
-            exam_id,
-            claude_pred["model_version"],
-            claude_pred["latency_ms"],
-            claude_pred["input_tokens"],
-            claude_pred["output_tokens"],
-            claude_pred["assessment"].image_type,
-            result.decision,
+        # One line per Claude call (backend/CLAUDE.md); failures are logged
+        # where they happen, above. Never the image bytes, the key or the
+        # patient id.
+        log_claude_call(
+            logger,
+            task="fundus",
+            request_id=request_id,
+            exam_id=exam_id,
+            model_version=claude_pred["model_version"],
+            latency_ms=round(claude_pred["latency_ms"]),
+            input_tokens=claude_pred["input_tokens"],
+            output_tokens=claude_pred["output_tokens"],
+            image_type=str(claude_pred["assessment"].image_type),
+            decision=str(result.decision),
         )
     try:
         await run_in_threadpool(

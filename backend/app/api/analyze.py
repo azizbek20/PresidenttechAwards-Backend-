@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import hashlib
 import logging
+import time
 from datetime import datetime, timedelta, timezone
 from typing import TYPE_CHECKING, Any
 from uuid import uuid4
@@ -32,8 +33,10 @@ from app.api.deps import semaphore_for
 from app.api.exams import require_admin_key
 from app.api.predict import _clean, _read_capped
 from app.config import get_settings
+from app.core import observability
 from app.core.errors import ApiError
 from app.db import analysis_crud, crud, models
+from app.inference.claude_log import log_claude_call, ms_since
 from app.inference.engine import ModelUnavailable
 import app.storage as storage
 
@@ -108,6 +111,36 @@ def _persist(**kwargs: Any) -> dict[str, Any]:
     with db_base.get_session() as session:
         row = analysis_crud.create_analysis(session, **kwargs)
         return analysis_crud.analysis_to_wire(row, mode=get_settings().eye_mode)
+
+
+async def _assess_external_eye(
+    model: ClaudeExternalEyeAnalyzer, raw: bytes, analysis_id: str
+) -> dict[str, Any]:
+    """One Claude call, and its ``claude_call`` line on every outcome."""
+    started = time.perf_counter()
+    try:
+        assessment, usage = await model.assess_with_usage(raw)
+    except Exception as exc:
+        log_claude_call(
+            logger,
+            exc=exc,
+            task="external_eye",
+            analysis_id=analysis_id,
+            model_version=model.model_version,
+            latency_ms=ms_since(started),
+        )
+        raise
+    log_claude_call(
+        logger,
+        task="external_eye",
+        analysis_id=analysis_id,
+        model_version=model.model_version,
+        latency_ms=ms_since(started),
+        input_tokens=usage["input_tokens"],
+        output_tokens=usage["output_tokens"],
+        image_type=str(assessment.get("image_type")),
+    )
+    return assessment
 
 
 @router.get("/analysis/types", response_model=list[AnalysisTypeOut])
@@ -198,9 +231,11 @@ async def analyze(
         raise ApiError(500, "inference_error", _D_INFERENCE) from exc
     if stored is not None:
         logger.info("replaying analysis %s for a duplicate upload", stored["analysis_id"])
+        observability.bind(analysis_id=stored["analysis_id"])
         return AnalyzeResponse.model_validate(stored)
 
     analysis_id = str(uuid4())
+    observability.bind(analysis_id=analysis_id)
     try:
         _, image_url = await run_in_threadpool(storage.save_original, raw, analysis_id)
     except Exception as exc:
@@ -220,7 +255,10 @@ async def analyze(
                 if external_eye_model is not None:
                     from app.analysis.claude_analyzer import external_eye_probs
 
-                    probs = external_eye_probs(await external_eye_model.assess(raw), atype)
+                    assessment = await _assess_external_eye(
+                        external_eye_model, raw, analysis_id
+                    )
+                    probs = external_eye_probs(assessment, atype)
                 else:
                     if analysis_model is None:
                         raise ApiError(503, "model_unavailable", _D_MODEL)
