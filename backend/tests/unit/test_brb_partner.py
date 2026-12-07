@@ -232,3 +232,36 @@ def test_secrets_never_appear_in_repr_or_error_text() -> None:
         run(_profiles(client, 1))
     text = str(info.value) + repr(info.value)
     assert SECRET not in text and WS not in text and "tok-1" not in text
+
+
+def test_a_non_numeric_expires_in_is_a_bank_error_not_a_crash() -> None:
+    from app.brb.partner import BrbError, BrbPartnerClient
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, json={"access_token": "tok", "expires_in": "300s"})
+
+    client = BrbPartnerClient(BASE, CLIENT_ID, SECRET, transport=httpx.MockTransport(handler))
+    with pytest.raises(BrbError) as info:
+        run(_profiles(client, 1))
+    assert info.value.error == "bad_token_response"
+
+
+def test_concurrent_logins_share_one_token_request() -> None:
+    from app.brb.partner import BrbPartnerClient
+
+    bank = Bank()
+
+    async def slow_bank(request: httpx.Request) -> httpx.Response:
+        await asyncio.sleep(0.01)  # let the other logins run while the token is in flight
+        return bank.handler(request)
+
+    client = BrbPartnerClient(BASE, CLIENT_ID, SECRET, transport=httpx.MockTransport(slow_bank))
+
+    async def go() -> list[Any]:
+        try:
+            return await asyncio.gather(*(client.profile(WS) for _ in range(5)))
+        finally:
+            await client.close()
+
+    assert run(go()) == [PROFILE] * 5
+    assert bank.token_n == 1

@@ -225,3 +225,26 @@ def test_login_is_rate_limited_per_client(brb: Any) -> None:
     use_bank(brb, bank_error(400, "invalid_grant"))
     codes = [brb.post(URL, json={"web_session": WS}).status_code for _ in range(40)]
     assert 429 in codes
+
+
+def test_a_first_login_racing_another_still_succeeds(
+    brb: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Two first logins of one user: both read "no row", the second insert collides."""
+    use_bank(brb, {"sub": SUB, "language": "uz"})
+    assert brb.post(URL, json={"web_session": WS}).status_code == 200
+
+    from sqlalchemy.orm import Session
+
+    monkeypatch.setattr(Session, "get", lambda *a, **k: None)  # the row "is not there yet"
+    use_bank(brb, {"sub": SUB, "language": "ru"})
+    resp = brb.post(URL, json={"web_session": WS})
+    assert resp.status_code == 200, resp.text
+    monkeypatch.undo()
+
+    from app.db.base import get_session_factory
+    from app.db.models import BrbUser
+
+    with get_session_factory()() as db:
+        users = db.query(BrbUser).all()
+    assert [(u.sub, u.language) for u in users] == [(SUB, "ru")]
