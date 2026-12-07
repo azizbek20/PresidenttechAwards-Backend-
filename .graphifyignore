@@ -14,3 +14,16 @@ gradle/wrapper/
 gradlew
 gradlew.bat
 graphify-out/
+
+# pstack: vendored third-party skill pack (.claude/PSTACK.md). Keep it out of the
+# code graph. The project's own skills stay in, one `!` line each.
+.claude/skills/*/
+!.claude/skills/android-build/
+!.claude/skills/api-contract/
+!.claude/skills/backend-verify/
+!.claude/skills/model-training/
+.claude/agents/
+.claude/docs/
+.claude/README.md
+.claude/LICENSE
+.claude/PSTACK.md
