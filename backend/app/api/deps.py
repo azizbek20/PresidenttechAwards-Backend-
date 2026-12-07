@@ -16,8 +16,9 @@ import asyncio
 from typing import TYPE_CHECKING, Any
 from uuid import uuid4
 
-from fastapi import Header
+from fastapi import Header, Request
 
+from app.brb.session import SESSION_COOKIE, read_session
 from app.config import Settings, get_settings
 from app.core.errors import ApiError
 from app.core.security import UNAUTHORIZED_DETAIL, verify_api_key
@@ -28,14 +29,39 @@ if TYPE_CHECKING:  # pragma: no cover - typing only
     from app.inference.claude_engine import ClaudeEngine
 
 
+#: What the BRB mini app (WebView, no X-API-Key) may call with its
+#: ``eye_session`` cookie. Never the exam/analysis history: with no
+#: EYE_ADMIN_API_KEY those are guarded by this dependency alone.
+SESSION_ROUTES = frozenset(
+    {
+        ("POST", "/api/v1/predict"),
+        ("POST", "/api/v1/analyze"),
+        ("GET", "/api/v1/analysis/types"),
+    }
+)
+
+
 async def require_api_key(
+    request: Request,
     x_api_key: str | None = Header(default=None, alias="X-API-Key"),
 ) -> None:
-    """Reject the request unless the configured key was presented."""
+    """Reject the request unless the configured key (or, on SESSION_ROUTES, a
+    valid mini-app session cookie) was presented."""
     # Settings are read per call, never bound at import: the test harness
     # rebuilds the app against a fresh environment for every test.
-    if not verify_api_key(x_api_key, get_settings().eye_api_key):
-        raise ApiError(401, "unauthorized", UNAUTHORIZED_DETAIL)
+    settings = get_settings()
+    if verify_api_key(x_api_key, settings.eye_api_key):
+        return
+    secret = settings.eye_session_secret
+    value = request.cookies.get(SESSION_COOKIE)
+    if (
+        secret
+        and value
+        and (request.method, request.url.path) in SESSION_ROUTES
+        and read_session(value, secret) is not None
+    ):
+        return
+    raise ApiError(401, "unauthorized", UNAUTHORIZED_DETAIL)
 
 
 def engine_for(app: Any) -> "InferenceEngine | ClaudeEngine":
