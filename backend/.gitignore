@@ -10,7 +10,13 @@ __pycache__/
 # Anchored to backend/ on purpose: a bare `storage/` also matches app/storage/,
 # which silently dropped app/storage/local.py from `git add backend`.
 /storage/
-/models/
+# Weights stay out of git, except the skin model served on Vercel (public,
+# trained only on CC-0 / CC-BY ISIC images; attribution next to it).
+/models/*
+!/models/analysis/
+/models/analysis/*
+!/models/analysis/skin.onnx
+!/models/analysis/skin_ATTRIBUTION.csv
 /scripts/out/
 .env
 .coverage
