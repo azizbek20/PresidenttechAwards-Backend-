@@ -42,9 +42,9 @@
     "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
   },
   "backend/app/api/analyze.py": {
-    "mtime": 1796667769.5566754,
-    "seen": 1796668289.5968351,
-    "ast_hash": "07db068f286f8d8973a4da68e43e6b63",
+    "mtime": 1796668885.802523,
+    "seen": 1796668974.6819682,
+    "ast_hash": "b2afdf4d23ffaa38454a625ab1737270",
     "semantic_hash": ""
   },
   "backend/app/api/deps.py": {
@@ -60,9 +60,9 @@
     "semantic_hash": ""
   },
   "backend/app/api/predict.py": {
-    "mtime": 1796668248.568649,
-    "seen": 1796668289.596837,
-    "ast_hash": "46f262b49dd92f8692cba1a9b0d21478",
+    "mtime": 1796668869.6516614,
+    "seen": 1796668974.681969,
+    "ast_hash": "cf90f74f5e955c1ab5e975b29a429977",
     "semantic_hash": ""
   },
   "backend/app/config.py": {
@@ -168,9 +168,9 @@
     "semantic_hash": "77790c1531caa65589f52f3e423da973"
   },
   "backend/app/main.py": {
-    "mtime": 1796667769.5586662,
-    "seen": 1796668289.596847,
-    "ast_hash": "94f98c6d772dd4e8ee6f0214d94a4f7a",
+    "mtime": 1796668906.0509114,
+    "seen": 1796668974.681983,
+    "ast_hash": "1637c13c1b4ab1dd1c262736d82bf44a",
     "semantic_hash": ""
   },
   "backend/app/schemas.py": {
@@ -1038,9 +1038,9 @@
     "semantic_hash": ""
   },
   "backend/app/analysis/claude_analyzer.py": {
-    "mtime": 1796667769.5564525,
-    "seen": 1796668289.596833,
-    "ast_hash": "15c0bbee9d989b80db82b8a5ec08d56c",
+    "mtime": 1796668851.586177,
+    "seen": 1796668974.681965,
+    "ast_hash": "20add62dcaf59bb8dbf01f7b6751eda6",
     "semantic_hash": ""
   },
   "backend/app/inference/assessment.py": {
@@ -1050,9 +1050,9 @@
     "semantic_hash": ""
   },
   "backend/app/inference/claude_engine.py": {
-    "mtime": 1796667769.557127,
-    "seen": 1796668289.596843,
-    "ast_hash": "6636fc85b68ee910c65905e44a00abdd",
+    "mtime": 1796668851.5859888,
+    "seen": 1796668974.6819782,
+    "ast_hash": "5013a53bddef153892a03b0a113ac0a4",
     "semantic_hash": ""
   },
   "backend/app/inference/claude_http.py": {
@@ -1122,9 +1122,9 @@
     "semantic_hash": ""
   },
   "backend/tests/contract/test_logging.py": {
-    "mtime": 1795319224.947627,
-    "seen": 1796668289.596861,
-    "ast_hash": "eb7aae1bc7b5124a4db2dfa3b3d012a5",
+    "mtime": 1796668713.6507347,
+    "seen": 1796668974.681997,
+    "ast_hash": "f4e301627d07a877002c914db99f16c3",
     "semantic_hash": ""
   },
   "backend/tests/fakes/__init__.py": {
@@ -1278,9 +1278,9 @@
     "semantic_hash": ""
   },
   "backend/docs/ANDROID_INTEGRATION.md": {
-    "mtime": 1796667769.5590038,
-    "seen": 1796668289.596928,
-    "ast_hash": "b116725fe4d5d9946bdc01445e38e58f",
+    "mtime": 1796668957.9667141,
+    "seen": 1796668974.68207,
+    "ast_hash": "2e2d30caf2872940026eccb15bd09613",
     "semantic_hash": ""
   },
   "backend/docs/MIGRATION_PLAN.md": {
@@ -1290,9 +1290,9 @@
     "semantic_hash": ""
   },
   "backend/docs/NOTES.md": {
-    "mtime": 1796668279.3382099,
-    "seen": 1796668289.596929,
-    "ast_hash": "a35530ab10b2d4fb549059bd2590d0c8",
+    "mtime": 1796668957.9671297,
+    "seen": 1796668974.682071,
+    "ast_hash": "7afc58023015f2d2850a71e56efdac98",
     "semantic_hash": ""
   },
   "backend/docs/PROMPTS.md": {
@@ -1329,6 +1329,24 @@
     "mtime": 1796667769.5684774,
     "seen": 1796668289.596937,
     "ast_hash": "6abb20bd8ec41973d4c3816a827483f4",
+    "semantic_hash": ""
+  },
+  "backend/app/core/observability.py": {
+    "mtime": 1796668828.517019,
+    "seen": 1796668974.681972,
+    "ast_hash": "5dc8ae646c85cbd97aa8e4e177df4e7e",
+    "semantic_hash": ""
+  },
+  "backend/app/inference/claude_log.py": {
+    "mtime": 1796668838.3807538,
+    "seen": 1796668974.681979,
+    "ast_hash": "8aab251c697ca6efbaa45f7b4601bcec",
+    "semantic_hash": ""
+  },
+  "backend/tests/contract/test_structured_logging.py": {
+    "mtime": 1796668695.6067019,
+    "seen": 1796668974.6820009,
+    "ast_hash": "e153a6250b83bfeec3418e9b32ee7520",
     "semantic_hash": ""
   }
 }
