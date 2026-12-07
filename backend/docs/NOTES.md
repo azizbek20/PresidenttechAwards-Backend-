@@ -390,3 +390,23 @@ The app's log lines are now one JSON object per line, written from an allowlist 
 ## Prompt decision rule (2026-12-07)
 
 The owner approved the v1-vs-v2 decision rule before any v1 result existed: `docs/PROMPT_DECISION_RULE.md`. In short: strict counting (UNGRADABLE and errors count as failures), any non-fundus control not UNGRADABLE disqualifies a prompt, higher strict sensitivity wins unless it costs 4 or more of the 39 non-referable images (more than 10 points of specificity), then specificity, ungradable rate, and v2 break ties. The v1 run itself is billed and still needs the owner's go-ahead.
+
+## Prompt v1 vs v2 result (2026-12-08)
+
+The owner approved the v1 run with the $10 cap. It ran on the same 103 IDRiD test images as v2 (every file name and grade checked against v2's result file first), with the same settings and code path. 0 errors, $1.64.
+
+- **Strict counting:**
+  - v1: 51/64 sensitivity, 25/39 specificity, 15 UNGRADABLE;
+  - v2: 54/64, 28/39, 6 UNGRADABLE.
+- **Winner under the rule:** v2. Step 2: higher strict sensitivity, and specificity not lower. Cost is 1.51× per call.
+- **Uncertainty:** both paired intervals include zero (McNemar p = 0.375 and 0.453), so no accuracy claim follows.
+- **Full report:** `eval/results/2026-12-08-prompt-v1-vs-v2.md`.
+
+**Frozen:** v2 is `app/inference/prompts/fundus_v2.md` plus `app/inference/fewshot/v2/` as of commit `2ed606e17fda7edcede8cd59279c65bdb9e32901`. Changing either needs a new prompt version and a new eval.
+
+**Not done:**
+- **The safety gate.** Neither run had non-fundus controls, and the owner chose to run v1 like v2. Before `PROMPT_VERSION=v2` goes to production, run both prompts on non-fundus phone photos (not patients); every one must come back UNGRADABLE.
+- **The production switch.** Only the owner changes it, in Vercel.
+- **Confirmation** on a different dataset.
+
+**Production today (v1):** v1 returned UNGRADABLE for 14.6% of these clean, expert-graded fundus images, against 5.8% for v2.
