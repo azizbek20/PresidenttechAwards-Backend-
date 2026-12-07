@@ -9,6 +9,7 @@ the single token renewal the document asks for on a 401.
 
 from __future__ import annotations
 
+import asyncio
 import time
 from collections.abc import Callable
 from typing import Any
@@ -47,6 +48,8 @@ class BrbPartnerClient:
         self._clock = clock
         self._token: str | None = None
         self._token_until = 0.0
+        # One token request at a time: logins that arrive together wait for it.
+        self._token_lock = asyncio.Lock()
         self._http = httpx.AsyncClient(transport=transport, timeout=TIMEOUT_S)
 
     def __repr__(self) -> str:  # never show the secret
@@ -57,7 +60,7 @@ class BrbPartnerClient:
         response = await self._post_profile(token, web_session)
         if response.status_code == 401:
             # Token revoked or expired early: renew once, then give up.
-            token = await self._get_token(force=True)
+            token = await self._get_token(rejected=token)
             response = await self._post_profile(token, web_session)
         data = _json_or_raise(response)
         if not isinstance(data, dict):
@@ -67,9 +70,15 @@ class BrbPartnerClient:
     async def close(self) -> None:
         await self._http.aclose()
 
-    async def _get_token(self, *, force: bool = False) -> str:
-        if not force and self._token and self._clock() < self._token_until:
-            return self._token
+    async def _get_token(self, rejected: str | None = None) -> str:
+        """The cached token, or a new one if it is stale or the bank ``rejected`` it."""
+        async with self._token_lock:
+            token = self._token
+            if token and token != rejected and self._clock() < self._token_until:
+                return token
+            return await self._fetch_token()
+
+    async def _fetch_token(self) -> str:
         response = await self._send(
             self._base + TOKEN_PATH,
             auth=self._auth,
@@ -79,7 +88,10 @@ class BrbPartnerClient:
         token = data.get("access_token") if isinstance(data, dict) else None
         if not isinstance(token, str) or not token:
             raise BrbError(response.status_code, "bad_token_response")
-        expires_in = float(data.get("expires_in") or 0)
+        try:
+            expires_in = float(data.get("expires_in") or 0)
+        except (TypeError, ValueError) as exc:
+            raise BrbError(response.status_code, "bad_token_response") from exc
         self._token = token
         self._token_until = self._clock() + max(expires_in - RENEW_MARGIN_S, 0.0)
         return token

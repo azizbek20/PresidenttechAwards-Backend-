@@ -14,6 +14,7 @@ from typing import Any
 from fastapi import APIRouter, Request, Response
 from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel, Field
+from sqlalchemy.exc import IntegrityError
 
 from app.brb.partner import BrbError, BrbPartnerClient
 from app.brb.session import SESSION_COOKIE, sign_session
@@ -61,12 +62,16 @@ def _api_error(exc: BrbError) -> ApiError:
 
 def _save_user(sub: str, language: str | None) -> None:
     with get_session_factory()() as db:
-        user = db.get(BrbUser, sub)
-        if user is None:
+        if db.get(BrbUser, sub) is None:
             db.add(BrbUser(sub=sub, language=language))
-        else:
-            user.language = language
-            user.last_login_at = utcnow()
+            try:
+                db.commit()
+                return
+            except IntegrityError:
+                db.rollback()  # another first login of this user won the insert
+        db.query(BrbUser).filter(BrbUser.sub == sub).update(
+            {BrbUser.language: language, BrbUser.last_login_at: utcnow()}
+        )
         db.commit()
 
 
