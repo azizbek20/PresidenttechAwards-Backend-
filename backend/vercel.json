@@ -1,8 +1,7 @@
 {
   "functions": {
     "app/main.py": {
-      "maxDuration": 60,
-      "includeFiles": "models/analysis/skin.onnx"
+      "maxDuration": 60
     }
   }
 }
