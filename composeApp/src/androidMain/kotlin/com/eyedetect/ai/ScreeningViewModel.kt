@@ -52,7 +52,6 @@ sealed interface UiState {
     data object Idle : UiState
     data object Loading : UiState
     data class Success(val result: PredictResponse) : UiState
-    data class OfflineSuccess(val result: PredictResponse) : UiState
     /** [canRetry] true bo'lsa, so'nggi so'rov manbai (fayl/URI) hali mavjud — foydalanuvchi
      * qaytadan suratga olmasdan xuddi shu rasmni qayta yuborishi mumkin ([retry]). */
     data class Error(val message: String, val canRetry: Boolean = false) : UiState
@@ -60,14 +59,6 @@ sealed interface UiState {
      * ulanish tiklangach avtomatik yuboradi) — qayta suratga olish shart emas. */
     data object Queued : UiState
 }
-
-/**
- * Internet yo'q paytdagi holat. Qurilmadagi TFLite modelining kelib chiqishi va aniqligi
- * noma'lum, shuning uchun undan faqat "shifokorga yo'llang" (REFER) ko'rsatiladi; yashil
- * NO_REFER hech qachon ko'rsatilmaydi — rasm baribir navbatda, server tekshiradi.
- */
-fun offlineUiState(result: PredictResponse?): UiState =
-    if (result?.decision == "REFER") UiState.OfflineSuccess(result) else UiState.Queued
 
 /** Ikki ko'z simmetriyasini solishtirish natijasi + qaysi ko'z/qachon bilan solishtirilgani. */
 @Immutable
@@ -97,8 +88,6 @@ class ScreeningViewModel @JvmOverloads constructor(
     private val scheduleUpload: (Long) -> Unit = { id -> UploadScheduler.enqueue(application, id) },
     private val polling: PredictPolling = PredictPolling(),
 ) : AndroidViewModel(application) {
-
-    private val offlineClassifier = com.eyedetect.ai.vision.OfflineDrClassifier(application)
 
     private val _uiState = MutableStateFlow<UiState>(UiState.Idle)
     val uiState: StateFlow<UiState> = _uiState.asStateFlow()
@@ -211,17 +200,12 @@ class ScreeningViewModel @JvmOverloads constructor(
             _symmetry.value = null
             val rowId = CompletableDeferred<Long?>()
             var uploadBytes: ByteArray? = null
-            var offlineResult: PredictResponse? = null
             try {
                 // Fayl o'chirilishidan oldin baytlarini o'qib olamiz (evristika uchun),
                 // keyin tahlilni fonda, yuklashni bloklamay ishga tushiramiz.
                 val bitmap = withContext(Dispatchers.Default) { BitmapLoader.decodeFileScaled(file.absolutePath) }
                 if (bitmap != null) {
                     runHeuristicAsync(bitmap, rowId)
-                    // TFLite orqali oflayn tahlil — faqat tayyorlab qo'yiladi; ekranda
-                    // server javobi kelmasa (internet yo'q, rasm navbatga qo'yilganda)
-                    // ko'rsatiladi, aks holda yuklanish holati server javobigacha turadi.
-                    offlineResult = withContext(Dispatchers.Default) { offlineClassifier.predict(bitmap, eye) }
                 } else {
                     rowId.complete(null)
                 }
@@ -241,8 +225,8 @@ class ScreeningViewModel @JvmOverloads constructor(
                     queueForOffline(bytesForQueue, "image/jpeg")
                     file.delete()
                     currentSource = null
-                    // Qurilmadagi TFLite natijasi bo'lsa, shuni ko'rsatamiz (rasm baribir navbatda).
-                    _uiState.value = offlineUiState(offlineResult)
+                    // Oflayn hech qanday verdikt ko'rsatilmaydi: rasm navbatda, server tekshiradi.
+                    _uiState.value = UiState.Queued
                 } else {
                     _uiState.value = UiState.Error(friendly(e), canRetry = true)
                 }
@@ -265,7 +249,6 @@ class ScreeningViewModel @JvmOverloads constructor(
             _symmetry.value = null
             val rowId = CompletableDeferred<Long?>()
             var uploadBytes: ByteArray? = null
-            var offlineResult: PredictResponse? = null
             try {
                 uploadBytes = withContext(Dispatchers.IO) {
                     appContext.contentResolver.openInputStream(uri)?.use { it.readBytes() }
@@ -274,10 +257,6 @@ class ScreeningViewModel @JvmOverloads constructor(
                 val bitmap = withContext(Dispatchers.Default) { BitmapLoader.decodeBytesScaled(uploadBytes) }
                 if (bitmap != null) {
                     runHeuristicAsync(bitmap, rowId)
-                    // TFLite orqali oflayn tahlil — faqat tayyorlab qo'yiladi; ekranda
-                    // server javobi kelmasa (internet yo'q, rasm navbatga qo'yilganda)
-                    // ko'rsatiladi, aks holda yuklanish holati server javobigacha turadi.
-                    offlineResult = withContext(Dispatchers.Default) { offlineClassifier.predict(bitmap, eye) }
                 } else {
                     rowId.complete(null)
                 }
@@ -293,7 +272,7 @@ class ScreeningViewModel @JvmOverloads constructor(
                 if (isOfflineError(e) && bytesForQueue != null) {
                     queueForOffline(bytesForQueue, "image/*")
                     currentSource = null
-                    _uiState.value = offlineUiState(offlineResult)
+                    _uiState.value = UiState.Queued
                 } else {
                     _uiState.value = UiState.Error(friendly(e), canRetry = true)
                 }

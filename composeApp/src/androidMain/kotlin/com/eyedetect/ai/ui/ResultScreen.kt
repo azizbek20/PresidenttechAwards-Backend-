@@ -72,11 +72,7 @@ fun ResultScreen(
         }
 
         is UiState.Success ->
-            SuccessContent(uiState.result, localHeuristic, symmetry, widthSizeClass, onRetry, onNewPatient, isOffline = false)
-
-        // Internet yo'q, lekin qurilmadagi TFLite model natija berdi; rasm navbatga qo'yilgan.
-        is UiState.OfflineSuccess ->
-            SuccessContent(uiState.result, localHeuristic, symmetry, widthSizeClass, onRetry, onNewPatient, isOffline = true)
+            SuccessContent(uiState.result, localHeuristic, symmetry, widthSizeClass, onRetry, onNewPatient)
 
         UiState.Queued -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             QueuedState(onDone = onNewPatient)
@@ -96,7 +92,6 @@ private fun SuccessContent(
     widthSizeClass: WindowWidthSizeClass,
     onRetry: () -> Unit,
     onNewPatient: () -> Unit,
-    isOffline: Boolean,
 ) {
     val ungradable = isUngradableDecision(r.decision)
     val context = LocalContext.current
@@ -118,7 +113,7 @@ private fun SuccessContent(
                     modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(Spacing.lg),
                 ) {
-                    SummaryCards(r, ungradable, isOffline)
+                    SummaryCards(r, ungradable)
                     HeatmapCard(r)
                 }
                 Column(
@@ -136,7 +131,7 @@ private fun SuccessContent(
                     .padding(Spacing.xl),
                 verticalArrangement = Arrangement.spacedBy(Spacing.lg),
             ) {
-                SummaryCards(r, ungradable, isOffline)
+                SummaryCards(r, ungradable)
                 DetailCards(r, localHeuristic, symmetry, onShare, includeHeatmap = true)
             }
         }
@@ -166,7 +161,7 @@ private fun SuccessContent(
 
 /** Brend + bemor sarlavhasi, svetofor kartasi va ogohlantirishlar. */
 @Composable
-private fun SummaryCards(r: PredictResponse, ungradable: Boolean, isOffline: Boolean) {
+private fun SummaryCards(r: PredictResponse, ungradable: Boolean) {
     Column {
         Text(
             stringResource(R.string.app_name),
@@ -181,10 +176,6 @@ private fun SummaryCards(r: PredictResponse, ungradable: Boolean, isOffline: Boo
     }
 
     TrafficLightCard(r)
-
-    if (isOffline) {
-        WarningBanner(stringResource(R.string.result_offline_warning))
-    }
 
     if (ungradable) {
         WarningBanner(stringResource(R.string.result_ungradable_warning))

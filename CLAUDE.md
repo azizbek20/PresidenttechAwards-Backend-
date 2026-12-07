@@ -5,7 +5,7 @@ Diabetic-retinopathy screening demo: the phone photographs the fundus, the backe
 | Path | What | Rules |
 |---|---|---|
 | `backend/` | FastAPI + SQLAlchemy, Claude vision over raw HTTP (DR, external eye), ONNX for the skin analyzer, Streamlit admin; deployed on Vercel | `backend/CLAUDE.md` (hard rules, frozen files), `backend/SPEC.md` wins on conflicts |
-| `composeApp/` | Kotlin Multiplatform / Jetpack Compose Android app (CameraX, MediaPipe, TFLite, Room+SQLCipher, WorkManager) | README.md, PLAN.md |
+| `composeApp/` | Kotlin Multiplatform / Jetpack Compose Android app (CameraX, MediaPipe, Room+SQLCipher, WorkManager) | README.md, PLAN.md |
 | `training/` | DR and skin model training/eval (separate CUDA venv) | training/README.md |
 | `docs/superpowers/` | past design specs and plans | |
 

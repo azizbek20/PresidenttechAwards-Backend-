@@ -109,10 +109,6 @@ kotlin {
             // ML Kit'ning taxminiy fixed-radius o'rniga; ML Kit hamon zaxira sifatida qoladi) ---
             implementation("com.google.mediapipe:tasks-vision:0.10.14")
 
-            // Offline AI (TFLite)
-            implementation("org.tensorflow:tensorflow-lite:2.14.0")
-            implementation("org.tensorflow:tensorflow-lite-support:0.4.4")
-
             // --- Olingan suratni EXIF burilishini hisobga olib dekodlash ---
             implementation("androidx.exifinterface:exifinterface:1.3.7")
 
@@ -220,10 +216,6 @@ android {
         }
     }
 
-    // TFLite modelini siqmaslik kerak, aks holda MappedByteBuffer orqali xotiraga yuklab bo'lmaydi
-    androidResources {
-        noCompress.add("tflite")
-    }
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

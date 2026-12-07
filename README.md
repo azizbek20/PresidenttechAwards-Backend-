@@ -9,7 +9,7 @@ bo'lmadi). Qo'shimcha: tashqi ko'z tahlili, ko'z mashqlari, Pomodoro va 20-20-20
 
 | Papka | Nima | Batafsil |
 |---|---|---|
-| `composeApp/` | Android ilova: Kotlin Multiplatform + Jetpack Compose, CameraX, Ktor, Room + SQLCipher, WorkManager, MediaPipe, TFLite | shu fayl |
+| `composeApp/` | Android ilova: Kotlin Multiplatform + Jetpack Compose, CameraX, Ktor, Room + SQLCipher, WorkManager, MediaPipe | shu fayl |
 | `backend/` | FastAPI backend, Vercel'da: Claude vision (xom HTTP, SDK'siz), Vercel Blob, Postgres | [backend/README.md](backend/README.md), [Android integratsiya qo'llanmasi](backend/docs/ANDROID_INTEGRATION.md) |
 | `training/` | DR va teri modellarini o'qitish/baholash (alohida CUDA venv) | [training/README.md](training/README.md) |
 
@@ -17,8 +17,8 @@ bo'lmadi). Qo'shimcha: tashqi ko'z tahlili, ko'z mashqlari, Pomodoro va 20-20-20
 
 - **DR skriningi:** bemor ID + ko'z → kamera yoki galereya → server natijasi (qaror, referable DR
   ehtimoli, ICDR daraja). REFER bo'lsa "oftalmolog topish" tugmasi; natijani ulashish.
-- **Oflayn:** internet yo'q bo'lsa rasm navbatga qo'yiladi va keyin avtomatik yuboriladi. Qurilmadagi
-  TFLite modeli faqat REFER'ni ko'rsatadi; yashil NO_REFER hech qachon oflayn ko'rsatilmaydi.
+- **Oflayn:** internet yo'q bo'lsa rasm navbatga qo'yiladi va keyin avtomatik yuboriladi. Oflayn
+  hech qanday natija (verdikt) ko'rsatilmaydi — qaror faqat serverda.
 - **Tarix:** qurilmada, shifrlangan (SQLCipher) bazada.
 - **Boshqa tahlillar:** tur tanlash ekrani faqat serverda modeli tayyor (`model_ready`) turlarni
   ko'rsatadi. Hozir production'da faqat tashqi ko'z (Claude, aniqligi baholanmagan).
