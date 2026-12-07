@@ -279,6 +279,7 @@
     <string name="analysis_risk_low">Past xavf</string>
     <string name="analysis_risk_ungradable">Baholab bo\'lmadi</string>
     <string name="analysis_ungradable_title">Rasm sifati yetarli emas — qayta suratga oling</string>
+    <string name="analysis_not_recognized_title">Rasmda kerakli qism aniq ko\'rinmadi — qayta suratga oling</string>
     <string name="analysis_demo_warning">Demo rejim: natija haqiqiy modeldan emas, sinov (mock) modelidan olingan.</string>
     <string name="analysis_recommendation">Tavsiya</string>
     <string name="analysis_image_desc">Tahlil qilingan rasm</string>

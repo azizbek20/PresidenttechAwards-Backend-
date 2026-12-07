@@ -216,3 +216,16 @@ def test_external_eye_risk_comes_from_the_catalogue_not_from_claude() -> None:
 
     assert probs is not None
     assert overall_risk(atype, probs) == "low"  # pinguecula is "low" in the catalogue
+
+
+def test_ungradable_with_a_good_photo_does_not_blame_image_quality() -> None:
+    """Quality gate passed but the model found no eye: 'retake, poor quality' is wrong."""
+    from app.analysis.catalog import recommendation
+
+    atype = _external_eye_type()
+    poor = recommendation(atype, "ungradable")
+    not_found = recommendation(atype, "ungradable", quality="good")
+
+    assert "sifati" in poor
+    assert "sifati" not in not_found
+    assert "ko'rinmadi" in not_found

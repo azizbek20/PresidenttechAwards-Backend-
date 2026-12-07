@@ -279,6 +279,7 @@
     <string name="analysis_risk_low">Низкий риск</string>
     <string name="analysis_risk_ungradable">Не удалось оценить</string>
     <string name="analysis_ungradable_title">Недостаточное качество фото — переснимите</string>
+    <string name="analysis_not_recognized_title">На фото не видно нужной области — переснимите</string>
     <string name="analysis_demo_warning">Демо-режим: результат получен от тестовой (mock) модели, а не реальной.</string>
     <string name="analysis_recommendation">Рекомендация</string>
     <string name="analysis_image_desc">Проанализированное фото</string>

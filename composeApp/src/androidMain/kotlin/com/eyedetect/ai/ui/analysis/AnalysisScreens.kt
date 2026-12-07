@@ -311,7 +311,12 @@ private fun AnalysisResultContent(result: AnalyzeResponse, imageUri: Uri?) {
     val color = riskColor(result.riskLevel)
     val label = riskLabel(result.riskLevel)
     val ungradable = result.riskLevel == "ungradable"
-    val headline = if (ungradable) stringResource(R.string.analysis_ungradable_title) else result.topLabel
+    val headline = when {
+        !ungradable -> result.topLabel
+        // Sifat tekshiruvidan o'tdi, lekin model kerakli qismni topmadi (masalan, ko'z yo'q).
+        result.quality == "good" -> stringResource(R.string.analysis_not_recognized_title)
+        else -> stringResource(R.string.analysis_ungradable_title)
+    }
     val desc = stringResource(R.string.analysis_result_content_desc, label, headline)
 
     Text(

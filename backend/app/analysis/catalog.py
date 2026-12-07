@@ -124,7 +124,7 @@ def get_type(code: str) -> AnalysisType | None:
     return _BY_CODE.get(code)
 
 
-def recommendation(analysis_type: AnalysisType, risk: str) -> str:
+def recommendation(analysis_type: AnalysisType, risk: str, quality: str = "poor") -> str:
     """Uzbek, user-visible advice for the overall risk level."""
     who = analysis_type.specialist
     if risk == "high":
@@ -133,6 +133,12 @@ def recommendation(analysis_type: AnalysisType, risk: str) -> str:
         return f"Rejali ravishda {who} ko'rigiga yuborish tavsiya etiladi."
     if risk == "low":
         return "Shoshilinch yo'llanma talab qilinmaydi. O'zgarish kuzatilsa, qayta tekshiring."
+    if quality == "good":
+        # The photo passed the quality gate; the model found nothing it can assess.
+        return (
+            "Rasmda kerakli qism aniq ko'rinmadi — faqat shu qismni kadr markazida, "
+            "yaqindan va yorug' joyda qayta suratga oling."
+        )
     return "Rasm sifati yetarli emas — yorug' joyda, yaqinroqdan va aniq qilib qayta suratga oling."
 
 
