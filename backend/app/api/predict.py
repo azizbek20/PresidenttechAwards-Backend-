@@ -20,6 +20,7 @@ them against the frozen signatures.
 
 from __future__ import annotations
 
+import asyncio
 import hashlib
 import logging
 import time
@@ -351,7 +352,7 @@ async def run_screening(
                     started = time.perf_counter()
                     try:
                         claude_pred = await claude.assess(raw)
-                    except Exception as exc:
+                    except (Exception, asyncio.CancelledError) as exc:
                         log_claude_call(
                             logger,
                             exc=exc,

@@ -12,6 +12,7 @@ DB write is ``500 persistence_error``; the phone never sees an unsaved result.
 
 from __future__ import annotations
 
+import asyncio
 import hashlib
 import logging
 import time
@@ -120,7 +121,7 @@ async def _assess_external_eye(
     started = time.perf_counter()
     try:
         assessment, usage = await model.assess_with_usage(raw)
-    except Exception as exc:
+    except (Exception, asyncio.CancelledError) as exc:
         log_claude_call(
             logger,
             exc=exc,
@@ -138,7 +139,7 @@ async def _assess_external_eye(
         latency_ms=ms_since(started),
         input_tokens=usage["input_tokens"],
         output_tokens=usage["output_tokens"],
-        image_type=str(assessment.get("image_type")),
+        image_type=assessment.get("image_type"),
     )
     return assessment
 

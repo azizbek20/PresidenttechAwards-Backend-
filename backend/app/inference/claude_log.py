@@ -7,6 +7,7 @@ which can echo the API's message or a library's internals.
 
 from __future__ import annotations
 
+import asyncio
 import logging
 import time
 from typing import Any
@@ -34,6 +35,8 @@ _ORDER = (
 
 
 def outcome_of(exc: BaseException) -> str:
+    if isinstance(exc, asyncio.CancelledError):  # the client went away
+        return "cancelled"
     if isinstance(exc, httpx.TimeoutException):
         return "timeout"
     if isinstance(exc, httpx.TransportError):

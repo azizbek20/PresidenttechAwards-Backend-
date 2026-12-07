@@ -242,6 +242,7 @@ class RequestLogMiddleware:
             "platform": _header(headers, b"x-platform", _PLATFORM),
         }
         token = _context.set(context)
+        escaped = False
         started = time.perf_counter()
         status: int | None = None
         is_json = False
@@ -271,6 +272,7 @@ class RequestLogMiddleware:
         except Exception as exc:
             status = status or 500
             error_type = type(exc).__name__
+            escaped = True
             raise
         finally:
             route = getattr(scope.get("route"), "path", None)
@@ -292,4 +294,9 @@ class RequestLogMiddleware:
                 status,
                 extra={"event": "request", "fields": fields},
             )
-            _context.reset(token)
+            # An escaping exception is logged next by the catch-all handler
+            # (frozen errors.py), which runs outside this middleware but in
+            # the same task: keep the ids for that line. The context belongs
+            # to this request's task, so no other request can see it.
+            if not escaped:
+                _context.reset(token)

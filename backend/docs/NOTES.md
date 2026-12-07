@@ -377,4 +377,8 @@ The app's log lines are now one JSON object per line, written from an allowlist 
   - `error`: any line with an exception.
 - **Correlation:** the phone may send `X-Client-Request-ID`, `X-Client-Attempt-ID`, `X-App-Version` and `X-Platform` (documented in `docs/ANDROID_INTEGRATION.md` §2.1); invalid values are dropped. Every line of a request carries them, plus the route's `request_id`, `exam_id` or `analysis_id`.
 - Surprise: the test fixtures re-import `app.*` per test, so the handler's formatter must be replaced on every `configure_logging()` call, or it reads the request context of a stale module.
+- Known gaps:
+  - The catch-all 500 handler in `app/core/errors.py` (frozen) writes the raw path into its message. Today the only path parameters are UUIDs; a future path parameter holding patient data would reach the log.
+  - `uvicorn.access` / `uvicorn.error` are outside `eyedetect.*` and keep their own format (client IP, raw path, tracebacks). Vercel doesn't run uvicorn; a self-hosted deployment would need them silenced or reformatted.
+- Production check after the log-privacy merge: the `new_bucket` line reads `buckets=1 xff_hops=1 key_is_xff_first=True`, so on Vercel the rate limiter already keys on the real client address (issue 9).
 - Not done: exporting to Grafana Cloud (measure the added latency first) and the app side (Room action id, Crashlytics).
