@@ -1,4 +1,4 @@
-"""POST /api/v1/brb/login: BRB Mobile mini-app sign-in.
+"""POST /api/brb/login: BRB Mobile mini-app sign-in.
 
 The WebView opens the frontend with ``#web_session=<43 chars>``; the frontend
 posts it here; the backend swaps it for the bank profile and sets our own
@@ -16,7 +16,7 @@ import pytest
 
 from tests.contract._appkit import build_client
 
-URL = "/api/v1/brb/login"
+URL = "/api/brb/login"
 # The bank document's own example. Its text says 43 chars, the example has 47,
 # so the check is "base64url, 16..128 chars" and the bank does the rest.
 WS = "Q2hhbmdlTWUtNDMtY2hhcnMtYmFzZTY0dXJsLXNlc3Npb24"
@@ -219,3 +219,9 @@ def test_web_session_and_sub_never_reach_the_logs(
     assert WS not in text
     assert SUB not in text
     assert SESSION_SECRET not in text
+
+
+def test_login_is_rate_limited_per_client(brb: Any) -> None:
+    use_bank(brb, bank_error(400, "invalid_grant"))
+    codes = [brb.post(URL, json={"web_session": WS}).status_code for _ in range(40)]
+    assert 429 in codes
