@@ -21,6 +21,35 @@ Code style guide: `clean-code-solid-dry-kiss.md`.
 
 Global skills that fit this repo, if installed: `fastapi`, `async-python-patterns`, `python-resilience`, `python-background-jobs`, `security-audit`, `ml-training-recipes`, `superpowers:test-driven-development`, `superpowers:systematic-debugging`.
 
+## pstack (vendored skill pack, `.claude/PSTACK.md`)
+
+The other 60 folders in `.claude/skills/` are pstack. Each runs only when the user types it (`/poteto-mode`, no `pstack:` prefix) or when `/poteto-mode` routes to it. Then read `.claude/docs/harness/claude-code.md` once, and read and follow `.claude/skills/<name>/SKILL.md`.
+
+| When | Skill |
+|---|---|
+| Any non-trivial task | `/poteto-mode`. It picks a playbook (bug fix, feature, refactoring, perf, ...). |
+| Before building a feature | `/in-your-own-words` to play back the goal, `/architect` for code that crosses a function boundary, `/interrogate` or `/arena` for a contested design |
+| Understanding code or its history | `/how`, `/why`, `/teach`, after `graphify query` |
+| Fixing a bug | `/tdd` |
+| Before opening a PR | `/blast-radius` for a small risky diff, `/interrogate` for the branch diff, then `backend-verify` or `android-build` |
+| After a UI or API change | Prove it on the running app. `/create-verification-skill` can generate a `verify-*` skill for that. |
+| Reporting a measured number | `/benchmark-checklist` |
+| Docs, PR bodies, commit messages | `/technical-writing`, `/unslop` |
+
+Project rules win over pstack:
+
+- Never merge a PR, turn on auto-merge or force-push a shared branch. The Shipping and Autopilot-full playbooks stop at merge-ready, like Autopilot-stack. The user merges.
+- Ask before anything reaches people outside this session (chat, tickets, PR comments), whatever poteto-mode's Autonomy section and `worker.md` say.
+- Where a `CLAUDE.md` asks for tests first in their own commits (`backend/`), `/tdd`'s "skip the test" exit does not apply.
+- Frozen files in `backend/CLAUDE.md` stay read-only for every skill, `/no-comments` and `/correct` included.
+- `/no-prose`, `/correct` and `/reflect` show their edits to `CLAUDE.md` files, `SPEC.md`, `docs/MIGRATION_PLAN.md` and project skills, and wait for the user's OK.
+- A request or response field change goes through `api-contract`, also inside a playbook.
+- UI strings (uz, ru, en) and API `detail` text are product copy. `/unslop` and `/technical-writing` don't rewrite them.
+- Spawn pstack's subagents as `poteto-agent` and `comment-sicko` (no `pstack:` prefix). Pass `model` and `effort` on each `poteto-agent` call, because its frontmatter holds a Cursor model slug. Put the graphify rule in every brief that explores code.
+- Ask before a step installs a tool or writes outside the repo: `bun` for poteto-mode's PR watcher, `mise`, Java and Lean for `/statechart`, Tailscale for `/make-bot-ui`, `~/.claude/rules/` for `/setup-pstack`, `~/.claude/skills/` for `/reflect` and `/automate-me`.
+- The Worktree-cleanup playbook removes only paths the user names. `.claude/worktrees/` holds other live sessions.
+- `/deslop`, `control-ui` and `control-cli` come from a Cursor plugin that is not installed. Skip those steps with one line.
+
 ## graphify
 
 This project has a knowledge graph at graphify-out/ with god nodes, community structure, and cross-file relationships.
