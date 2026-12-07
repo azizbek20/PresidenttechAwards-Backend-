@@ -112,7 +112,14 @@ class OnnxAnalyzer:
         import onnxruntime as ort
 
         self.analysis_type = analysis_type
-        self.session = ort.InferenceSession(str(path), providers=["CPUExecutionProvider"])
+        # Explicit thread counts: ORT's default pool pins threads to CPUs with
+        # pthread_setaffinity_np, which fails on Vercel/Lambda and drops the request.
+        options = ort.SessionOptions()
+        options.intra_op_num_threads = 1
+        options.inter_op_num_threads = 1
+        self.session = ort.InferenceSession(
+            str(path), sess_options=options, providers=["CPUExecutionProvider"]
+        )
         self.input_name = self.session.get_inputs()[0].name
         n_out = self.session.get_outputs()[0].shape[-1]
         expected = len(analysis_type.conditions)
