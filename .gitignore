@@ -14,6 +14,14 @@
 /.claude/*
 !/.claude/skills/
 !/.claude/settings.json
+# pstack skill pack (see .claude/PSTACK.md)
+!/.claude/agents/
+!/.claude/docs/
+!/.claude/README.md
+!/.claude/LICENSE
+!/.claude/PSTACK.md
+# packages that pstack scripts install on first run
+/.claude/skills/**/node_modules/
 
 # graphify: commit graph.json, GRAPH_REPORT.md, manifest.json, labels;
 # the rest is cache, viz, or machine-specific paths
