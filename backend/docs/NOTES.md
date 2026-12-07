@@ -358,3 +358,10 @@ With the CLI, also set the project's **Framework Preset = FastAPI**; a project c
 1. Put the images under `eval/data/` (git-ignored), with `eval/data/labels.csv` (`image_path,icdr_grade,patient_id,split`, paths relative to the CSV) and a folder of non-fundus phone eye photos, e.g. `eval/data/non_fundus/`.
 2. Pilot, a few billed calls: `QUALITY_BLUR_MIN_VAR=8 python eval/run_claude_eval.py --labels eval/data/labels.csv --non-fundus eval/data/non_fundus --limit 5`
 3. Full run with `CLAUDE_MODEL=claude-sonnet-5-5` (the default). It prints the upper-bound cost and stops above $10; add `--yes` once you accept it.
+
+## Log privacy fixes (2026-12-07)
+
+Vercel keeps every stdout line, so three log paths that carried patient-linked values were closed (`tests/contract/test_log_privacy.py`):
+- `app/db/base.py`: the engine is built with `hide_parameters=True`. SQLAlchemy errors used to print the bound values (patient codes, photo hashes), and `logger.exception` copied them to the log. The SQL text still shows which query failed.
+- `app/api/predict.py`: the dedup-failure line no longer prints the photo's SHA-256.
+- `app/core/rate_limit.py`: the `new_bucket` line no longer prints the client IP or the `X-Forwarded-For` chain. It keeps the issue 9 diagnostic as `buckets`, `xff_hops` and `key_is_xff_first`: if `buckets` stays at 1 while several phones call, every phone shares one key.
