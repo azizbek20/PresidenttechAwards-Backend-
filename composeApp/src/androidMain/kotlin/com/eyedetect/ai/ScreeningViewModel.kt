@@ -61,6 +61,14 @@ sealed interface UiState {
     data object Queued : UiState
 }
 
+/**
+ * Internet yo'q paytdagi holat. Qurilmadagi TFLite modelining kelib chiqishi va aniqligi
+ * noma'lum, shuning uchun undan faqat "shifokorga yo'llang" (REFER) ko'rsatiladi; yashil
+ * NO_REFER hech qachon ko'rsatilmaydi — rasm baribir navbatda, server tekshiradi.
+ */
+fun offlineUiState(result: PredictResponse?): UiState =
+    if (result?.decision == "REFER") UiState.OfflineSuccess(result) else UiState.Queued
+
 /** Ikki ko'z simmetriyasini solishtirish natijasi + qaysi ko'z/qachon bilan solishtirilgani. */
 @Immutable
 data class EyeSymmetryUiState(
@@ -234,7 +242,7 @@ class ScreeningViewModel @JvmOverloads constructor(
                     file.delete()
                     currentSource = null
                     // Qurilmadagi TFLite natijasi bo'lsa, shuni ko'rsatamiz (rasm baribir navbatda).
-                    _uiState.value = offlineResult?.let { UiState.OfflineSuccess(it) } ?: UiState.Queued
+                    _uiState.value = offlineUiState(offlineResult)
                 } else {
                     _uiState.value = UiState.Error(friendly(e), canRetry = true)
                 }
@@ -285,7 +293,7 @@ class ScreeningViewModel @JvmOverloads constructor(
                 if (isOfflineError(e) && bytesForQueue != null) {
                     queueForOffline(bytesForQueue, "image/*")
                     currentSource = null
-                    _uiState.value = offlineResult?.let { UiState.OfflineSuccess(it) } ?: UiState.Queued
+                    _uiState.value = offlineUiState(offlineResult)
                 } else {
                     _uiState.value = UiState.Error(friendly(e), canRetry = true)
                 }

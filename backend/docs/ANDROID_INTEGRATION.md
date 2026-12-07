@@ -51,8 +51,8 @@ API_KEY=<the app key, shared with you privately by the backend owner>
 | `POST` | `/api/v1/predict/async` | DR screening, **recommended** (KMP app) | ✅ |
 | `GET` | `/api/v1/predict/status/{task_id}` | Result of an async screening | ✅ |
 | `POST` | `/api/v1/predict` | DR screening, synchronous (old `android` app) | ✅ |
-| `GET` | `/api/v1/analysis/types` | Analysis types: `external_eye`, `skin`, `oral`, `nail` | ✅ |
-| `POST` | `/api/v1/analyze` | Skin, nail, oral and external-eye analysis | ⚠️ **503**, see §7 |
+| `GET` | `/api/v1/analysis/types` | Analysis types: `external_eye`, `skin`, `oral`, `nail`, each with `model_ready` | ✅ |
+| `POST` | `/api/v1/analyze` | Skin, nail, oral and external-eye analysis | ✅ `external_eye` (Claude); ⚠️ **503** for `skin`, `oral`, `nail`, see §7 |
 | `GET` | `/api/v1/analyses` | Analysis history | ✅ (always send `patient_id`, see §7) |
 | `GET` | `/api/v1/analyses/{analysis_id}` | One analysis | ✅ |
 
@@ -202,7 +202,9 @@ Every error is `{"error": "<code>", "detail": "<short Uzbek text>"}`. **Show `de
   - `analysis_type`, one of `external_eye`, `skin`, `oral`, `nail` (from `GET /api/v1/analysis/types`)
   - `patient_id` (optional)
   - `body_site` (optional, ≤ 64 characters)
-- ⚠️ **In production it returns `503 model_unavailable` for every type.** These models aren't deployed. Production never falls back to a mock result, and moving them to Claude is planned (Phase 5). **Hide this feature or mark it "coming soon"** in release builds. A local backend in `demo` mode returns mock results marked `"is_demo": true`, for UI work.
+- **In production (since 2026-12-07) only `external_eye` works**, through Claude vision (`model_version` `claude-sonnet-5-5/external-eye-prompt-v1`). Its accuracy has **not been evaluated**: show it as decision support only. The risk level is computed on the server from the catalogue, not taken from Claude.
+- ⚠️ `skin`, `oral` and `nail` return `503 model_unavailable`: their models aren't deployed (the skin ONNX model crashed the Vercel function and was rolled back). Production never falls back to a mock result.
+- **Show only the types with `"model_ready": true`** from `GET /api/v1/analysis/types`. The app does this since PR #20; if the request fails it shows every type and the server still answers 503. A local backend in `demo` mode returns mock results marked `"is_demo": true`, for UI work.
 - **History, `GET /api/v1/analyses?patient_id=…&analysis_type=…&limit=…`** (`limit` ≤ 500): **always send `patient_id`.** Without it, the server returns **every patient's** analyses, photo URLs included. This is the one remaining access gap the backend can't close without an app change.
 
 ---
@@ -227,8 +229,8 @@ Must-do before real patients:
 6. **Heatmap card:** hide it when `heatmap_url` is null, which is now always.
 7. **Offline TFLite model:**
    - Its origin and accuracy are unknown, and it refers at grade > 0 while the server refers at grade ≥ 2.
-   - Offline, show "queued for server check". **Never show a green `NO_REFER`** from it.
-8. **`/analyses` history:** always send `patient_id` (§7). Hide `/analyze` in release until it's available.
+   - Offline, show "queued for server check". **Never show a green `NO_REFER`** from it. The app does this (`offlineUiState()`): an offline `NO_REFER` shows as queued, and only an offline `REFER` is shown.
+8. **`/analyses` history:** always send `patient_id` (§7). Show only `/analyze` types whose `model_ready` is true (§7).
 9. **Privacy:** set `allowBackup="false"` (or `dataExtractionRules`), and **encrypt the Room database** (SQLCipher or a `MasterKey`-derived passphrase). Until this lands: synthetic or consented data only.
 10. **Retry:** resend the same retained bytes with the same `patient_id` and `eye` (or the same `Idempotency-Key`). Client timeout 30 s.
 11. **Bug reports:** include `request_id`, `exam_id` and the time.
