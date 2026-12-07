@@ -173,16 +173,35 @@ def test_other_routes_need_only_the_app_key(
         headers=APP,
     )
     assert analysis.status_code == 200, analysis.text
-    analysis_id = analysis.json()["analysis_id"]
 
-    assert client.get("/api/v1/analyses", headers=APP).status_code == 200
-    assert client.get(f"/api/v1/analyses/{analysis_id}", headers=APP).status_code == 200
     assert client.get("/api/v1/analysis/types", headers=APP).status_code == 200
 
     assert client.get("/health").status_code == 200
     assert client.get("/health/live").status_code == 200
     assert client.get("/health/ready").status_code in (200, 503)
     assert client.head("/").status_code == 204
+
+
+# --------------------------------------------------------------------------
+# 3b. the analysis history is admin-only too: without a patient_id it lists
+#     every patient's analyses and photo URLs, and the app never calls it
+# --------------------------------------------------------------------------
+def test_analysis_history_needs_the_admin_key(
+    open_app: Callable[..., TestClient], refer_jpeg_bytes: bytes
+) -> None:
+    client = open_app(admin=ADMIN_KEY)
+    analysis = client.post(
+        "/api/v1/analyze",
+        files=upload(refer_jpeg_bytes),
+        data={"analysis_type": "external_eye"},
+        headers=APP,
+    )
+    assert analysis.status_code == 200, analysis.text
+    analysis_id = analysis.json()["analysis_id"]
+
+    for path in ("/api/v1/analyses", f"/api/v1/analyses/{analysis_id}"):
+        assert_forbidden(client.get(path, headers=APP))
+        assert client.get(path, headers=BOTH).status_code == 200
 
 
 # --------------------------------------------------------------------------
