@@ -366,6 +366,23 @@ Vercel keeps every stdout line, so three log paths that carried patient-linked v
 - `app/api/predict.py`: the dedup-failure line no longer prints the photo's SHA-256.
 - `app/core/rate_limit.py`: the `new_bucket` line no longer prints the client IP or the `X-Forwarded-For` chain. It keeps the issue 9 diagnostic as `buckets`, `xff_hops` and `key_is_xff_first`: if `buckets` stays at 1 while several phones call, every phone shares one key.
 
+## Structured logging (2026-12-07)
+
+The app's log lines are now one JSON object per line, written from an allowlist (`app/core/observability.py`, tests in `tests/contract/test_structured_logging.py`):
+- **Only named fields** with safe values (ids, codes, versions, numbers) are written. An exception becomes `error_type` plus its `app/` code location (`where`); its text and traceback are never written. The message is scrubbed of IPs, long hex strings, URLs, keys and emails.
+- **Events:**
+  - `startup`: mode, source, `git_sha` (12 characters of `VERCEL_GIT_COMMIT_SHA`), region, prompt version, Claude model, blur threshold;
+  - `request`: one per HTTP request, from the outermost middleware: method, route template (never the raw path), status, latency, the envelope's `error` code, and `error_type` for an unhandled exception. 413 and 429 rejects have a null route;
+  - `claude_call`: one per Claude call on both paths (`task` = `fundus` or `external_eye`) on every outcome: `ok`, `timeout`, `connection_error`, `api_error` (with `http_status` and `anthropic_request_id`), `refusal`, `max_tokens`, `invalid_output`, `not_configured`;
+  - `error`: any line with an exception.
+- **Correlation:** the phone may send `X-Client-Request-ID`, `X-Client-Attempt-ID`, `X-App-Version` and `X-Platform` (documented in `docs/ANDROID_INTEGRATION.md` §2.1); invalid values are dropped. Every line of a request carries them, plus the route's `request_id`, `exam_id` or `analysis_id`.
+- Surprise: the test fixtures re-import `app.*` per test, so the handler's formatter must be replaced on every `configure_logging()` call, or it reads the request context of a stale module.
+- Known gaps:
+  - The catch-all 500 handler in `app/core/errors.py` (frozen) writes the raw path into its message. Today the only path parameters are UUIDs; a future path parameter holding patient data would reach the log.
+  - `uvicorn.access` / `uvicorn.error` are outside `eyedetect.*` and keep their own format (client IP, raw path, tracebacks). Vercel doesn't run uvicorn; a self-hosted deployment would need them silenced or reformatted.
+- Production check after the log-privacy merge: the `new_bucket` line reads `buckets=1 xff_hops=1 key_is_xff_first=True`, so on Vercel the rate limiter already keys on the real client address (issue 9).
+- Not done: exporting to Grafana Cloud (measure the added latency first) and the app side (Room action id, Crashlytics).
+
 ## Owner review for model behaviour (2026-12-07)
 
 `.github/CODEOWNERS` makes the owner the code owner of the prompts, the few-shot images, the two Claude adapters, `decision.py`, `catalog.py`, `config.py` and the CODEOWNERS file itself. A branch ruleset on `main` requires a pull request with code-owner review and **0** other approvals, so only PRs that touch those files wait for the owner. Admins can bypass. Side effect: nobody without the admin role can push to `main` directly any more.

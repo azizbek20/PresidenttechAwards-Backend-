@@ -41,6 +41,21 @@ API_KEY=<the app key, shared with you privately by the backend owner>
   - The app must **not** have it, and does not need those endpoints.
   - With the app key alone they return **403**. That is expected.
 
+### 2.1 Correlation headers (optional, recommended)
+
+Send these on every request so a failed upload can be found in the backend logs. They change nothing in the response.
+
+| Header | Value | Example |
+|---|---|---|
+| `X-Client-Request-ID` | One UUID per **user action** (one capture). Create it before the first attempt, store it with the pending upload in Room, and reuse it for every retry and status poll of that action. | `3fa85f64-5717-4562-b3fc-2c963f66afa6` |
+| `X-Client-Attempt-ID` | A new UUID per **HTTP attempt**. | `9b2d…` (any UUID) |
+| `X-App-Version` | `versionName`, up to 32 of `0-9 A-Z a-z . + _ -` | `1.4.0` |
+| `X-Platform` | Lower-case, up to 16 characters | `android` |
+
+- A value that doesn't match is ignored, not rejected.
+- The backend writes them, with the route, status and its own `request_id` / `exam_id`, to one `request` log line per request. It never logs the photo, the key, `patient_id` or IP addresses.
+- Show the full `X-Client-Request-ID` on error screens (copyable), so a bug report can quote it.
+
 ---
 
 ## 3. Endpoints the app uses
@@ -231,7 +246,7 @@ Must-do before real patients:
 8. **`/analyses` history:** admin-only, the app must not call it (§7). Show only `/analyze` types whose `model_ready` is true (§7).
 9. **Privacy:** set `allowBackup="false"` (or `dataExtractionRules`), and **encrypt the Room database** (SQLCipher or a `MasterKey`-derived passphrase). Until this lands: synthetic or consented data only.
 10. **Retry:** resend the same retained bytes with the same `patient_id` and `eye` (or the same `Idempotency-Key`). Client timeout 30 s.
-11. **Bug reports:** include `request_id`, `exam_id` and the time.
+11. **Bug reports:** include `request_id`, `exam_id`, the `X-Client-Request-ID` (§2.1) and the time.
 
 ---
 
