@@ -17,7 +17,10 @@ import pytest
 from tests.contract._appkit import build_client
 
 URL = "/api/v1/brb/login"
+# The bank document's own example. Its text says 43 chars, the example has 47,
+# so the check is "base64url, 16..128 chars" and the bank does the rest.
 WS = "Q2hhbmdlTWUtNDMtY2hhcnMtYmFzZTY0dXJsLXNlc3Npb24"
+WS_43 = "A" * 43
 SUB = "au_7f3c1b9e2d4a"
 SESSION_SECRET = "session-secret-for-tests-only-0123456789"
 APP_KEY = "app-key-the-webview-does-not-have"
@@ -117,14 +120,23 @@ def test_only_sub_and_language_are_kept_from_the_profile(brb: Any) -> None:
 # --------------------------------------------------------------------------
 # bad input
 # --------------------------------------------------------------------------
+@pytest.mark.parametrize("ws", [WS, WS_43])
+def test_the_documented_and_the_example_lengths_are_both_accepted(brb: Any, ws: str) -> None:
+    fake = use_bank(brb, {"sub": SUB, "language": "uz"})
+    assert brb.post(URL, json={"web_session": ws}).status_code == 200
+    assert fake.calls == [ws]
+
+
 @pytest.mark.parametrize(
     "body",
     [
         {},
         {"web_session": ""},
-        {"web_session": WS[:-1]},  # 42 chars
-        {"web_session": WS + "A"},  # 44 chars
+        {"web_session": "short"},
+        {"web_session": "A" * 129},
         {"web_session": WS[:-1] + "+"},  # not base64url
+        {"web_session": WS[:-1] + "="},
+        {"web_session": WS + "#x"},
         {"web_session": 12345},
     ],
 )
