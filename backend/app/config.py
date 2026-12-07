@@ -125,6 +125,17 @@ class Settings(BaseSettings):
     #: ``blob`` = Vercel Blob, nothing written locally (plan §3.8).
     eye_storage: Literal["local", "blob"] = Field(default="local", alias="EYE_STORAGE")
 
+    @field_validator("eye_session_secret", mode="before")
+    @classmethod
+    def _session_secret_strong(cls, value: object) -> object:
+        """Empty = BRB login off (a copied .env.example); short = refuse to start,
+        since one real cookie would let a short secret be guessed offline."""
+        if isinstance(value, str):
+            value = value.strip() or None
+        if isinstance(value, str) and len(value) < 32:
+            raise ValueError("EYE_SESSION_SECRET must be at least 32 characters")
+        return value
+
     @field_validator("database_url", mode="after")
     @classmethod
     def _psycopg_scheme(cls, url: str) -> str:
