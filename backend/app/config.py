@@ -96,6 +96,20 @@ class Settings(BaseSettings):
     )
     dedup_window_min: int = Field(default=10, ge=0, le=1440, alias="DEDUP_WINDOW_MIN")
 
+    # ---- BRB Mobile mini app (POST /api/brb/login) ------------------------
+    #: Sandbox: https://dev-partner-api.brb.uz. Any of the three secrets
+    #: missing = the login answers 503 brb_unavailable; the rest still runs.
+    brb_partner_api_url: str = Field(
+        default="https://partner-api.brb.uz", alias="BRB_PARTNER_API_URL"
+    )
+    brb_client_id: str | None = Field(default=None, alias="BRB_CLIENT_ID")
+    brb_client_secret: str | None = Field(default=None, alias="BRB_CLIENT_SECRET")
+    #: Signs our own session cookie (HMAC-SHA256); at least 32 random chars.
+    eye_session_secret: str | None = Field(default=None, alias="EYE_SESSION_SECRET")
+    eye_session_ttl_s: int = Field(
+        default=8 * 3600, ge=60, le=30 * 86400, alias="EYE_SESSION_TTL_S"
+    )
+
     # ---- clinical thresholds (server-side only — the client never re-derives) --
     referable_threshold: float = Field(
         default=0.5, ge=0.0, le=1.0, alias="EYE_REFERABLE_THRESHOLD"
@@ -163,6 +177,10 @@ class Settings(BaseSettings):
                 "inside the APK, so an equal admin key protects nothing."
             )
         return self
+
+    @property
+    def brb_configured(self) -> bool:
+        return bool(self.brb_client_id and self.brb_client_secret and self.eye_session_secret)
 
     @property
     def max_upload_bytes(self) -> int:

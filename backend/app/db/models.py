@@ -237,6 +237,25 @@ class AuditLog(Base):
     detail: Mapped[str | None] = mapped_column(Text, nullable=True)
 
 
+class BrbUser(Base):
+    """A BRB Mobile mini-app user, keyed by the bank's per-partner ``sub``.
+
+    Only ``sub`` and ``language`` are kept: the bank profile also carries name
+    and phone, which this app does not need.
+    """
+
+    __tablename__ = "brb_users"
+
+    sub: Mapped[str] = mapped_column(String(128), primary_key=True)
+    language: Mapped[str | None] = mapped_column(String(8), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        UtcDateTime, nullable=False, default=utcnow
+    )
+    last_login_at: Mapped[datetime] = mapped_column(
+        UtcDateTime, nullable=False, default=utcnow
+    )
+
+
 class Analysis(Base):
     """One non-fundus analysis (external eye / skin / oral / nail).
 

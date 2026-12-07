@@ -37,6 +37,7 @@ from starlette.concurrency import run_in_threadpool
 
 import app.db.base as db_base  # Agent B; arrives at the Phase 2 merge.
 from app.api import analyze as analyze_api
+from app.api import brb as brb_api
 from app.api import exams as exams_api
 from app.api import predict as predict_api
 from app.api.deps import engine_for, require_api_key
@@ -53,6 +54,7 @@ from app.storage import local as storage
 logger = logging.getLogger("eyedetect.main")
 
 API_PREFIX = "/api/v1"
+BRB_PREFIX = "/api/brb"
 
 #: The one handler :func:`configure_logging` attaches. Found by name, not by
 #: class: the test harness re-imports this module, which makes a new class.
@@ -146,9 +148,12 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         yield
     finally:
         analyzer = getattr(app.state, "external_eye_analyzer", None)
+        brb_client = getattr(app.state, "brb_client", None)
         try:
             if analyzer is not None:
                 await analyzer.close()
+            if brb_client is not None:
+                await brb_client.close()
         finally:
             close_engine = getattr(app.state.engine, "close", None)
             if close_engine is not None:
@@ -241,6 +246,14 @@ def create_app() -> FastAPI:
         window_seconds=60.0,
         detail="So'rovlar juda ko'p — biroz kuting",
     )
+    # Each mini-app opening is one login, so 10 a minute per client is plenty.
+    app.add_middleware(
+        RateLimitMiddleware,
+        path_prefix=BRB_PREFIX,
+        max_requests=10,
+        window_seconds=60.0,
+        detail="So'rovlar juda ko'p — biroz kuting",
+    )
 
     # Starlette's CORS middleware is app-scoped; /api/v1/* is the surface that
     # needs it and the open /static + /health probes are unharmed by it.
@@ -261,6 +274,9 @@ def create_app() -> FastAPI:
     api.include_router(exams_api.router, tags=["exams"])
     api.include_router(analyze_api.router, tags=["analysis"])
     app.include_router(api)
+    # BRB mini-app login: outside /api/v1, which stays behind X-API-Key; the
+    # bank's one-time web_session is the credential here.
+    app.include_router(brb_api.router, prefix=BRB_PREFIX, tags=["brb"])
 
     @app.head("/", status_code=204, include_in_schema=False)
     async def ping() -> Response:
