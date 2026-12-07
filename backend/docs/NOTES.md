@@ -382,3 +382,7 @@ The app's log lines are now one JSON object per line, written from an allowlist 
   - `uvicorn.access` / `uvicorn.error` are outside `eyedetect.*` and keep their own format (client IP, raw path, tracebacks). Vercel doesn't run uvicorn; a self-hosted deployment would need them silenced or reformatted.
 - Production check after the log-privacy merge: the `new_bucket` line reads `buckets=1 xff_hops=1 key_is_xff_first=True`, so on Vercel the rate limiter already keys on the real client address (issue 9).
 - Not done: exporting to Grafana Cloud (measure the added latency first) and the app side (Room action id, Crashlytics).
+
+## Owner review for model behaviour (2026-12-07)
+
+`.github/CODEOWNERS` makes the owner the code owner of the prompts, the few-shot images, the two Claude adapters, `decision.py`, `catalog.py`, `config.py` and the CODEOWNERS file itself. A branch ruleset on `main` requires a pull request with code-owner review and **0** other approvals, so only PRs that touch those files wait for the owner. Admins can bypass. Side effect: nobody without the admin role can push to `main` directly any more.
