@@ -54,13 +54,11 @@ async def require_api_key(
         return
     secret = settings.eye_session_secret
     value = request.cookies.get(SESSION_COOKIE)
-    if (
-        secret
-        and value
-        and (request.method, request.url.path) in SESSION_ROUTES
-        and read_session(value, secret) is not None
-    ):
-        return
+    if secret and value and (request.method, request.url.path) in SESSION_ROUTES:
+        sub = read_session(value, secret)
+        if sub is not None:
+            request.state.brb_sub = sub  # for app.brb.usage (limit + record)
+            return
     raise ApiError(401, "unauthorized", UNAUTHORIZED_DETAIL)
 
 

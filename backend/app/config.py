@@ -109,6 +109,9 @@ class Settings(BaseSettings):
     eye_session_ttl_s: int = Field(
         default=8 * 3600, ge=60, le=30 * 86400, alias="EYE_SESSION_TTL_S"
     )
+    #: /predict + /analyze per mini-app user over the last 24 h (each may be a
+    #: paid Claude call). X-API-Key requests are not counted.
+    brb_daily_limit: int = Field(default=20, ge=1, le=10_000, alias="BRB_DAILY_LIMIT")
 
     # ---- clinical thresholds (server-side only — the client never re-derives) --
     referable_threshold: float = Field(

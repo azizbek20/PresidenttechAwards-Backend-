@@ -36,6 +36,7 @@ from starlette.concurrency import run_in_threadpool
 # functions) so tests can substitute them by dotted string, and aliased so the
 # import form stays resolvable for the type checker on every branch.
 import app.db.base as db_base
+from app.brb import usage as brb_usage
 import app.inference.preprocess as preprocessing
 import app.inference.quality as quality_gate
 from app.api.deps import engine_for, fill_additive_keys, semaphore_for
@@ -234,7 +235,10 @@ async def predict(
     patient_id: str | None = Form(default=None),
     eye: str | None = Form(default=None),
 ) -> PredictResponse:
-    return await run_screening(request, file, patient_id, eye)
+    sub = await brb_usage.check_quota(request)
+    response = await run_screening(request, file, patient_id, eye)
+    await brb_usage.record(sub, "predict", response.exam_id)
+    return response
 
 
 async def run_screening(

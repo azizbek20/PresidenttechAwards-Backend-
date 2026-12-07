@@ -256,6 +256,29 @@ class BrbUser(Base):
     )
 
 
+class BrbUse(Base):
+    """One finished /predict or /analyze made by a mini-app user (cookie).
+
+    A separate table, not a column on exams/analyses: ``create_all`` adds new
+    tables to the live database but never new columns to existing ones.
+    """
+
+    __tablename__ = "brb_uses"
+    __table_args__ = (
+        UniqueConstraint("kind", "ref_id", name="uq_brb_uses_kind_ref"),
+        Index("ix_brb_uses_sub_created", "sub", "created_at"),
+    )
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
+    sub: Mapped[str] = mapped_column(String(128), nullable=False)
+    #: ``predict`` (ref_id = exam_id) or ``analyze`` (ref_id = analysis_id).
+    kind: Mapped[str] = mapped_column(String(16), nullable=False)
+    ref_id: Mapped[str] = mapped_column(String(64), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        UtcDateTime, nullable=False, default=utcnow
+    )
+
+
 class Analysis(Base):
     """One non-fundus analysis (external eye / skin / oral / nail).
 
