@@ -279,6 +279,7 @@
     <string name="analysis_risk_low">Low risk</string>
     <string name="analysis_risk_ungradable">Could not grade</string>
     <string name="analysis_ungradable_title">Image quality too low — please retake</string>
+    <string name="analysis_not_recognized_title">The required area is not clearly visible — please retake</string>
     <string name="analysis_demo_warning">Demo mode: this result comes from a test (mock) model, not a real one.</string>
     <string name="analysis_recommendation">Recommendation</string>
     <string name="analysis_image_desc">Analysed photo</string>

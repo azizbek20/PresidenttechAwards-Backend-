@@ -77,7 +77,7 @@ def analysis_to_wire(row: models.Analysis, *, mode: str) -> dict[str, Any]:
         "top_label": top["label"] if top else "Baholab bo'lmadi",
         "probability": float(row.probability or 0.0),
         "findings": findings,
-        "recommendation": recommendation(atype, row.risk_level) if atype else "",
+        "recommendation": recommendation(atype, row.risk_level, row.quality) if atype else "",
         "quality": row.quality,
         "image_url": models.static_url(row.image_path, "images") or "",
         "model_version": row.model_version,
