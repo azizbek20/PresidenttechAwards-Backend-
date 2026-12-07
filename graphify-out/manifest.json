@@ -42,9 +42,9 @@
     "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
   },
   "backend/app/api/analyze.py": {
-    "mtime": 1796668885.802523,
-    "seen": 1796668974.6819682,
-    "ast_hash": "b2afdf4d23ffaa38454a625ab1737270",
+    "mtime": 1796669141.593893,
+    "seen": 1796669168.424246,
+    "ast_hash": "b700ecaf43b28dd8f7e136a3c6abd586",
     "semantic_hash": ""
   },
   "backend/app/api/deps.py": {
@@ -60,9 +60,9 @@
     "semantic_hash": ""
   },
   "backend/app/api/predict.py": {
-    "mtime": 1796668869.6516614,
-    "seen": 1796668974.681969,
-    "ast_hash": "cf90f74f5e955c1ab5e975b29a429977",
+    "mtime": 1796669141.5937614,
+    "seen": 1796669168.424248,
+    "ast_hash": "093b9395458766b59f5e7c43a29f8ac5",
     "semantic_hash": ""
   },
   "backend/app/config.py": {
@@ -1290,9 +1290,9 @@
     "semantic_hash": ""
   },
   "backend/docs/NOTES.md": {
-    "mtime": 1796668957.9671297,
-    "seen": 1796668974.682071,
-    "ast_hash": "7afc58023015f2d2850a71e56efdac98",
+    "mtime": 1796669141.5940738,
+    "seen": 1796669168.424356,
+    "ast_hash": "b388ee80242e71ee15b47d159d5b091f",
     "semantic_hash": ""
   },
   "backend/docs/PROMPTS.md": {
@@ -1332,21 +1332,21 @@
     "semantic_hash": ""
   },
   "backend/app/core/observability.py": {
-    "mtime": 1796668828.517019,
-    "seen": 1796668974.681972,
-    "ast_hash": "5dc8ae646c85cbd97aa8e4e177df4e7e",
+    "mtime": 1796669141.593461,
+    "seen": 1796669168.4242501,
+    "ast_hash": "bf597f25e9de12f5135fc5c9a7796f03",
     "semantic_hash": ""
   },
   "backend/app/inference/claude_log.py": {
-    "mtime": 1796668838.3807538,
-    "seen": 1796668974.681979,
-    "ast_hash": "8aab251c697ca6efbaa45f7b4601bcec",
+    "mtime": 1796669141.5936213,
+    "seen": 1796669168.424257,
+    "ast_hash": "74acb3b113a1abaf554b64c0cc512f19",
     "semantic_hash": ""
   },
   "backend/tests/contract/test_structured_logging.py": {
-    "mtime": 1796668695.6067019,
-    "seen": 1796668974.6820009,
-    "ast_hash": "e153a6250b83bfeec3418e9b32ee7520",
+    "mtime": 1796669121.904383,
+    "seen": 1796669168.4242802,
+    "ast_hash": "329d6ecb134db714496067e2d9daf28f",
     "semantic_hash": ""
   }
 }
