@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
@@ -191,13 +192,18 @@ fun AppRoot(
         Screen.Pomodoro -> PomodoroScreen(onBack = { pop() })
         Screen.ReminderSettings -> ReminderSettingsScreen(onBack = { pop() })
         Screen.History -> HistoryScreen(widthSizeClass = widthSizeClass, onBack = { pop() })
-        Screen.AnalysisTypes -> AnalysisTypeScreen(
-            onSelect = { code ->
-                analysisVm.selectType(code)
-                push(Screen.AnalysisCapture)
-            },
-            onBack = { pop() },
-        )
+        Screen.AnalysisTypes -> {
+            LaunchedEffect(Unit) { analysisVm.loadReadyTypes() }
+            val readyTypes by analysisVm.readyTypes.collectAsState()
+            AnalysisTypeScreen(
+                readyTypes = readyTypes,
+                onSelect = { code ->
+                    analysisVm.selectType(code)
+                    push(Screen.AnalysisCapture)
+                },
+                onBack = { pop() },
+            )
+        }
         Screen.AnalysisCapture -> AnalysisCaptureScreen(
             vm = analysisVm,
             onAnalyze = { push(Screen.AnalysisResult) },

@@ -111,14 +111,18 @@ def _persist(**kwargs: Any) -> dict[str, Any]:
 
 @router.get("/analysis/types", response_model=list[AnalysisTypeOut])
 async def list_types() -> list[AnalysisTypeOut]:
-    model_dir = get_settings().eye_model_dir
+    settings = get_settings()
+    model_dir = settings.eye_model_dir
+    # Same condition as ClaudeExternalEyeAnalyzer.model_loaded used by POST /analyze.
+    claude_eye = settings.eye_model_source == "claude" and bool(settings.anthropic_api_key)
     return [
         AnalysisTypeOut(
             code=t.code,
             label=t.label,
             description=t.description,
             asks_body_site=t.asks_body_site,
-            model_ready=analyzers.is_real_model_available(t, model_dir),
+            model_ready=(claude_eye and t.code == "external_eye")
+            or analyzers.is_real_model_available(t, model_dir),
             conditions=[c.label for c in t.conditions],
         )
         for t in ANALYSIS_TYPES

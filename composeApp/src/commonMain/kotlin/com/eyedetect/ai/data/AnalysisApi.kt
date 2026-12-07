@@ -50,7 +50,17 @@ data class AnalyzeResponse(
     @SerialName("is_demo") val isDemo: Boolean = false,
 )
 
+/** `GET /api/v1/analysis/types` elementi (faqat ilovaga kerakli maydonlar). */
+@Serializable
+data class AnalysisTypeInfo(
+    val code: String,
+    @SerialName("model_ready") val modelReady: Boolean = false,
+)
+
 interface AnalysisApi {
+    /** Serverda modeli tayyor turlar. Standart qiymat: hammasi (testdagi soxta API uchun). */
+    suspend fun readyTypes(): Set<String> = AnalysisTypes.ALL.toSet()
+
     suspend fun analyze(
         fileBytes: ByteArray,
         fileName: String,
@@ -93,6 +103,11 @@ class KtorAnalysisApi(
         }
         return response.body()
     }
+
+    override suspend fun readyTypes(): Set<String> =
+        client.get("${baseUrl()}api/v1/analysis/types").body<List<AnalysisTypeInfo>>()
+            .filter { it.modelReady }
+            .mapTo(mutableSetOf()) { it.code }
 
     override suspend fun history(patientId: String?, limit: Int): List<AnalyzeResponse> {
         return client.get("${baseUrl()}api/v1/analyses") {
