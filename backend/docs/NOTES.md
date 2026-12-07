@@ -365,3 +365,7 @@ Vercel keeps every stdout line, so three log paths that carried patient-linked v
 - `app/db/base.py`: the engine is built with `hide_parameters=True`. SQLAlchemy errors used to print the bound values (patient codes, photo hashes), and `logger.exception` copied them to the log. The SQL text still shows which query failed.
 - `app/api/predict.py`: the dedup-failure line no longer prints the photo's SHA-256.
 - `app/core/rate_limit.py`: the `new_bucket` line no longer prints the client IP or the `X-Forwarded-For` chain. It keeps the issue 9 diagnostic as `buckets`, `xff_hops` and `key_is_xff_first`: if `buckets` stays at 1 while several phones call, every phone shares one key.
+
+## Owner review for model behaviour (2026-12-07)
+
+`.github/CODEOWNERS` makes the owner the code owner of the prompts, the few-shot images, the two Claude adapters, `decision.py`, `catalog.py`, `config.py` and the CODEOWNERS file itself. A branch ruleset on `main` requires a pull request with code-owner review and **0** other approvals, so only PRs that touch those files wait for the owner. Admins can bypass. Side effect: nobody without the admin role can push to `main` directly any more.

@@ -1,0 +1,13 @@
+# Changes to what the model is told, what it is shown, and how its answer
+# becomes a verdict need the owner's review (branch ruleset on main:
+# code-owner review required, 0 approvals for everything else).
+# Production's PROMPT_VERSION stays a Vercel variable only the owner changes.
+
+/backend/app/inference/prompts/          @azizbek20
+/backend/app/inference/fewshot/          @azizbek20
+/backend/app/inference/claude_engine.py  @azizbek20
+/backend/app/inference/decision.py       @azizbek20
+/backend/app/analysis/claude_analyzer.py @azizbek20
+/backend/app/analysis/catalog.py         @azizbek20
+/backend/app/config.py                   @azizbek20
+/.github/CODEOWNERS                      @azizbek20
