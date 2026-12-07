@@ -18,6 +18,8 @@ is what Vercel keeps.
 
 from __future__ import annotations
 
+import asyncio
+import contextlib
 import json
 import logging
 import uuid
@@ -278,6 +280,42 @@ def test_unhandled_error_is_logged_as_500_with_its_type_only(
         assert leak not in out
 
 
+def test_unhandled_error_line_keeps_the_request_ids(
+    client: Any, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The catch-all handler (frozen errors.py) runs outside the request
+    middleware; its error line is the one most worth correlating."""
+    from fastapi.testclient import TestClient
+
+    def explode(*args: Any, **kwargs: Any) -> None:
+        raise RuntimeError("boom")
+
+    monkeypatch.setattr("app.db.crud.list_exams", explode)
+    quiet = TestClient(client.app, raise_server_exceptions=False)
+    headers = _client_headers()
+    capsys.readouterr()
+    assert quiet.get("/api/v1/exams", headers=headers).status_code == 500
+    errors = _events(capsys.readouterr().out, "error")
+    assert errors
+    for line in errors:
+        assert line["client_request_id"] == headers["X-Client-Request-ID"]
+
+
+def test_a_replayed_predict_logs_the_stored_exam_id(
+    client: Any, refer_jpeg_bytes: bytes, capsys: pytest.CaptureFixture[str]
+) -> None:
+    key = {"Idempotency-Key": str(uuid.uuid4())}
+    first = client.post("/api/v1/predict", files=upload(refer_jpeg_bytes), headers=key)
+    assert first.status_code == 200, first.text
+    capsys.readouterr()
+    second = client.post("/api/v1/predict", files=upload(refer_jpeg_bytes), headers=key)
+    assert second.status_code == 200, second.text
+    assert second.json()["exam_id"] == first.json()["exam_id"]
+    (event,) = _events(capsys.readouterr().out, "request")
+    assert event["exam_id"] == first.json()["exam_id"]
+    assert event["request_id"] == second.json()["request_id"]
+
+
 # --------------------------------------------------------------------------
 # 4. claude_call on every outcome, fundus path
 # --------------------------------------------------------------------------
@@ -372,6 +410,32 @@ def test_fundus_failure_writes_one_claude_call_with_its_outcome(
         assert call["anthropic_request_id"] == "req_abc123"
     for leak in ("secret-echo", "timed out", "refused"):
         assert leak not in out
+
+
+def test_a_cancelled_call_is_its_own_outcome() -> None:
+    """A client that disconnects cancels the Claude call mid-flight; that is
+    an outcome too, and CancelledError is not an Exception."""
+    from app.inference.claude_log import outcome_of
+
+    assert outcome_of(asyncio.CancelledError()) == "cancelled"
+
+
+def test_a_cancelled_fundus_call_still_writes_its_claude_call(
+    claude_app: ClaudeApp,  # noqa: F811
+    refer_jpeg_bytes: bytes,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    from fastapi.testclient import TestClient
+
+    claude_app.use(FakeAnthropic.failing(asyncio.CancelledError()))
+    quiet = TestClient(claude_app.client.app, raise_server_exceptions=False)
+    capsys.readouterr()
+    # How the cancellation surfaces to the caller is the framework's business.
+    with contextlib.suppress(asyncio.CancelledError, Exception):
+        quiet.post("/api/v1/predict", files=upload(refer_jpeg_bytes))
+    (call,) = _events(capsys.readouterr().out, "claude_call")
+    assert call["task"] == "fundus"
+    assert call["outcome"] == "cancelled"
 
 
 # --------------------------------------------------------------------------
