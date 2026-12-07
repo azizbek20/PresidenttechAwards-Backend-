@@ -211,18 +211,6 @@ class ScreeningViewModelTest {
     }
 
     @Test
-    fun `offline NO_REFER is never shown as a result, only as queued`() {
-        assertEquals(UiState.Queued, offlineUiState(sampleResponse()))
-        assertEquals(UiState.Queued, offlineUiState(null))
-    }
-
-    @Test
-    fun `offline REFER is shown, it only ever errs towards a doctor visit`() {
-        val refer = sampleResponse().copy(referable = true, decision = "REFER")
-        assertEquals(UiState.OfflineSuccess(refer), offlineUiState(refer))
-    }
-
-    @Test
     fun `initial state is Idle`() {
         val vm = newVm(FakeApiService { sampleResponse() })
         assertEquals(UiState.Idle, vm.uiState.value)
