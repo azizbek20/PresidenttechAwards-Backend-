@@ -37,7 +37,7 @@ API_KEY=<the app key, shared with you privately by the backend owner>
 - **Treat the app key as extractable:** it is compiled into the APK.
   - Keep it only in `local.properties`. Never commit it, log it or show it in the UI.
   - If an APK leaks, tell the backend owner: the key gets rotated and you ship a new build.
-- There is a second, **admin** key that guards `GET /api/v1/exams` and `GET /api/v1/exams/{id}` (the admin panel's endpoints).
+- There is a second, **admin** key that guards `GET /api/v1/exams`, `GET /api/v1/exams/{id}`, `GET /api/v1/analyses` and `GET /api/v1/analyses/{id}`.
   - The app must **not** have it, and does not need those endpoints.
   - With the app key alone they return **403**. That is expected.
 
@@ -53,8 +53,8 @@ API_KEY=<the app key, shared with you privately by the backend owner>
 | `POST` | `/api/v1/predict` | DR screening, synchronous (old `android` app) | ✅ |
 | `GET` | `/api/v1/analysis/types` | Analysis types: `external_eye`, `skin`, `oral`, `nail`, each with `model_ready` | ✅ |
 | `POST` | `/api/v1/analyze` | Skin, nail, oral and external-eye analysis | ✅ `external_eye` (Claude); ⚠️ **503** for `skin`, `oral`, `nail`, see §7 |
-| `GET` | `/api/v1/analyses` | Analysis history | ✅ (always send `patient_id`, see §7) |
-| `GET` | `/api/v1/analyses/{analysis_id}` | One analysis | ✅ |
+| `GET` | `/api/v1/analyses` | Analysis history | 🔒 admin key only, the app does not use it (§7) |
+| `GET` | `/api/v1/analyses/{analysis_id}` | One analysis | 🔒 admin key only |
 
 ---
 
@@ -179,7 +179,7 @@ Every error is `{"error": "<code>", "detail": "<short Uzbek text>"}`. **Show `de
 |---|---|---|---|---|
 | 400 | `invalid_image` | Not an image, or a corrupt one | `Rasm yaroqsiz yoki buzilgan — qayta suratga oling` | Ask for a retake |
 | 401 | `unauthorized` | Missing or wrong `X-API-Key` | `Kirish rad etildi — API kalit noto'g'ri` | Configuration problem; contact the backend owner |
-| 403 | `unauthorized` | Admin-only endpoint (`/api/v1/exams*`) | same as 401 | The app should not call these |
+| 403 | `unauthorized` | Admin-only endpoint (`/api/v1/exams*`, `/api/v1/analyses*`) | same as 401 | The app should not call these |
 | 409 | `idempotency_conflict` | `Idempotency-Key` reused for a different image | `Bu kalit boshqa rasm uchun ishlatilgan` | Generate a new key per capture |
 | 413 | `payload_too_large` | File over 4 MB | `Rasm hajmi juda katta — 4 MB dan oshmasin` | Compress more |
 | 422 | `validation_error` | Bad form field, e.g. `eye` | e.g. `Ko'z noto'g'ri — 'right' yoki 'left' bo'lishi kerak` | Fix the request |
@@ -205,7 +205,7 @@ Every error is `{"error": "<code>", "detail": "<short Uzbek text>"}`. **Show `de
 - **In production (since 2026-12-07) only `external_eye` works**, through Claude vision (`model_version` `claude-sonnet-5-5/external-eye-prompt-v1`). Its accuracy has **not been evaluated**: show it as decision support only. The risk level is computed on the server from the catalogue, not taken from Claude.
 - ⚠️ `skin`, `oral` and `nail` return `503 model_unavailable`: their models aren't deployed (the skin ONNX model crashed the Vercel function and was rolled back). Production never falls back to a mock result.
 - **Show only the types with `"model_ready": true`** from `GET /api/v1/analysis/types`. The app does this since PR #20; if the request fails it shows every type and the server still answers 503. A local backend in `demo` mode returns mock results marked `"is_demo": true`, for UI work.
-- **History, `GET /api/v1/analyses?patient_id=…&analysis_type=…&limit=…`** (`limit` ≤ 500): **always send `patient_id`.** Without it, the server returns **every patient's** analyses, photo URLs included. This is the one remaining access gap the backend can't close without an app change.
+- **History, `GET /api/v1/analyses` and `/api/v1/analyses/{id}`: admin key only** (since 2026-12-07, like `/api/v1/exams`). Without a `patient_id` the list held every patient's analyses and photo URLs, and the app key is extractable from the APK. The app keeps its history on the device and does not call these endpoints; with the app key alone they return 403.
 
 ---
 
@@ -230,7 +230,7 @@ Must-do before real patients:
 7. **Offline TFLite model:**
    - Its origin and accuracy are unknown, and it refers at grade > 0 while the server refers at grade ≥ 2.
    - Offline, show "queued for server check". **Never show a green `NO_REFER`** from it. The app does this (`offlineUiState()`): an offline `NO_REFER` shows as queued, and only an offline `REFER` is shown.
-8. **`/analyses` history:** always send `patient_id` (§7). Show only `/analyze` types whose `model_ready` is true (§7).
+8. **`/analyses` history:** admin-only, the app must not call it (§7). Show only `/analyze` types whose `model_ready` is true (§7).
 9. **Privacy:** set `allowBackup="false"` (or `dataExtractionRules`), and **encrypt the Room database** (SQLCipher or a `MasterKey`-derived passphrase). Until this lands: synthetic or consented data only.
 10. **Retry:** resend the same retained bytes with the same `patient_id` and `eye` (or the same `Idempotency-Key`). Client timeout 30 s.
 11. **Bug reports:** include `request_id`, `exam_id` and the time.
