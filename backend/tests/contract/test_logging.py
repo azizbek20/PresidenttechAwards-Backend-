@@ -9,6 +9,7 @@ was dropped under uvicorn and on Vercel. Tests that read records directly
 from __future__ import annotations
 
 import base64
+import json
 import logging
 import os
 import subprocess
@@ -26,6 +27,18 @@ from tests.fakes import FakeAnthropic, make_assessment
 
 BACKEND = Path(__file__).resolve().parents[2]
 HANDLER_NAME = "eyedetect-stdout"
+
+
+def _is_app_line(line: str, msg: str) -> bool:
+    """The app's handler writes one JSON object per line (structured logging)."""
+    if not line.startswith("{"):
+        return False
+    entry = json.loads(line)
+    return (entry.get("level"), entry.get("logger"), entry.get("msg")) == (
+        "INFO",
+        "eyedetect.predict",
+        msg,
+    )
 
 
 # --------------------------------------------------------------------------
@@ -63,7 +76,7 @@ def test_probe_reaches_stdout_exactly_once(tmp_path: Path) -> None:
     assert proc.returncode == 0, proc.stderr
     lines = [line for line in proc.stdout.splitlines() if probe in line]
     assert len(lines) == 1, proc.stdout
-    assert lines[0] == f"INFO eyedetect.predict {probe}"
+    assert _is_app_line(lines[0], probe), lines[0]
     assert proc.stdout.count(probe) == 1
 
 
@@ -150,7 +163,7 @@ def test_handler_format_and_stream_resolved_at_emit_time(
     _build_app(monkeypatch, tmp_path)()
     logging.getLogger("eyedetect.predict").info("emit-time-check")
     out = capsys.readouterr().out
-    assert "INFO eyedetect.predict emit-time-check" in out
+    assert any(_is_app_line(line, "emit-time-check") for line in out.splitlines()), out
 
 
 # --------------------------------------------------------------------------
@@ -259,7 +272,7 @@ def _run_child(tmp_path: Path, body: str, *, vercel: str | None) -> subprocess.C
 
 def _probe_lines(stdout: str, probe: str) -> tuple[list[str], list[str]]:
     hits = [line for line in stdout.splitlines() if probe in line]
-    prefixed = [line for line in hits if line == f"INFO eyedetect.predict {probe}"]
+    prefixed = [line for line in hits if _is_app_line(line, probe)]
     bare = [line for line in hits if line == probe]
     assert len(prefixed) + len(bare) == len(hits), stdout  # no other shapes
     return prefixed, bare
