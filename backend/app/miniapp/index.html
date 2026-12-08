@@ -3,10 +3,33 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
   <title>EYE DETECT</title>
   <link rel="stylesheet" href="style.css">
   <script type="module" src="app.js"></script>
 </head>
 <body>
+  <header class="bar">
+    <button id="back" class="icon" type="button" data-i18n-label="back" hidden>&#8249;</button>
+    <h1 data-i18n="app_title">EYE DETECT</h1>
+    <button id="to-history" class="link" type="button" data-i18n="history" hidden></button>
+  </header>
+
+  <main>
+    <section id="screen-loading"><p class="muted" data-i18n="loading"></p></section>
+
+    <section id="screen-error" hidden>
+      <p id="error-text" class="error"></p>
+      <button id="error-retry" class="primary" type="button" data-i18n="retry"></button>
+    </section>
+
+    <section id="screen-reopen" hidden><p class="notice" data-i18n="reopen"></p></section>
+
+    <section id="screen-types" hidden>
+      <h2 data-i18n="choose_type"></h2>
+      <ul id="types" class="list"></ul>
+      <p id="no-types" class="muted" data-i18n="no_types" hidden></p>
+    </section>
+  </main>
 </body>
 </html>

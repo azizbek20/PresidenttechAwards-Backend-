@@ -1,0 +1,67 @@
+:root {
+  --primary: #00696e;
+  --on-primary: #fff;
+  --surface: #fbfcfc;
+  --surface-variant: #f0f5f5;
+  --on-surface: #191c1d;
+  --muted: #5f6b6c;
+  --green: #2e7d32;
+  --yellow: #f9a825;
+  --red: #c62828;
+  --grey: #616161;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--on-surface);
+  background: var(--surface);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --primary: #4fd8de;
+    --on-primary: #003739;
+    --surface: #111415;
+    --surface-variant: #1a2122;
+    --on-surface: #e1e3e3;
+    --muted: #a0abac;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; padding-bottom: env(safe-area-inset-bottom); }
+[hidden] { display: none !important; }
+
+.bar {
+  display: flex; align-items: center; gap: 8px;
+  padding: 12px 16px; padding-top: max(12px, env(safe-area-inset-top));
+  background: var(--primary); color: var(--on-primary);
+  position: sticky; top: 0; z-index: 1;
+}
+.bar h1 { font-size: 18px; margin: 0; flex: 1; }
+.bar button { background: none; border: 0; color: inherit; font: inherit; padding: 8px; min-height: 44px; }
+.bar .icon { font-size: 28px; line-height: 1; }
+
+main { padding: 16px; max-width: 640px; margin: 0 auto; }
+h2 { font-size: 20px; margin: 4px 0 16px; }
+h3 { font-size: 16px; margin: 20px 0 8px; }
+.muted { color: var(--muted); }
+.error { color: var(--red); }
+.notice { font-size: 18px; text-align: center; margin-top: 40px; }
+
+button.primary {
+  display: block; width: 100%; min-height: 48px; margin-top: 16px;
+  border: 0; border-radius: 12px; background: var(--primary); color: var(--on-primary);
+  font: inherit; font-weight: 600;
+}
+button.secondary {
+  display: block; width: 100%; min-height: 48px; margin-top: 8px;
+  border: 1px solid var(--primary); border-radius: 12px; background: none; color: var(--primary);
+  font: inherit;
+}
+button:disabled { opacity: 0.6; }
+
+.list { list-style: none; margin: 0; padding: 0; }
+.list li + li { margin-top: 8px; }
+.list button {
+  width: 100%; text-align: start; padding: 14px 16px; min-height: 56px;
+  border: 0; border-radius: 12px; background: var(--surface-variant); color: inherit; font: inherit;
+  display: flex; align-items: center; gap: 12px;
+}
+.list .title { font-weight: 600; display: block; }
+.list .sub { color: var(--muted); font-size: 14px; display: block; margin-top: 2px; }
