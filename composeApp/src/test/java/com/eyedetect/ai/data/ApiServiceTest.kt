@@ -32,7 +32,7 @@ class ApiServiceTest {
             requests += request
             handler(request)
         }
-        val client = HttpClient(engine) { configureApi(apiKey = "test-key") }
+        val client = HttpClient(engine) { configureApi(apiKey = "test-key", appVersion = "1.4.0-rc1") }
         return KtorApiService(client) { "http://backend.test/" }
     }
 
@@ -74,6 +74,38 @@ class ApiServiceTest {
         val request = requests.single()
         assertEquals("http://backend.test/api/v1/predict/async", request.url.toString())
         assertEquals("test-key", request.headers["X-API-Key"])
+    }
+
+    @Test
+    fun `predictAndAwait sends one client request id on the upload and on every status poll`() = runBlocking {
+        val api = service { request ->
+            if (request.url.encodedPath.endsWith("/predict/async")) {
+                json("""{"task_id":"t-1","status":"PENDING","message":"ok"}""")
+            } else if (requests.size < 3) {
+                json("""{"task_id":"t-1","status":"PROCESSING"}""")
+            } else {
+                json("""{"task_id":"t-1","status":"SUCCESS","result":$resultJson}""")
+            }
+        }
+
+        api.predictAndAwait("bytes".toByteArray(), "fundus.jpg", null, null, polling = noWait, clientRequestId = "cr-1")
+
+        assertEquals(3, requests.size)
+        assertTrue(requests.all { it.headers[ClientHeaders.REQUEST_ID] == "cr-1" })
+        val attempts = requests.map { it.headers[ClientHeaders.ATTEMPT_ID] }
+        assertTrue(attempts.all { !it.isNullOrBlank() })
+        assertEquals("every HTTP attempt gets its own attempt id", attempts.size, attempts.toSet().size)
+        assertTrue(requests.all { it.headers[ClientHeaders.PLATFORM] == "android" })
+        assertTrue(requests.all { it.headers[ClientHeaders.APP_VERSION] == "1.4.0-rc1" })
+    }
+
+    @Test
+    fun `without a client request id the header is left out`() = runBlocking {
+        val api = service { json("""{"task_id":"t-1","status":"PENDING","message":"ok"}""") }
+
+        api.predict("bytes".toByteArray(), "fundus.jpg", null, null)
+
+        assertEquals(null, requests.single().headers[ClientHeaders.REQUEST_ID])
     }
 
     @Test

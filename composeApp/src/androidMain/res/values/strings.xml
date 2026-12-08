@@ -130,6 +130,9 @@
     <string name="loading_step_quality">Sifat tekshirildi</string>
     <string name="loading_step_analyzing">SI tahlil qilmoqda…</string>
     <string name="loading_step_preparing">Natija tayyorlanmoqda</string>
+    <string name="error_request_id">So\'rov ID: %1$s</string>
+    <string name="error_request_id_copy">Nusxa olish</string>
+    <string name="error_request_id_copied">So\'rov ID nusxalandi</string>
     <string name="error_title">Xatolik</string>
 
     <!-- Sifat paneli -->

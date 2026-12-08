@@ -296,7 +296,7 @@ fun AnalysisResultScreen(
             AnalysisUiState.Idle, AnalysisUiState.Loading ->
                 LoadingState(progress = progress, onCancel = { vm.cancel(); onNewAnalysis() })
             is AnalysisUiState.Error ->
-                ErrorState(message = s.message, onRetry = vm::retry, onNewPatient = onNewAnalysis)
+                ErrorState(message = s.message, onRetry = vm::retry, onNewPatient = onNewAnalysis, requestId = s.requestId)
             is AnalysisUiState.Success -> {
                 AnalysisResultContent(s.result, imageUri)
                 PrimaryButton(stringResource(R.string.analysis_new), onNewAnalysis)

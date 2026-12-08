@@ -56,7 +56,13 @@ class UploadWorker(
             }
             // Qayta urinishda xuddi shu baytlar qayta yuboriladi — backend ularni
             // content-hash bo'yicha taniydi va ikkinchi tekshiruv yaratmaydi (C14).
-            val result = ApiClient.service.predictAndAwait(uploadBytes, file.name, entry.patientId, entry.eye)
+            val result = ApiClient.service.predictAndAwait(
+                uploadBytes,
+                file.name,
+                entry.patientId,
+                entry.eye,
+                clientRequestId = entry.clientRequestId,
+            )
 
             runCatching { ScreeningHistoryRepository(applicationContext).saveResult(result, heuristic = null) }
             pendingRepo.delete(entry)

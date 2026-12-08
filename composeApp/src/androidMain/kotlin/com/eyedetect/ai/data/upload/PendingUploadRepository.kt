@@ -11,7 +11,13 @@ import java.io.File
  * SQLCipher'ning native kutubxonasisiz (Robolectric/JVM) soxta implementatsiya bilan
  * almashtirish uchun, [com.eyedetect.ai.data.history.ScreeningHistoryStore] bilan bir xil sabab. */
 interface PendingUploadStore {
-    suspend fun enqueue(bytes: ByteArray, patientId: String?, eye: String, fallbackMediaType: String): Long
+    suspend fun enqueue(
+        bytes: ByteArray,
+        patientId: String?,
+        eye: String,
+        fallbackMediaType: String,
+        clientRequestId: String? = null,
+    ): Long
 }
 
 /** Internet yo'q paytda navbatga qo'yilgan rasmlar uchun Room ombori — [ScreeningHistoryRepository]
@@ -31,7 +37,13 @@ class PendingUploadRepository(private val context: Context) : PendingUploadStore
      * @return yaratilgan yozuv ID'si — [UploadScheduler.enqueue][com.eyedetect.ai.upload.UploadScheduler.enqueue]
      * shu ID bilan chaqirilishi kerak.
      */
-    override suspend fun enqueue(bytes: ByteArray, patientId: String?, eye: String, fallbackMediaType: String): Long =
+    override suspend fun enqueue(
+        bytes: ByteArray,
+        patientId: String?,
+        eye: String,
+        fallbackMediaType: String,
+        clientRequestId: String?,
+    ): Long =
         withContext(Dispatchers.IO) {
             val file = File(pendingDir, "pending_${System.currentTimeMillis()}_${(0..9999).random()}.jpg")
             file.writeBytes(bytes)
@@ -41,6 +53,7 @@ class PendingUploadRepository(private val context: Context) : PendingUploadStore
                     patientId = patientId,
                     eye = eye,
                     fallbackMediaType = fallbackMediaType,
+                    clientRequestId = clientRequestId,
                 )
             )
         }

@@ -8,6 +8,7 @@ import androidx.lifecycle.viewModelScope
 import com.eyedetect.ai.data.AnalysisApi
 import com.eyedetect.ai.data.AnalyzeResponse
 import com.eyedetect.ai.data.ApiClient
+import com.eyedetect.ai.data.newClientRequestId
 import com.eyedetect.ai.vision.BitmapLoader
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -23,7 +24,7 @@ sealed interface AnalysisUiState {
     data object Idle : AnalysisUiState
     data object Loading : AnalysisUiState
     data class Success(val result: AnalyzeResponse) : AnalysisUiState
-    data class Error(val message: String) : AnalysisUiState
+    data class Error(val message: String, val requestId: String? = null) : AnalysisUiState
 }
 
 /**
@@ -63,6 +64,8 @@ class AnalysisViewModel @JvmOverloads constructor(
     val readyTypes: StateFlow<Set<String>?> = _readyTypes.asStateFlow()
 
     private var job: Job? = null
+    /** X-Client-Request-ID of the current photo; [retry] keeps it. */
+    private var requestId: String? = null
 
     fun loadReadyTypes() {
         viewModelScope.launch {
@@ -88,8 +91,9 @@ class AnalysisViewModel @JvmOverloads constructor(
     fun setPatientId(value: String) { _patientId.value = value.take(64) }
     fun setBodySite(value: String) { _bodySite.value = value.take(64) }
 
-    fun analyze(uri: Uri) {
+    fun analyze(uri: Uri, clientRequestId: String = newClientRequestId()) {
         val type = _type.value ?: return
+        requestId = clientRequestId
         _imageUri.value = uri
         job?.cancel()
         job = viewModelScope.launch {
@@ -107,13 +111,15 @@ class AnalysisViewModel @JvmOverloads constructor(
                     bodySite = _bodySite.value.trim().ifBlank { null }
                         ?.takeIf { type == com.eyedetect.ai.data.AnalysisTypes.SKIN },
                     onProgress = { _uploadProgress.value = it },
+                    clientRequestId = clientRequestId,
                 )
                 _uiState.value = AnalysisUiState.Success(result)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 _uiState.value = AnalysisUiState.Error(
-                    friendlyErrorMessage(getApplication<Application>(), e)
+                    friendlyErrorMessage(getApplication<Application>(), e),
+                    requestId = clientRequestId,
                 )
             } finally {
                 _uploadProgress.value = null
@@ -121,7 +127,7 @@ class AnalysisViewModel @JvmOverloads constructor(
         }
     }
 
-    fun retry() { _imageUri.value?.let { analyze(it) } }
+    fun retry() { _imageUri.value?.let { analyze(it, requestId ?: newClientRequestId()) } }
 
     fun cancel() {
         job?.cancel()

@@ -105,15 +105,22 @@ class ScreeningViewModelTest {
     /** Backend'ning asinxron oqimini soxtalashtiradi: `predict` vazifa qaytaradi,
      * `getPredictStatus` esa [respond] natijasini darhol `SUCCESS` sifatida beradi. */
     private class FakeApiService(private val respond: suspend () -> PredictResponse) : ApiService {
+        /** X-Client-Request-ID of every upload, in order. */
+        val requestIds = mutableListOf<String?>()
+
         override suspend fun predict(
             fileBytes: ByteArray,
             fileName: String,
             patientId: String?,
             eye: String?,
             onProgress: ((Float) -> Unit)?,
-        ): TaskResponse = TaskResponse(taskId = "t-1", status = "PENDING", message = "ok")
+            clientRequestId: String?,
+        ): TaskResponse {
+            requestIds += clientRequestId
+            return TaskResponse(taskId = "t-1", status = "PENDING", message = "ok")
+        }
 
-        override suspend fun getPredictStatus(taskId: String): TaskStatusResponse =
+        override suspend fun getPredictStatus(taskId: String, clientRequestId: String?): TaskStatusResponse =
             TaskStatusResponse(taskId = taskId, status = "SUCCESS", result = respond())
     }
 
@@ -122,6 +129,7 @@ class ScreeningViewModelTest {
     private class SequencedFakeApiService(private vararg val behaviors: suspend () -> PredictResponse) : ApiService {
         var callCount = 0
             private set
+        val requestIds = mutableListOf<String?>()
 
         override suspend fun predict(
             fileBytes: ByteArray,
@@ -129,9 +137,13 @@ class ScreeningViewModelTest {
             patientId: String?,
             eye: String?,
             onProgress: ((Float) -> Unit)?,
-        ): TaskResponse = TaskResponse(taskId = "t-1", status = "PENDING", message = "ok")
+            clientRequestId: String?,
+        ): TaskResponse {
+            requestIds += clientRequestId
+            return TaskResponse(taskId = "t-1", status = "PENDING", message = "ok")
+        }
 
-        override suspend fun getPredictStatus(taskId: String): TaskStatusResponse {
+        override suspend fun getPredictStatus(taskId: String, clientRequestId: String?): TaskStatusResponse {
             val behavior = behaviors[callCount.coerceAtMost(behaviors.size - 1)]
             callCount++
             return TaskStatusResponse(taskId = taskId, status = "SUCCESS", result = behavior())
@@ -157,7 +169,17 @@ class ScreeningViewModelTest {
         var lastEye: String? = null
             private set
 
-        override suspend fun enqueue(bytes: ByteArray, patientId: String?, eye: String, fallbackMediaType: String): Long {
+        var lastClientRequestId: String? = null
+            private set
+
+        override suspend fun enqueue(
+            bytes: ByteArray,
+            patientId: String?,
+            eye: String,
+            fallbackMediaType: String,
+            clientRequestId: String?,
+        ): Long {
+            lastClientRequestId = clientRequestId
             lastPatientId = patientId
             lastEye = eye
             return nextId++
@@ -266,6 +288,39 @@ class ScreeningViewModelTest {
         assertTrue(succeeded is UiState.Success)
         assertEquals(2, api.callCount)
         awaitFileDeleted(file)
+    }
+
+    @Test
+    fun `retry reuses the failed attempt's client request id, and the error shows it`() {
+        val api = SequencedFakeApiService(
+            { throw httpException(503) },
+            { sampleResponse() },
+        )
+        val vm = newVm(api)
+
+        vm.uploadFile(newFile())
+        val failed = awaitTerminalState(vm) as UiState.Error
+        vm.retry()
+        awaitTerminalState(vm)
+
+        val (first, second) = api.requestIds
+        assertTrue(!first.isNullOrBlank())
+        assertEquals(first, second)
+        assertEquals(first, failed.requestId)
+    }
+
+    @Test
+    fun `each new photo gets its own client request id`() {
+        val api = FakeApiService { sampleResponse() }
+        val vm = newVm(api)
+
+        vm.uploadFile(newFile())
+        awaitTerminalState(vm)
+        vm.uploadFile(newFile())
+        awaitTerminalState(vm)
+
+        assertEquals(2, api.requestIds.size)
+        assertTrue(api.requestIds[0] != api.requestIds[1])
     }
 
     @Test
@@ -381,6 +436,7 @@ class ScreeningViewModelTest {
         assertEquals(1L, scheduledId)
         assertEquals("p-42", pendingStore.lastPatientId)
         assertEquals("left", pendingStore.lastEye)
+        assertTrue("the queued upload keeps its X-Client-Request-ID", !pendingStore.lastClientRequestId.isNullOrBlank())
     }
 
     @Test
@@ -405,9 +461,10 @@ class ScreeningViewModelTest {
                 patientId: String?,
                 eye: String?,
                 onProgress: ((Float) -> Unit)?,
+                clientRequestId: String?,
             ) = TaskResponse(taskId = "t-1", status = "PENDING", message = "ok")
 
-            override suspend fun getPredictStatus(taskId: String) =
+            override suspend fun getPredictStatus(taskId: String, clientRequestId: String?) =
                 TaskStatusResponse(taskId = taskId, status = "PROCESSING")
         }
         val vm = newVm(stuck, polling = PredictPolling(intervalMs = 0, timeoutMs = 50))

@@ -9,10 +9,11 @@ interface ApiService {
         fileName: String,
         patientId: String?,
         eye: String?,
-        onProgress: ((Float) -> Unit)? = null
+        onProgress: ((Float) -> Unit)? = null,
+        clientRequestId: String? = null,
     ): TaskResponse
 
-    suspend fun getPredictStatus(taskId: String): TaskStatusResponse
+    suspend fun getPredictStatus(taskId: String, clientRequestId: String? = null): TaskStatusResponse
 }
 
 /** Backend vazifasi [PredictPolling.timeoutMs] ichida tugamadi (masalan, worker ishlamayapti). */
@@ -37,8 +38,9 @@ suspend fun ApiService.predictAndAwait(
     eye: String?,
     onProgress: ((Float) -> Unit)? = null,
     polling: PredictPolling = PredictPolling(),
+    clientRequestId: String? = null,
 ): PredictResponse {
-    val task = predict(fileBytes, fileName, patientId, eye, onProgress)
+    val task = predict(fileBytes, fileName, patientId, eye, onProgress, clientRequestId)
     val started = TimeSource.Monotonic.markNow()
     var status = task.status
     while (status == "PENDING" || status == "PROCESSING") {
@@ -46,7 +48,7 @@ suspend fun ApiService.predictAndAwait(
             throw PredictTimeoutException("Natija ${polling.timeoutMs / 1000} soniyada tayyor bo'lmadi")
         }
         delay(polling.intervalMs)
-        val response = getPredictStatus(task.taskId)
+        val response = getPredictStatus(task.taskId, clientRequestId)
         status = response.status
         when (status) {
             "SUCCESS" -> return response.result
