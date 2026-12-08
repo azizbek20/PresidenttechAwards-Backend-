@@ -434,3 +434,14 @@ Built on branch `eval/external-eye` from `origin/main` (`c72d83e`). No `backend/
   - **Limits (smoke test only):** images come from Google search, not phone cameras; labels were checked by one professor (not per-image expert grades); `ptosis (proxy)` maps from `Eyelid` ("eyelid drooping", whose description also mentions swelling, irritation, and lumps); no `patient_id`; single run, no repeat; not evidence of clinical accuracy.
 - **Owner command for billed run (from `backend/`, with key in `backend/.env` or shell):**
   - `QUALITY_BLUR_MIN_VAR=8 python eval/run_external_eye_eval.py --labels eval/data/external_eye_mendeley/labels.csv`
+
+## External-eye evaluation, first real run (2026-12-08)
+
+Verified the harness above (re-ran ruff, mypy and the suite; tests-first order; no `app/` or frozen file touched), then measured on larger photos because the Mendeley sample cannot pass the 300 px gate. Details and results: `docs/EXTERNAL_EYE_EVAL.md`.
+
+- **Data:** two Kaggle sets (`nandanp6/cataract-image-dataset`, `revengerdna/conjunctivitis-dataset`) through the new `eval/prepare_external_eye_kaggle.py`: 1,969 labelled photos, 772 exact and 147 near copies removed, 9 near copies under two labels removed, 615 below 300 px removed; sample cataract 100, conjunctivitis 100, normal 98.
+- **Run:** `QUALITY_BLUR_MIN_VAR=8 MAX_UPLOAD_MB=30`, key read by the app through `EYE_ENV_FILE`, never through the shell. 298 calls, $4.89, plus a 5-photo pilot ($0.06) and a diagnostic re-send of the 31 failed photos ($0.44).
+- **Result:** strict correct rate cataract 83.0%, conjunctivitis 49.0%, normal 86.7%. On answered photos: 85.6%, 60.5%, 98.8%.
+- **Surprise 1, production bug:** 31/298 requests (10.4%) raise `ClaudeExternalEyeOutputError` "finding probabilities do not sum to 1.0" (tolerance ±0.01; Claude's sums drift 0.98–1.02). In production that is a `500 inference_error`. The re-send passed 27 of 31.
+- **Surprise 2, labels:** most of the 11 conjunctivitis photos answered `ectropion` look like real ectropion, so the conjunctivitis rate is a floor.
+- **Harness wording:** the report's Limitations text was Mendeley-only; it now holds for every dataset. The run's `.md` was regenerated from its `.json` with the harness's own `_markdown()`.
