@@ -95,6 +95,59 @@ def test_assess_rejects_inconsistent_gradable_results(
         asyncio.run(_analyzer(FakeClaudeClient(_response(value))).assess(b"raw-jpeg"))
 
 
+# The 2026-12-08 eval: 31 of 298 answers summed to 0.98-1.02 and were rejected (500).
+@pytest.mark.parametrize("top", [0.38, 0.42], ids=["sum-0.98", "sum-1.02"])
+def test_assess_renormalises_a_sum_slightly_off_one(
+    monkeypatch: pytest.MonkeyPatch, top: float
+) -> None:
+    import app.analysis.claude_analyzer as module
+
+    monkeypatch.setattr(module, "prepare_jpeg", lambda _: b"prepared-jpeg")
+    value = _payload()
+    value["findings"][0]["probability"] = top
+    value["probability"] = top
+    total = top + 20 * 0.03
+
+    result = asyncio.run(_analyzer(FakeClaudeClient(_response(value))).assess(b"raw-jpeg"))
+
+    assert sum(item["probability"] for item in result["findings"]) == pytest.approx(1.0)
+    assert result["findings"][0]["probability"] == pytest.approx(top / total)
+    assert result["findings"][1]["probability"] == pytest.approx(0.03 / total)
+    assert result["probability"] == pytest.approx(top / total)
+
+
+@pytest.mark.parametrize("top", [0.33, 0.47], ids=["sum-0.93", "sum-1.07"])
+def test_assess_rejects_a_sum_far_from_one(
+    monkeypatch: pytest.MonkeyPatch, top: float
+) -> None:
+    import app.analysis.claude_analyzer as module
+
+    monkeypatch.setattr(module, "prepare_jpeg", lambda _: b"prepared-jpeg")
+    value = _payload()
+    value["findings"][0]["probability"] = top
+    value["probability"] = top
+
+    with pytest.raises(module.ClaudeExternalEyeOutputError):
+        asyncio.run(_analyzer(FakeClaudeClient(_response(value))).assess(b"raw-jpeg"))
+
+
+def test_assess_accepts_a_top_finding_tied_with_another_code(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import app.analysis.claude_analyzer as module
+
+    monkeypatch.setattr(module, "prepare_jpeg", lambda _: b"prepared-jpeg")
+    value = _payload()
+    for index, item in enumerate(value["findings"]):
+        item["probability"] = 0.31 if index < 2 else 0.02
+    value["top_finding"] = value["findings"][1]["code"]
+    value["probability"] = 0.31
+
+    result = asyncio.run(_analyzer(FakeClaudeClient(_response(value))).assess(b"raw-jpeg"))
+
+    assert result["top_finding"] == value["findings"][1]["code"]
+
+
 @pytest.mark.parametrize(
     "response",
     [

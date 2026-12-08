@@ -230,13 +230,18 @@ class ClaudeExternalEyeAnalyzer:
             raise ClaudeExternalEyeOutputError("findings must contain each supported code exactly once")
         if assessment.gradable:
             total = sum(item.probability for item in assessment.findings)
-            if abs(total - 1.0) > 0.01:
+            # Claude's 21 rounded values sum to 0.98-1.02 (eval 2026-12-08): renormalise those.
+            if abs(total - 1.0) > 0.05:
                 raise ClaudeExternalEyeOutputError("finding probabilities do not sum to 1.0")
-            top = max(assessment.findings, key=lambda item: item.probability)
-            if top.code != assessment.top_finding:
+            by_code = {item.code: item.probability for item in assessment.findings}
+            top = max(by_code.values())
+            if by_code[assessment.top_finding] < top:  # a tie with another code is fine
                 raise ClaudeExternalEyeOutputError("top_finding does not match the highest probability")
-            if abs(top.probability - assessment.probability) > 0.01:
+            if abs(top - assessment.probability) > 0.01:
                 raise ClaudeExternalEyeOutputError("probability does not match top_finding")
+            for item in assessment.findings:
+                item.probability /= total
+            assessment.probability = top / total
         usage = response.get("usage") or {}
         tokens = {
             "input_tokens": sum(
