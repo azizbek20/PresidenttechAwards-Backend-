@@ -241,115 +241,16 @@ private fun isBelowOnePercent(probability: Double): Boolean = probability > 0.0 
 
 /** [formatProbabilityPercent]ning ekran o'quvchi (TalkBack) uchun so'z bilan aytiladigan shakli. */
 @Composable
-private fun spokenProbability(probability: Double): String =
+internal fun spokenProbability(probability: Double): String =
     if (isBelowOnePercent(probability)) {
         stringResource(R.string.result_probability_below_one_spoken)
     } else {
         stringResource(R.string.result_probability_percent_spoken, (probability * 100).toInt())
     }
 
-/** Svetofor qaror kartasi — eng tepa, eng katta element. */
-@Composable
-fun TrafficLightCard(result: PredictResponse, modifier: Modifier = Modifier) {
-    val bg = decisionColor(result.decision)
-    val icon = decisionIcon(result.decision)
-    val ungradable = isUngradableDecision(result.decision)
-    val resultContentDesc = if (ungradable) {
-        stringResource(R.string.result_content_desc_ungradable, result.decisionText)
-    } else {
-        stringResource(R.string.result_content_desc_graded, result.decisionText, spokenProbability(result.probability))
-    }
-
-    // Kapsula: svetofor rangi saqlanadi; gradient faqat to'qroq tomonga — oq matn kontrasti pasaymaydi.
-    val gradient = Brush.horizontalGradient(listOf(lerp(bg, Color.Black, 0.18f), bg))
-
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(32.dp))
-            .background(gradient)
-            .padding(horizontal = Spacing.xl, vertical = Spacing.xl)
-            .semantics { contentDescription = resultContentDesc },
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Spacing.lg),
-    ) {
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-            Text(
-                eyeShortLabel(result.eye).uppercase(),
-                color = Color.White.copy(alpha = 0.85f),
-                style = MaterialTheme.typography.labelMedium,
-                letterSpacing = 1.2.sp,
-            )
-            Text(
-                result.decisionText,
-                color = Color.White,
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.SemiBold,
-            )
-            if (ungradable) {
-                Text(
-                    stringResource(R.string.result_ungradable),
-                    color = Color.White.copy(alpha = 0.92f),
-                    style = MaterialTheme.typography.titleMedium,
-                )
-            } else {
-                Text(
-                    formatProbabilityPercent(result.probability),
-                    color = Color.White,
-                    fontSize = 40.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                )
-                Text(
-                    stringResource(R.string.result_confidence),
-                    color = Color.White.copy(alpha = 0.9f),
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-            }
-        }
-        Box(
-            Modifier.size(72.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.2f)),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(40.dp))
-        }
-    }
-}
-
-/** Yuborilgan ko'z surati — natija kapsulasi ostida, pastki chapda "asl rasm · ko'z" yorlig'i.
- * [photo] `null` bo'lsa (masalan, ilova qayta ochilgan) hech narsa chizmaydi. */
-@Composable
-fun EyePhotoCard(photo: Bitmap?, eye: String?) {
-    if (photo == null) return
-    val image = remember(photo) { photo.asImageBitmap() }
-    Box(
-        Modifier
-            .fillMaxWidth()
-            .aspectRatio(4f / 3f)
-            .clip(RoundedCornerShape(24.dp)),
-    ) {
-        Image(
-            bitmap = image,
-            contentDescription = stringResource(R.string.result_original_image_content_desc),
-            contentScale = ContentScale.Crop,
-            modifier = Modifier.matchParentSize(),
-        )
-        Text(
-            "${stringResource(R.string.result_original_image)} · ${eyeShortLabel(eye)}",
-            color = Color.White,
-            style = MaterialTheme.typography.labelLarge,
-            modifier = Modifier
-                .align(Alignment.BottomStart)
-                .padding(Spacing.md)
-                .clip(CircleShape)
-                .background(Color.Black.copy(alpha = 0.45f))
-                .padding(horizontal = Spacing.md, vertical = Spacing.xs),
-        )
-    }
-}
-
 /** Umumiy karta karkasi (sarlavha + tarkib). */
 @Composable
-private fun SectionCard(title: String, content: @Composable () -> Unit) {
+internal fun SectionCard(title: String, content: @Composable () -> Unit) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(24.dp),
@@ -366,34 +267,6 @@ private fun SectionCard(title: String, content: @Composable () -> Unit) {
             )
             content()
         }
-    }
-}
-
-@Composable
-private fun KeyValueRow(key: String, value: String, valueColor: Color = MaterialTheme.colorScheme.onSurface) {
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        Text(key, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(value, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = valueColor)
-    }
-}
-
-/** Klinik tafsilot kartasi. */
-@Composable
-fun ClinicalDetailCard(result: PredictResponse) {
-    SectionCard(stringResource(R.string.result_clinical_details)) {
-        val ungradable = isUngradableDecision(result.decision)
-        if (!ungradable) {
-            KeyValueRow(stringResource(R.string.result_icdr_grade), "${result.icdrGrade} — ${result.gradeLabel}")
-        }
-        KeyValueRow(
-            stringResource(R.string.result_image_quality),
-            result.quality,
-            valueColor = if (ungradable) TrafficGrey else MaterialTheme.colorScheme.onSurface,
-        )
-        val pid = result.patientId ?: stringResource(R.string.result_unknown_patient)
-        val eye = eyeShortLabel(result.eye)
-        KeyValueRow(stringResource(R.string.result_patient_eye), "$pid · $eye")
-        KeyValueRow(stringResource(R.string.result_model), modelDisplayName(result.modelVersion))
     }
 }
 
@@ -509,27 +382,6 @@ private fun HeatCell(caption: String, url: String, desc: String, modifier: Modif
             contentDescription = desc,
             modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)),
         )
-    }
-}
-
-/** Keyingi qadam tavsiyasi (6-hujjat, 6.D.4). */
-@Composable
-fun RecommendationCard(decision: String) {
-    val text = when (decision) {
-        "REFER" -> stringResource(R.string.result_recommendation_refer)
-        "NO_REFER" -> stringResource(R.string.result_recommendation_no_refer)
-        else -> stringResource(R.string.result_recommendation_ungradable)
-    }
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(24.dp))
-            .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f))
-            .padding(Spacing.lg),
-        horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
-    ) {
-        Text("➜", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
-        Text(text, style = MaterialTheme.typography.bodyLarge)
     }
 }
 

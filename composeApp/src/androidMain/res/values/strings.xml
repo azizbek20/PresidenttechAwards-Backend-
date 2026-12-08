@@ -121,6 +121,22 @@
     <string name="result_find_doctor_button">Yaqin oftalmologni topish</string>
     <string name="result_find_doctor_query">oftalmolog</string>
     <string name="result_model_cloud_api">Bulutli vision AI (API)</string>
+    <string name="result_hero_title_1">Ko\'z tubi</string>
+    <string name="result_hero_title_2">tahlili</string>
+    <string name="result_layers_content_desc">Ko\'z qatlamlari animatsiyasi: ko\'z olmasi qatlamlarga ajraladi, tahlil qilinadigan to\'r parda yoritiladi</string>
+    <string name="result_layer_cornea">Shox parda</string>
+    <string name="result_layer_iris">Rangdor parda</string>
+    <string name="result_layer_lens">Gavhar</string>
+    <string name="result_layer_sclera">Oqsil parda</string>
+    <string name="result_layer_choroid">Tomirli parda</string>
+    <string name="result_layer_retina">To\'r parda · tahlil</string>
+    <string name="result_layer_nerve">Ko\'ruv nervi</string>
+    <string name="result_probability_short">ehtimol</string>
+    <string name="result_status_refer">MUHIM</string>
+    <string name="result_status_no_refer">YAXSHI</string>
+    <string name="result_status_ungradable">QAYTA OLING</string>
+    <string name="result_icdr_scale_title">ICDR bosqichi</string>
+    <string name="result_icdr_scale_note">2-bosqich va undan yuqorisi — referabl DR: oftalmolog ko\'rigi kerak.</string>
     <string name="result_share_chooser_title">Natijani ulashish</string>
     <string name="result_share_text">%1$s — skrining natijasi\n\nBemor: %2$s\nKo\'z: %3$s\nQaror: %4$s\nReferable DR ehtimoli: %5$s\nICDR daraja: %6$s\nSana: %7$s\n\n%8$s</string>
 

@@ -121,6 +121,22 @@
     <string name="result_find_doctor_button">Найти офтальмолога рядом</string>
     <string name="result_find_doctor_query">офтальмолог</string>
     <string name="result_model_cloud_api">Облачный vision-ИИ (API)</string>
+    <string name="result_hero_title_1">Анализ</string>
+    <string name="result_hero_title_2">глазного дна</string>
+    <string name="result_layers_content_desc">Анимация слоёв глаза: глазное яблоко раскладывается на слои, подсвечивается анализируемая сетчатка</string>
+    <string name="result_layer_cornea">Роговица</string>
+    <string name="result_layer_iris">Радужка</string>
+    <string name="result_layer_lens">Хрусталик</string>
+    <string name="result_layer_sclera">Склера</string>
+    <string name="result_layer_choroid">Сосудистая</string>
+    <string name="result_layer_retina">Сетчатка · анализ</string>
+    <string name="result_layer_nerve">Зрит. нерв</string>
+    <string name="result_probability_short">вероятн.</string>
+    <string name="result_status_refer">ВАЖНО</string>
+    <string name="result_status_no_refer">НОРМА</string>
+    <string name="result_status_ungradable">ПЕРЕСНИМИТЕ</string>
+    <string name="result_icdr_scale_title">Стадия ICDR</string>
+    <string name="result_icdr_scale_note">Стадия 2 и выше — направляемая ДР: нужен осмотр офтальмолога.</string>
     <string name="result_share_chooser_title">Поделиться результатом</string>
     <string name="result_share_text">%1$s — результат скрининга\n\nПациент: %2$s\nГлаз: %3$s\nРешение: %4$s\nВероятность referable DR: %5$s\nСтепень ICDR: %6$s\nДата: %7$s\n\n%8$s</string>
 

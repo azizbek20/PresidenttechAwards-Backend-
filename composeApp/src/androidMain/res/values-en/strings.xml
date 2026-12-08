@@ -121,6 +121,22 @@
     <string name="result_find_doctor_button">Find an ophthalmologist nearby</string>
     <string name="result_find_doctor_query">ophthalmologist</string>
     <string name="result_model_cloud_api">Cloud vision AI (API)</string>
+    <string name="result_hero_title_1">Fundus</string>
+    <string name="result_hero_title_2">analysis</string>
+    <string name="result_layers_content_desc">Eye layers animation: the eyeball separates into layers and the analysed retina is highlighted</string>
+    <string name="result_layer_cornea">Cornea</string>
+    <string name="result_layer_iris">Iris</string>
+    <string name="result_layer_lens">Lens</string>
+    <string name="result_layer_sclera">Sclera</string>
+    <string name="result_layer_choroid">Choroid</string>
+    <string name="result_layer_retina">Retina · analysed</string>
+    <string name="result_layer_nerve">Optic nerve</string>
+    <string name="result_probability_short">probability</string>
+    <string name="result_status_refer">IMPORTANT</string>
+    <string name="result_status_no_refer">GOOD</string>
+    <string name="result_status_ungradable">RETAKE</string>
+    <string name="result_icdr_scale_title">ICDR grade</string>
+    <string name="result_icdr_scale_note">Grade 2 and above is referable DR: an eye doctor should check it.</string>
     <string name="result_share_chooser_title">Share result</string>
     <string name="result_share_text">%1$s — screening result\n\nPatient: %2$s\nEye: %3$s\nDecision: %4$s\nReferable DR probability: %5$s\nICDR grade: %6$s\nDate: %7$s\n\n%8$s</string>
 

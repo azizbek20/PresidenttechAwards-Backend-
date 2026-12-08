@@ -7,7 +7,6 @@ import android.graphics.Bitmap
 import android.net.Uri
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -31,10 +30,8 @@ import com.eyedetect.ai.EyeSymmetryUiState
 import com.eyedetect.ai.R
 import com.eyedetect.ai.UiState
 import com.eyedetect.ai.data.PredictResponse
-import com.eyedetect.ai.ui.components.ClinicalDetailCard
 import com.eyedetect.ai.ui.components.DisclaimerText
 import com.eyedetect.ai.ui.components.ErrorState
-import com.eyedetect.ai.ui.components.EyePhotoCard
 import com.eyedetect.ai.ui.components.EyeSymmetryCard
 import com.eyedetect.ai.ui.components.HeatmapCard
 import com.eyedetect.ai.ui.components.formatProbabilityPercent
@@ -42,10 +39,13 @@ import com.eyedetect.ai.ui.components.LoadingState
 import com.eyedetect.ai.ui.components.PrimaryButton
 import com.eyedetect.ai.ui.components.PupilHeuristicCard
 import com.eyedetect.ai.ui.components.QueuedState
-import com.eyedetect.ai.ui.components.RecommendationCard
 import com.eyedetect.ai.ui.components.SecondaryButton
-import com.eyedetect.ai.ui.components.TextActionButton
-import com.eyedetect.ai.ui.components.TrafficLightCard
+import com.eyedetect.ai.ui.components.EyeLayersAnimation
+import com.eyedetect.ai.ui.components.IcdrScaleCard
+import com.eyedetect.ai.ui.components.NextStepCard
+import com.eyedetect.ai.ui.components.PhotoAndTiles
+import com.eyedetect.ai.ui.components.ResultHeadline
+import com.eyedetect.ai.ui.components.VerdictCapsule
 import com.eyedetect.ai.ui.components.WarningBanner
 import com.eyedetect.ai.ui.theme.Spacing
 import com.eyedetect.ai.ui.theme.isUngradableDecision
@@ -165,34 +165,23 @@ private fun SuccessContent(
     }
 }
 
-/** Brend + bemor sarlavhasi, svetofor kartasi va ogohlantirishlar. */
+/** Sarlavha, ko'z qatlamlari animatsiyasi, qaror kapsulasi, ogohlantirish va surat + plitkalar. */
 @Composable
 private fun SummaryCards(r: PredictResponse, ungradable: Boolean, photo: Bitmap?) {
-    Column {
-        Text(
-            stringResource(R.string.app_name),
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.primary,
-            fontWeight = FontWeight.Bold,
-        )
-        Text(
-            stringResource(R.string.result_header, r.patientId ?: stringResource(R.string.result_unknown_patient)),
-            style = MaterialTheme.typography.headlineSmall,
-            color = MaterialTheme.colorScheme.onSurface,
-            fontWeight = FontWeight.SemiBold,
-        )
-    }
+    ResultHeadline(r)
 
-    TrafficLightCard(r)
+    EyeLayersAnimation()
 
-    EyePhotoCard(photo, r.eye)
+    VerdictCapsule(r)
 
     if (ungradable) {
         WarningBanner(stringResource(R.string.result_ungradable_warning))
     }
+
+    PhotoAndTiles(photo, r)
 }
 
-/** Klinik tafsilot, mahalliy evristika, simmetriya, (heatmap), tavsiya, disklaymer, ulashish. */
+/** ICDR shkalasi, keyingi qadam (oftalmolog/ulashish), mahalliy evristika, simmetriya, (heatmap), disklaymer. */
 @Composable
 private fun DetailCards(
     r: PredictResponse,
@@ -201,19 +190,13 @@ private fun DetailCards(
     onShare: () -> Unit,
     includeHeatmap: Boolean,
 ) {
-    // Yo'llash kerak bo'lsa — keyingi qadamni darhol bajarish mumkin bo'lsin:
-    // xaritada yaqin atrofdagi oftalmologlar (foydalanuvchi o'zi tanlaydi, hech narsa yuborilmaydi).
-    if (r.decision == "REFER") {
-        val context = LocalContext.current
-        val query = stringResource(R.string.result_find_doctor_query)
-        PrimaryButton(
-            text = "🩺 " + stringResource(R.string.result_find_doctor_button),
-            onClick = { openNearbyDoctors(context, query) },
-            modifier = Modifier.fillMaxWidth(),
-        )
-    }
+    val context = LocalContext.current
+    val query = stringResource(R.string.result_find_doctor_query)
 
-    ClinicalDetailCard(r)
+    IcdrScaleCard(r)
+
+    // Xaritada yaqin oftalmologlar va ulashish — foydalanuvchi o'zi tanlaydi, hech narsa avtomatik yuborilmaydi.
+    NextStepCard(r.decision, onFindDoctor = { openNearbyDoctors(context, query) }, onShare = onShare)
 
     // Mahalliy CV evristikasi (opacity/red-reflex) — mavjud bo'lsa
     PupilHeuristicCard(localHeuristic)
@@ -223,16 +206,7 @@ private fun DetailCards(
 
     if (includeHeatmap) HeatmapCard(r)
 
-    RecommendationCard(r.decision)
-
     DisclaimerText(r.disclaimer)
-
-    // Ulashish — foydalanuvchi tanlagan ilova orqali (Telegram, SMS, email va h.k.);
-    // hech narsa avtomatik yuborilmaydi, faqat tizim ulashish oynasi ochiladi.
-    TextActionButton(
-        text = "🔗 " + stringResource(R.string.result_share_button),
-        onClick = onShare,
-    )
 }
 
 /**
