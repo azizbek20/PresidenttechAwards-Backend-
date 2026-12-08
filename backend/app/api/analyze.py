@@ -244,7 +244,9 @@ async def _analyze(
     except Exception as exc:
         logger.exception("analysis dedup lookup failed")
         raise ApiError(500, "inference_error", _D_INFERENCE) from exc
-    if stored is not None:
+    if stored is not None and await brb_usage.may_replay(
+        request, "analyze", stored["analysis_id"]
+    ):
         logger.info("replaying analysis %s for a duplicate upload", stored["analysis_id"])
         observability.bind(analysis_id=stored["analysis_id"])
         return AnalyzeResponse.model_validate(stored)

@@ -2,7 +2,7 @@
 
 Only requests authenticated by the session cookie carry ``request.state.brb_sub``
 (set in ``require_api_key``); X-API-Key requests are neither limited nor recorded.
-The same rows will back a "my history" screen.
+The same rows back GET /api/brb/history and say who owns a result for dedup.
 """
 
 from __future__ import annotations
@@ -44,6 +44,19 @@ async def check_quota(request: Request) -> str | None:
     if await run_in_threadpool(_count_recent, sub) >= get_settings().brb_daily_limit:
         raise ApiError(429, "daily_limit_reached", _D_LIMIT)
     return sub
+
+
+def _owner(kind: str, ref_id: str) -> str | None:
+    with get_session_factory()() as db:
+        return db.scalar(select(BrbUse.sub).where(BrbUse.kind == kind, BrbUse.ref_id == ref_id))
+
+
+async def may_replay(request: Request, kind: str, ref_id: str) -> bool:
+    """A dedup replay only for the result's owner: dedup without a patient_id
+    matches on photo bytes alone, so two people with one photo must not share.
+    X-API-Key requests own the results no mini-app user recorded."""
+    sub: str | None = getattr(request.state, "brb_sub", None)
+    return await run_in_threadpool(_owner, kind, ref_id) == sub
 
 
 def _insert(sub: str, kind: str, ref_id: str) -> None:

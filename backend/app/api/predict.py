@@ -316,7 +316,11 @@ async def run_screening(
         raise ApiError(500, "inference_error", _D_INFERENCE) from exc
     if outcome == "conflict":
         raise ApiError(409, "idempotency_conflict", _D_IDEMPOTENCY)
-    if outcome == "replay" and stored is not None:
+    if (
+        outcome == "replay"
+        and stored is not None
+        and await brb_usage.may_replay(request, "predict", stored["exam_id"])
+    ):
         logger.info("replaying exam %s for a duplicate upload", stored.get("exam_id"))
         replay = PredictResponse.model_validate(fill_additive_keys(stored, settings))
         observability.bind(exam_id=replay.exam_id, request_id=replay.request_id)
