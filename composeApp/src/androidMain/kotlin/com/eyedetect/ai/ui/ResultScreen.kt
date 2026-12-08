@@ -170,7 +170,7 @@ private fun SuccessContent(
 private fun SummaryCards(r: PredictResponse, ungradable: Boolean, photo: Bitmap?) {
     ResultHeadline(r)
 
-    EyeLayersAnimation()
+    EyeLayersAnimation(callout = if (ungradable) null else formatProbabilityPercent(r.probability))
 
     VerdictCapsule(r)
 

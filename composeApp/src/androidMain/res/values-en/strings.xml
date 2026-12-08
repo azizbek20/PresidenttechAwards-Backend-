@@ -108,6 +108,9 @@
     <string name="history_delete_selected_dialog_message">%1$d screening record(s) will be permanently deleted. This can\'t be undone.</string>
     <string name="history_delete_confirm">Delete</string>
     <string name="history_checkbox_content_desc">Select</string>
+    <string name="history_stat_total">Total</string>
+    <string name="history_stat_refer">Refer</string>
+    <string name="history_stat_ok">Fine</string>
     <string name="result_heatmap_title">Where the AI looked (heatmap)</string>
     <string name="result_original_image">Original image</string>
     <string name="result_original_image_content_desc">Original fundus image</string>
@@ -132,6 +135,7 @@
     <string name="result_layer_retina">Retina · analysed</string>
     <string name="result_layer_nerve">Optic nerve</string>
     <string name="result_probability_short">probability</string>
+    <string name="result_callout_caption">referable DR</string>
     <string name="result_status_refer">IMPORTANT</string>
     <string name="result_status_no_refer">GOOD</string>
     <string name="result_status_ungradable">RETAKE</string>

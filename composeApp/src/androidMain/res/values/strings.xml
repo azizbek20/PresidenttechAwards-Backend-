@@ -108,6 +108,9 @@
     <string name="history_delete_selected_dialog_message">%1$d ta skrining yozuvi butunlay o\'chiriladi. Bu amalni bekor qilib bo\'lmaydi.</string>
     <string name="history_delete_confirm">O\'chirish</string>
     <string name="history_checkbox_content_desc">Tanlash</string>
+    <string name="history_stat_total">Jami</string>
+    <string name="history_stat_refer">Yo\'llash</string>
+    <string name="history_stat_ok">Yaxshi</string>
     <string name="result_heatmap_title">SI qayerga qaradi (issiqlik xaritasi)</string>
     <string name="result_original_image">Asl rasm</string>
     <string name="result_original_image_content_desc">Asl fundus rasm</string>
@@ -132,6 +135,7 @@
     <string name="result_layer_retina">To\'r parda · tahlil</string>
     <string name="result_layer_nerve">Ko\'ruv nervi</string>
     <string name="result_probability_short">ehtimol</string>
+    <string name="result_callout_caption">referabl DR</string>
     <string name="result_status_refer">MUHIM</string>
     <string name="result_status_no_refer">YAXSHI</string>
     <string name="result_status_ungradable">QAYTA OLING</string>

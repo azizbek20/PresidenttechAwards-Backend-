@@ -160,10 +160,11 @@ private const val STATIC_FRAME = 0.40f
  * Ko'z olmasi qatlamlarga ajraladigan dekorativ animatsiya; to'r parda (DR tahlil qilinadigan qatlam)
  * yoritiladi va skanerlanadi. Tizimda animatsiyalar o'chirilgan bo'lsa (Accessibility → "Remove
  * animations"), harakatsiz ajralgan kadr ko'rsatiladi. Kadr faqat chizish/qatlam bosqichida o'qiladi —
- * har kadrda qayta kompozitsiya bo'lmaydi.
+ * har kadrda qayta kompozitsiya bo'lmaydi. [callout] berilsa (masalan "87%"), to'r parda yonganda unga
+ * chiziq bilan ulangan kichik karta chiqadi.
  */
 @Composable
-fun EyeLayersAnimation(modifier: Modifier = Modifier) {
+fun EyeLayersAnimation(modifier: Modifier = Modifier, callout: String? = null) {
     val context = LocalContext.current
     val animate = remember {
         Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) > 0f
@@ -192,7 +193,19 @@ fun EyeLayersAnimation(modifier: Modifier = Modifier) {
         val unit = maxHeight / 300f
         val centerX = maxWidth * 0.52f
 
-        Canvas(Modifier.matchParentSize()) { drawEyeLayers(time.value) }
+        // Karta o'ng yuqori burchakka bog'langan; chiziq uning ostidagi nuqtadan to'r parda chetiga boradi.
+        val calloutTop = unit * 46f
+        val calloutEnd = 12.dp
+        Canvas(Modifier.matchParentSize()) {
+            drawEyeLayers(time.value)
+            if (callout != null) {
+                val a = glowAt(time.value)
+                val from = retinaEdgeAt(time.value)
+                val to = Offset(size.width - (calloutEnd + 44.dp).toPx(), (calloutTop + 30.dp).toPx())
+                drawLine(Mint.copy(alpha = a), from, to, strokeWidth = 1.5.dp.toPx())
+                drawCircle(Mint.copy(alpha = a), 3.5.dp.toPx(), from)
+            }
+        }
 
         val pill = MaterialTheme.colorScheme.surface
         val onPill = MaterialTheme.colorScheme.onSurface
@@ -222,7 +235,43 @@ fun EyeLayersAnimation(modifier: Modifier = Modifier) {
         label(R.string.result_layer_iris, 100f, 262f)
         label(R.string.result_layer_sclera, 182f, 262f)
         label(R.string.result_layer_retina, 266f, 262f, highlight = true)
+
+        if (callout != null) {
+            Row(
+                Modifier
+                    .align(Alignment.TopEnd)
+                    .offset(x = -calloutEnd, y = calloutTop)
+                    .graphicsLayer { alpha = glowAt(time.value) }
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(pill)
+                    .padding(horizontal = 10.dp, vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                Text(callout, color = onPill, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1)
+                Text(
+                    stringResource(R.string.result_callout_caption),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    fontSize = 10.sp,
+                    maxLines = 1,
+                )
+            }
+        }
     }
+}
+
+/** To'r parda ellipsining yuqori-o'ng chetidagi nuqta — [drawEyeLayers] bilan bir xil proyeksiya. */
+private fun DrawScope.retinaEdgeAt(t: Float): Offset {
+    val p = explodeAt(t)
+    val u = size.height / 300f
+    val l = EyeLayers[1]
+    val z = l.z0 + (l.z1 - l.z0) * p
+    val persp = 1400f / (1400f - z)
+    val theta = Math.toRadians(50.0 * p)
+    val x = size.width * 0.52f - sin(theta).toFloat() * z * u * persp
+    val w = l.d * u * persp * cos(theta).toFloat()
+    val h = l.d * u * persp * cos(Math.toRadians(8.0 * p)).toFloat()
+    return Offset(x + w / 2f * 0.5f, size.height / 2f - h / 2f * 0.866f) // -60° burchakdagi nuqta
 }
 
 /** Qatlamlarni oddiy proyeksiyada chizadi: Y o'qi atrofida 50° burilish + yengil perspektiva. */
@@ -332,11 +381,7 @@ fun VerdictCapsule(result: PredictResponse, modifier: Modifier = Modifier) {
     } else {
         stringResource(R.string.result_content_desc_graded, result.decisionText, spokenProbability(result.probability))
     }
-    val (chipBg, chipFg, chipText) = when (result.decision) {
-        "REFER" -> Triple(TrafficRedContainer, TrafficRed, stringResource(R.string.result_status_refer))
-        "NO_REFER" -> Triple(TrafficGreenContainer, OnTrafficGreenContainer, stringResource(R.string.result_status_no_refer))
-        else -> Triple(Color(0xFFE6EAF0), TrafficGrey, stringResource(R.string.result_status_ungradable))
-    }
+    val (chipBg, chipFg, chipText) = statusChip(result.decision)
 
     Row(
         modifier
@@ -366,6 +411,14 @@ fun VerdictCapsule(result: PredictResponse, modifier: Modifier = Modifier) {
         }
         ProbabilityGauge(if (ungradable) null else result.probability)
     }
+}
+
+/** Qaror chipi: fon, matn rangi va qisqa yorliq (natija kapsulasi va tarix ro'yxati uchun umumiy). */
+@Composable
+internal fun statusChip(decision: String): Triple<Color, Color, String> = when (decision) {
+    "REFER" -> Triple(TrafficRedContainer, TrafficRed, stringResource(R.string.result_status_refer))
+    "NO_REFER" -> Triple(TrafficGreenContainer, OnTrafficGreenContainer, stringResource(R.string.result_status_no_refer))
+    else -> Triple(Color(0xFFE6EAF0), TrafficGrey, stringResource(R.string.result_status_ungradable))
 }
 
 @Composable

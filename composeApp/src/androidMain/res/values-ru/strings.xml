@@ -108,6 +108,9 @@
     <string name="history_delete_selected_dialog_message">%1$d записей скрининга будут удалены безвозвратно. Это действие нельзя отменить.</string>
     <string name="history_delete_confirm">Удалить</string>
     <string name="history_checkbox_content_desc">Выбрать</string>
+    <string name="history_stat_total">Всего</string>
+    <string name="history_stat_refer">Направить</string>
+    <string name="history_stat_ok">Норма</string>
     <string name="result_heatmap_title">Куда смотрел ИИ (тепловая карта)</string>
     <string name="result_original_image">Исходный снимок</string>
     <string name="result_original_image_content_desc">Исходный снимок глазного дна</string>
@@ -132,6 +135,7 @@
     <string name="result_layer_retina">Сетчатка · анализ</string>
     <string name="result_layer_nerve">Зрит. нерв</string>
     <string name="result_probability_short">вероятн.</string>
+    <string name="result_callout_caption">референтная ДР</string>
     <string name="result_status_refer">ВАЖНО</string>
     <string name="result_status_no_refer">НОРМА</string>
     <string name="result_status_ungradable">ПЕРЕСНИМИТЕ</string>
