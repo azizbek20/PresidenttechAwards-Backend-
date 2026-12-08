@@ -211,6 +211,8 @@ class _MiniAppFiles(StaticFiles):
     async def get_response(self, path: str, scope: Any) -> Any:
         response = await super().get_response(path, scope)
         response.headers["Content-Security-Policy"] = MINIAPP_CSP
+        # Revalidate (cheap 304 via ETag) so a deploy never mixes old CSS/JS with new.
+        response.headers["Cache-Control"] = "no-cache"
         return response
 
 
