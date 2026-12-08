@@ -453,4 +453,4 @@ The external-eye eval (PR #43, 298 web photos) found 31 answers (10.4%) rejected
 - A gradable answer whose sum is within ±0.05 of 1.0 is now divided out to exactly 1.0, and `probability` is rescaled with it. A sum further off is still `500 inference_error`.
 - A `top_finding` tied with another code at the highest probability is accepted (it used to fail when it named the second of the tied codes).
 - The server already takes the top finding and the risk from the per-code probabilities (`analyze.py`), so the wire contract does not change.
-- Not re-measured: no billed calls were made for this fix. Re-run `eval/run_external_eye_eval.py` (about $5) to confirm the error rate drops.
+- Re-sending the same 31 photos through the fixed code (2026-12-09): all 31 passed (Claude's raw sums 0.986–1.029, rescaled to 1.0), 29 of 31 were named correctly, none ungradable, $0.44. Counting those answers with the first run gives cataract 85/100, conjunctivitis 67/100 and normal 94/98: two runs combined, not a fresh measurement.
