@@ -66,7 +66,7 @@ button:disabled { opacity: 0.6; }
 .list .title { font-weight: 600; display: block; }
 .list .sub { color: var(--muted); font-size: 14px; display: block; margin-top: 2px; }
 
-video { width: 100%; border-radius: 12px; background: #000; }
+video { width: 100%; max-height: 50vh; object-fit: contain; border-radius: 12px; background: #000; }
 .field { display: block; margin-top: 16px; }
 .field input {
   display: block; width: 100%; margin-top: 6px; padding: 12px; min-height: 48px;
@@ -91,7 +91,7 @@ video { width: 100%; border-radius: 12px; background: #000; }
   display: inline-block; margin: 12px 0 0; padding: 4px 10px; border-radius: 999px;
   background: var(--yellow); color: #3a2e00; font-size: 13px; font-weight: 600;
 }
-.photo { display: block; width: 100%; margin-top: 16px; border-radius: 12px; }
+.photo { display: block; width: 100%; max-height: 50vh; object-fit: contain; margin-top: 16px; border-radius: 12px; }
 .findings { margin: 0; padding: 0; list-style: none; }
 .findings li { padding: 8px 0 8px 14px; border-inline-start: 4px solid var(--c, var(--muted)); }
 .findings li + li { margin-top: 6px; }

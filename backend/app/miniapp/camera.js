@@ -14,7 +14,8 @@ export async function cameraState() {
 
 export async function startCamera(video) {
   const stream = await navigator.mediaDevices.getUserMedia({
-    video: { facingMode: "environment" },
+    // Without a size, Chrome gives 640x480: too little detail for a skin or eye photo.
+    video: { facingMode: "environment", width: { ideal: 1920 }, height: { ideal: 1080 } },
     audio: false,
   });
   video.srcObject = stream;
