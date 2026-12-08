@@ -37,3 +37,11 @@ def test_the_script_is_served(app_client: Any) -> None:
 
 def test_api_responses_get_no_page_csp(app_client: Any) -> None:
     assert "content-security-policy" not in app_client.get("/health/live").headers
+
+
+@pytest.mark.parametrize("path", ["/miniapp/", "/miniapp/app.js", "/miniapp/style.css"])
+def test_page_files_are_revalidated_on_every_load(app_client: Any, path: str) -> None:
+    # Without it, a phone keeps an old style.css or app.js after a deploy.
+    resp = app_client.get(path)
+    assert resp.status_code == 200
+    assert resp.headers["cache-control"] == "no-cache"
