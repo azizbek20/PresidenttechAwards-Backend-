@@ -160,7 +160,7 @@ kotlin {
 // the next field up.
 val versionMajor = 1
 val versionMinor = 1
-val versionPatch = 0
+val versionPatch = 1
 val versionSuffix = "-rc1" // reliz nomzodi; yakuniy relizda bo'sh qoldiring
 
 android {

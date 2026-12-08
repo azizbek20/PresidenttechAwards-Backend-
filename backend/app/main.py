@@ -37,6 +37,7 @@ from starlette.concurrency import run_in_threadpool
 
 import app.db.base as db_base  # Agent B; arrives at the Phase 2 merge.
 from app.api import analyze as analyze_api
+from app.api import report as report_api
 from app.api import exams as exams_api
 from app.api import predict as predict_api
 from app.api.deps import engine_for, require_api_key
@@ -260,6 +261,7 @@ def create_app() -> FastAPI:
     api.include_router(predict_api.router, tags=["predict"])
     api.include_router(exams_api.router, tags=["exams"])
     api.include_router(analyze_api.router, tags=["analysis"])
+    api.include_router(report_api.router, tags=["report"])
     app.include_router(api)
 
     @app.head("/", status_code=204, include_in_schema=False)

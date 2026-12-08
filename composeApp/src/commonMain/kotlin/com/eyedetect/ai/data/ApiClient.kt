@@ -12,6 +12,12 @@ import io.ktor.client.request.forms.submitFormWithBinaryData
 import io.ktor.client.request.get
 import io.ktor.client.request.head
 import io.ktor.client.request.header
+import io.ktor.client.request.post
+import io.ktor.client.request.setBody
+import io.ktor.http.ContentType
+import io.ktor.http.contentType
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
 import io.ktor.http.Headers
 import io.ktor.http.HttpHeaders
 import io.ktor.serialization.kotlinx.json.json
@@ -99,6 +105,14 @@ object ApiClient {
 
     val analysis: AnalysisApi = KtorAnalysisApi(client) { baseUrl }
 
+    /** `POST /api/v1/report`: foydalanuvchi AI natijasini noto'g'ri yoki nomaqbul deb belgilaydi. */
+    suspend fun reportAi(report: AiReport) {
+        client.post("${baseUrl}api/v1/report") {
+            contentType(ContentType.Application.Json)
+            setBody(report)
+        }
+    }
+
     suspend fun ping(): Boolean {
         return try {
             val response = pingClient.head(baseUrl)
@@ -114,3 +128,12 @@ object ApiClient {
         return baseUrl.trimEnd('/') + path
     }
 }
+
+/** [ApiClient.reportAi] tanasi; `kind` = "exam" (ko'z tubi) yoki "analysis". */
+@Serializable
+data class AiReport(
+    @SerialName("target_id") val targetId: String,
+    val kind: String,
+    val reason: String,
+    val note: String = "",
+)
