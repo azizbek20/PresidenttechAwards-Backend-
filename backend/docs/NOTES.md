@@ -410,3 +410,27 @@ The owner approved the v1 run with the $10 cap. It ran on the same 103 IDRiD tes
 - **Confirmation** on a different dataset.
 
 **Production today (v1):** v1 returned UNGRADABLE for 14.6% of these clean, expert-graded fundus images, against 5.8% for v2.
+
+## External-eye evaluation harness (2026-12-08, not yet run on real API)
+
+Built on branch `eval/external-eye` from `origin/main` (`c72d83e`). No `backend/app/**`, prompt, schema, frozen test file, or `eval/run_claude_eval.py` was modified. No real Claude API call was made.
+
+- **New scripts:**
+  - `eval/prepare_external_eye_mendeley.py` — local-only dataset audit, cleaning, and stratified sampling (`--per-class 100`, `Uveitis` 50, `--seed 20261208`).
+  - `eval/run_external_eye_eval.py` — mirrors `eval/run_claude_eval.py` and the pre-Claude path of `POST /api/v1/analyze` (byte cap, empty check, format sniff, RGB decode, quality gate), calling `ClaudeExternalEyeAnalyzer` unchanged with raw image bytes only.
+- **Tests first (separate commits before implementation):**
+  - `tests/unit/test_prepare_external_eye.py` (19 tests)
+  - `tests/unit/test_external_eye_eval.py` (27 tests, using `tests/fakes.FakeAnthropic` with `ANTHROPIC_API_KEY` unset)
+- **Mendeley dataset audit (DOI `10.17632/n9zp473wfw.2`, version 2, licence verified `CC BY 4.0`):**
+  - Zip downloaded into git-ignored `eval/data/external_eye_mendeley/dataset.zip` (already ignored by `backend/.gitignore` line 24 `/eval/data/`): 42,753,308 bytes (40.77 MiB), SHA-256 `7fe863332d44692ac6b05d1ac45b202c914f0bc70a64be02d1a0f529208cc27d`.
+  - Pre-SMOTE totals match the dataset page exactly (`2,298` images + 2 `.ipynb` notebooks). SMOTE is only executed in memory inside `Eye_Diseases_Classifications_Pre_Processing_Dataset.ipynb`, not stored as files in the zip.
+  - **Augmented copies cleanly separated by `aug_` filename prefix:** `340` `aug_*.jpg` files excluded (`Cataract` 187, `Conjunctivitis` 39, `Eyelid` 84, `Normal` 0, `Uveitis` 30). Remaining non-`aug_` originals: `1,958`.
+  - **Exact SHA-256 dedup & conflicts:** `1` within-class exact duplicate removed (`Cataract/534.JPG`, identical to `Cataract/184.JPG`), `0` cross-class label conflicts. Cleaned originals: `1,957` (`Cataract` 356, `Conjunctivitis` 318, `Eyelid` 441, `Normal` 649, `Uveitis` 193).
+  - **Perceptual near-duplicates (Pillow 8×8 average hash on cleaned originals):** identical-aHash (`d == 0`) groups within class — `Cataract` 0, `Conjunctivitis` 2, `Eyelid` 20 (re-encoded web thumbnails), `Normal` 0, `Uveitis` 3; cross-class `d == 0`: 0. Near-duplicate pairs (`d <= 4`) — `Cataract` 28, `Conjunctivitis` 23, `Eyelid` 150, `Normal` 67, `Uveitis` 26; cross-class `d <= 4`: 39.
+  - **Generated sample (`eval/data/external_eye_mendeley/labels.csv`, git-ignored, seed `20261208`):** `450` rows (`cataract` 100, `conjunctivitis` 100, `ptosis (proxy)` 100, `normal` 100, `out_of_catalogue` 50), SHA-256 `7b69b9acd93ccce1b1047236b072be6a9646ba11c67a5752923f055fde643129`. No `patient_id` exists in this dataset, so no patient-level split is possible.
+- **Surprises / caveats before the owner runs a billed eval:**
+  - **Production quality gate `MIN_SIDE_PX = 300` blocks nearly the entire sample:** across the cleaned dataset, `Normal` is 100% tiny square crops (`41×41` to `89×89` px; `0/649` pass), `Eyelid` has `min(h, w)` `53–224` px (`0/441` pass), `Cataract` has `37/356` with `min >= 300`, `Conjunctivitis` `26/318`, and `Uveitis` `52/193`. On the 450-row sample, only **17/450** pass at `QUALITY_BLUR_MIN_VAR=50` (upper-bound `$0.7297`) and **29/450** pass at `QUALITY_BLUR_MIN_VAR=8` (upper-bound `$1.2383`), with **0/100** `normal` and **0/100** `ptosis (proxy)` reaching Claude.
+  - **`ClaudeExternalEyeAnalyzer` injected-client check:** unlike `ClaudeEngine.assess`, `ClaudeExternalEyeAnalyzer.assess_with_usage` checks `self.model_loaded` (`bool(self._key)`) even when a `client` is injected. When `main(..., client=fake)` is called with `ANTHROPIC_API_KEY` unset, the harness passes a local non-secret placeholder on a `model_copy` for that injected instance only (never modifying env/`.env` or `app/`). When `client is None`, missing `ANTHROPIC_API_KEY` exits with code 2.
+  - **Limits (smoke test only):** images come from Google search, not phone cameras; labels were checked by one professor (not per-image expert grades); `ptosis (proxy)` maps from `Eyelid` ("eyelid drooping", whose description also mentions swelling, irritation, and lumps); no `patient_id`; single run, no repeat; not evidence of clinical accuracy.
+- **Owner command for billed run (from `backend/`, with key in `backend/.env` or shell):**
+  - `QUALITY_BLUR_MIN_VAR=8 python eval/run_external_eye_eval.py --labels eval/data/external_eye_mendeley/labels.csv`
