@@ -647,13 +647,14 @@ def _markdown(summary: dict[str, Any], meta: dict[str, Any]) -> str:
         "",
         "## Limitations",
         "",
-        "- **Web-search images, not phone captures:** the dataset images come from online web "
-        "search (Google search), not ordinary phone-camera captures.",
-        "- **Single-professor check, not per-image expert grades:** dataset labels and symptoms "
-        "were checked by one professor, not graded independently per image by multiple experts.",
+        "- **Web-search images, not phone captures:** the public datasets used so far (Mendeley "
+        "`n9zp473wfw`, Kaggle cataract and conjunctivitis sets) are web search images, not "
+        "photos taken with the app's phone camera.",
+        "- **No per-image expert grades:** the Mendeley labels were checked by one professor; "
+        "the Kaggle sets state no reviewer at all. Some labels are visibly wrong.",
         "- **Proxy label:** `ptosis (proxy)` maps from the Mendeley `Eyelid` (\"eyelid drooping\") "
         "folder, whose dataset description also includes swelling, irritation, and lumps.",
-        "- **No patient IDs:** the dataset has no `patient_id`, so no patient-level split is "
+        "- **No patient IDs:** these datasets have no `patient_id`, so no patient-level split is "
         "possible.",
         "- **Single run, no repeat:** this is one run without repeated evaluation.",
         "- **Smoke test only:** this is a smoke test, not evidence of clinical accuracy.",
