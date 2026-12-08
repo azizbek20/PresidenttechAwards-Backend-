@@ -168,8 +168,8 @@
     "semantic_hash": "77790c1531caa65589f52f3e423da973"
   },
   "backend/app/main.py": {
-    "mtime": 1796769993.4739966,
-    "seen": 1796770072.3509681,
+    "mtime": 1796770365.9273305,
+    "seen": 1796770380.088369,
     "ast_hash": "4a3c3e2c7cb113d3399de7de1d9a1f07",
     "semantic_hash": ""
   },
@@ -420,8 +420,8 @@
     "semantic_hash": "0abeb4522f308b6090c32e910df8006f"
   },
   "composeApp/build.gradle.kts": {
-    "mtime": 1796769993.4749591,
-    "seen": 1796770072.351,
+    "mtime": 1796770365.9279387,
+    "seen": 1796770380.088407,
     "ast_hash": "51563126367a49bd2b18293381b36c87",
     "semantic_hash": ""
   },
@@ -450,8 +450,8 @@
     "semantic_hash": "db691480c531ce68bd6ba2c31b0b8486"
   },
   "composeApp/src/androidMain/kotlin/com/eyedetect/ai/MainActivity.kt": {
-    "mtime": 1796769993.4751446,
-    "seen": 1796770072.351003,
+    "mtime": 1796770365.9280753,
+    "seen": 1796770380.0884101,
     "ast_hash": "2f9650e40e17dad0f273f6972582424d",
     "semantic_hash": ""
   },
@@ -636,14 +636,14 @@
     "semantic_hash": "44bc098878ff46f655873a5f7ff2cedd"
   },
   "composeApp/src/androidMain/kotlin/com/eyedetect/ai/ui/ResultScreen.kt": {
-    "mtime": 1796769993.4754355,
-    "seen": 1796770072.351017,
+    "mtime": 1796770365.9283178,
+    "seen": 1796770380.088425,
     "ast_hash": "2e149cab8b4467db0ecf3517aba7023e",
     "semantic_hash": ""
   },
   "composeApp/src/androidMain/kotlin/com/eyedetect/ai/ui/analysis/AnalysisScreens.kt": {
-    "mtime": 1796769993.4757254,
-    "seen": 1796770072.351018,
+    "mtime": 1796770365.9284503,
+    "seen": 1796770380.0884259,
     "ast_hash": "f66405b9080a7e5ccd5057580c5cc069",
     "semantic_hash": ""
   },
@@ -792,8 +792,8 @@
     "semantic_hash": ""
   },
   "composeApp/src/commonMain/kotlin/com/eyedetect/ai/data/ApiClient.kt": {
-    "mtime": 1796769993.4769478,
-    "seen": 1796770072.35103,
+    "mtime": 1796770365.9291317,
+    "seen": 1796770380.0884402,
     "ast_hash": "378208914c9aea375f7c2654e3767c3d",
     "semantic_hash": ""
   },
@@ -1038,8 +1038,8 @@
     "semantic_hash": ""
   },
   "backend/app/analysis/claude_analyzer.py": {
-    "mtime": 1796770025.1275055,
-    "seen": 1796770072.3509529,
+    "mtime": 1796770365.9271042,
+    "seen": 1796770380.088352,
     "ast_hash": "c5fb9b86b879a51e29e207e10ce4bec6",
     "semantic_hash": ""
   },
@@ -1164,8 +1164,8 @@
     "semantic_hash": ""
   },
   "backend/tests/unit/test_claude_analyzer.py": {
-    "mtime": 1796770005.0619648,
-    "seen": 1796770072.3509948,
+    "mtime": 1796770365.9278078,
+    "seen": 1796770380.0884,
     "ast_hash": "a49558fe861a81260359de38d36d94ee",
     "semantic_hash": ""
   },
@@ -1260,9 +1260,9 @@
     "semantic_hash": ""
   },
   "backend/docs/ANDROID_INTEGRATION.md": {
-    "mtime": 1796769993.474194,
-    "seen": 1796770072.351049,
-    "ast_hash": "2e2d30caf2872940026eccb15bd09613",
+    "mtime": 1796770365.5917356,
+    "seen": 1796770380.088459,
+    "ast_hash": "77383cba29bd72dcb64e594cc8095483",
     "semantic_hash": ""
   },
   "backend/docs/MIGRATION_PLAN.md": {
@@ -1272,9 +1272,9 @@
     "semantic_hash": ""
   },
   "backend/docs/NOTES.md": {
-    "mtime": 1796770063.376148,
-    "seen": 1796770072.35105,
-    "ast_hash": "a969e6824ab3bc28e849700dd373db2a",
+    "mtime": 1796770373.2296035,
+    "seen": 1796770380.08846,
+    "ast_hash": "c3c039702d78aacd8e372959ed3148bd",
     "semantic_hash": ""
   },
   "backend/docs/PROMPTS.md": {
@@ -1332,8 +1332,8 @@
     "semantic_hash": ""
   },
   "backend/app/api/report.py": {
-    "mtime": 1796769993.4738266,
-    "seen": 1796770072.3509572,
+    "mtime": 1796770365.9271953,
+    "seen": 1796770380.0883572,
     "ast_hash": "974d7b2a201fc5666dd380d9016043f7",
     "semantic_hash": ""
   },
@@ -1344,20 +1344,20 @@
     "semantic_hash": ""
   },
   "backend/tests/contract/test_report.py": {
-    "mtime": 1796769993.4746275,
-    "seen": 1796770072.350985,
+    "mtime": 1796770365.9276698,
+    "seen": 1796770380.0883892,
     "ast_hash": "84af53b9c66496cff036c1e93fd1b22e",
     "semantic_hash": ""
   },
   "composeApp/src/androidMain/kotlin/com/eyedetect/ai/ui/AboutScreen.kt": {
-    "mtime": 1796769993.4752913,
-    "seen": 1796770072.351014,
+    "mtime": 1796770365.9281933,
+    "seen": 1796770380.0884218,
     "ast_hash": "d4255f4979c3f7adec8f809388e0b2b8",
     "semantic_hash": ""
   },
   "composeApp/src/androidMain/kotlin/com/eyedetect/ai/ui/components/Compliance.kt": {
-    "mtime": 1796769993.4758582,
-    "seen": 1796770072.351018,
+    "mtime": 1796770365.9285488,
+    "seen": 1796770380.088427,
     "ast_hash": "3764fdc81dcd02b9257e21f60d29cbef",
     "semantic_hash": ""
   },
@@ -1389,6 +1389,60 @@
     "mtime": 1796670987.4846532,
     "seen": 1796770072.351053,
     "ast_hash": "4f7be93ee6334cd8476eff663eb6bda8",
+    "semantic_hash": ""
+  },
+  "backend/eval/prepare_external_eye_kaggle.py": {
+    "mtime": 1796770365.5928173,
+    "seen": 1796770380.088371,
+    "ast_hash": "8b7aed4022a79e885c421da71ebc9cb1",
+    "semantic_hash": ""
+  },
+  "backend/eval/prepare_external_eye_mendeley.py": {
+    "mtime": 1796770365.592951,
+    "seen": 1796770380.088372,
+    "ast_hash": "43dcf2b7209f9015576023816e0d7c3f",
+    "semantic_hash": ""
+  },
+  "backend/eval/results/2026-12-08-claude-sonnet-5-5-external-eye.json": {
+    "mtime": 1796770365.5933664,
+    "seen": 1796770380.088373,
+    "ast_hash": "c2323d60ce990208669fc8974a224d33",
+    "semantic_hash": ""
+  },
+  "backend/eval/run_external_eye_eval.py": {
+    "mtime": 1796770365.593964,
+    "seen": 1796770380.088375,
+    "ast_hash": "2f6b923e1e0a5c4134c51e62d56b9cd9",
+    "semantic_hash": ""
+  },
+  "backend/tests/unit/test_external_eye_eval.py": {
+    "mtime": 1796770365.5942714,
+    "seen": 1796770380.088403,
+    "ast_hash": "6235414fc6d13a5d1892e484ac4d404c",
+    "semantic_hash": ""
+  },
+  "backend/tests/unit/test_prepare_external_eye.py": {
+    "mtime": 1796770365.5943916,
+    "seen": 1796770380.088404,
+    "ast_hash": "bf76c66c92ca8b8b16dc5fc39c586972",
+    "semantic_hash": ""
+  },
+  "backend/tests/unit/test_prepare_external_eye_kaggle.py": {
+    "mtime": 1796770365.594494,
+    "seen": 1796770380.088404,
+    "ast_hash": "31d5432726f5848ef9da08f76db09d5f",
+    "semantic_hash": ""
+  },
+  "backend/docs/EXTERNAL_EYE_EVAL.md": {
+    "mtime": 1796770365.5920143,
+    "seen": 1796770380.088459,
+    "ast_hash": "aefbb8ccd9bed48da4774674938c8296",
+    "semantic_hash": ""
+  },
+  "backend/eval/results/2026-12-08-claude-sonnet-5-5-external-eye.md": {
+    "mtime": 1796770365.5936563,
+    "seen": 1796770380.088463,
+    "ast_hash": "c7759c203d9e305e6306b26ad09a679c",
     "semantic_hash": ""
   }
 }
