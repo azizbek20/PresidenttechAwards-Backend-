@@ -25,6 +25,7 @@ from sqlalchemy import select
 from starlette.concurrency import run_in_threadpool
 
 import app.db.base as db_base
+from app.brb import usage as brb_usage
 import app.inference.preprocess as preprocessing
 import app.inference.quality as quality_gate
 from app.analysis import analyzer as analyzers
@@ -172,6 +173,19 @@ async def analyze(
     patient_id: str | None = Form(default=None),
     body_site: str | None = Form(default=None),
 ) -> AnalyzeResponse:
+    sub = await brb_usage.check_quota(request)
+    response = await _analyze(request, file, analysis_type, patient_id, body_site)
+    await brb_usage.record(sub, "analyze", response.analysis_id)
+    return response
+
+
+async def _analyze(
+    request: Request,
+    file: UploadFile,
+    analysis_type: str,
+    patient_id: str | None,
+    body_site: str | None,
+) -> AnalyzeResponse:
     settings = get_settings()
 
     atype = get_type((analysis_type or "").strip())
@@ -230,7 +244,9 @@ async def analyze(
     except Exception as exc:
         logger.exception("analysis dedup lookup failed")
         raise ApiError(500, "inference_error", _D_INFERENCE) from exc
-    if stored is not None:
+    if stored is not None and await brb_usage.may_replay(
+        request, "analyze", stored["analysis_id"]
+    ):
         logger.info("replaying analysis %s for a duplicate upload", stored["analysis_id"])
         observability.bind(analysis_id=stored["analysis_id"])
         return AnalyzeResponse.model_validate(stored)
