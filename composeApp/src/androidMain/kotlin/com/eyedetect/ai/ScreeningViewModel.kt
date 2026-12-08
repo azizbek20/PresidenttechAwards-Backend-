@@ -97,6 +97,10 @@ class ScreeningViewModel @JvmOverloads constructor(
     private val _localHeuristic = MutableStateFlow<PupilHeuristicResult?>(null)
     val localHeuristic: StateFlow<PupilHeuristicResult?> = _localHeuristic.asStateFlow()
 
+    // Yuborilgan ko'z surati (≤1024 px nusxa) — natija ekranida ko'rsatish uchun; faqat xotirada.
+    private val _photo = MutableStateFlow<Bitmap?>(null)
+    val photo: StateFlow<Bitmap?> = _photo.asStateFlow()
+
     // Ikki ko'z simmetriyasi — faqat bemor ID kiritilgan va qarshi ko'z uchun avvalgi
     // yozuv (evristika bilan) topilganda hisoblanadi.
     private val _symmetry = MutableStateFlow<EyeSymmetryUiState?>(null)
@@ -137,6 +141,7 @@ class ScreeningViewModel @JvmOverloads constructor(
         _uploadProgress.value = null
         _localHeuristic.value = null
         _symmetry.value = null
+        _photo.value = null
         currentSource = null
         _uiState.value = UiState.Idle
     }
@@ -149,6 +154,7 @@ class ScreeningViewModel @JvmOverloads constructor(
         _uiState.value = UiState.Idle
         _localHeuristic.value = null
         _symmetry.value = null
+        _photo.value = null
     }
 
     /** [file]ni darhol o'chirishga urinish xavfli — [activeJob] hali fon threadida (masalan,
@@ -198,6 +204,7 @@ class ScreeningViewModel @JvmOverloads constructor(
             _uploadProgress.value = 0f
             _localHeuristic.value = null
             _symmetry.value = null
+            _photo.value = null
             val rowId = CompletableDeferred<Long?>()
             var uploadBytes: ByteArray? = null
             try {
@@ -205,6 +212,8 @@ class ScreeningViewModel @JvmOverloads constructor(
                 // keyin tahlilni fonda, yuklashni bloklamay ishga tushiramiz.
                 val bitmap = withContext(Dispatchers.Default) { BitmapLoader.decodeFileScaled(file.absolutePath) }
                 if (bitmap != null) {
+                    // Nusxa: evristika o'z bitmap'ini ishlatib bo'lgach recycle() qiladi.
+                    _photo.value = bitmap.copy(Bitmap.Config.ARGB_8888, false)
                     runHeuristicAsync(bitmap, rowId)
                 } else {
                     rowId.complete(null)
@@ -247,6 +256,7 @@ class ScreeningViewModel @JvmOverloads constructor(
             _uploadProgress.value = 0f
             _localHeuristic.value = null
             _symmetry.value = null
+            _photo.value = null
             val rowId = CompletableDeferred<Long?>()
             var uploadBytes: ByteArray? = null
             try {
@@ -256,6 +266,8 @@ class ScreeningViewModel @JvmOverloads constructor(
 
                 val bitmap = withContext(Dispatchers.Default) { BitmapLoader.decodeBytesScaled(uploadBytes) }
                 if (bitmap != null) {
+                    // Nusxa: evristika o'z bitmap'ini ishlatib bo'lgach recycle() qiladi.
+                    _photo.value = bitmap.copy(Bitmap.Config.ARGB_8888, false)
                     runHeuristicAsync(bitmap, rowId)
                 } else {
                     rowId.complete(null)

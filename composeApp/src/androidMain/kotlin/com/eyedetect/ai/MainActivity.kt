@@ -122,6 +122,7 @@ fun AppRoot(
 
     val uiState by vm.uiState.collectAsState()
     val localHeuristic by vm.localHeuristic.collectAsState()
+    val photo by vm.photo.collectAsState()
     val symmetry by vm.symmetry.collectAsState()
     val uploadProgress by vm.uploadProgress.collectAsState()
 
@@ -159,6 +160,7 @@ fun AppRoot(
             uiState = uiState,
             localHeuristic = localHeuristic,
             symmetry = symmetry,
+            photo = photo,
             uploadProgress = uploadProgress,
             onRetry = {
                 // Tarmoq/server xatosi va rasm hali saqlangan bo'lsa — qayta suratga

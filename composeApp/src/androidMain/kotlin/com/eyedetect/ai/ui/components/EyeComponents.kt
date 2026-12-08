@@ -35,7 +35,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import android.graphics.Bitmap
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -253,43 +260,90 @@ fun TrafficLightCard(result: PredictResponse, modifier: Modifier = Modifier) {
         stringResource(R.string.result_content_desc_graded, result.decisionText, spokenProbability(result.probability))
     }
 
-    Column(
+    // Kapsula: svetofor rangi saqlanadi; gradient faqat to'qroq tomonga — oq matn kontrasti pasaymaydi.
+    val gradient = Brush.horizontalGradient(listOf(lerp(bg, Color.Black, 0.18f), bg))
+
+    Row(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(18.dp))
-            .background(bg)
-            .padding(Spacing.xl)
+            .clip(RoundedCornerShape(32.dp))
+            .background(gradient)
+            .padding(horizontal = Spacing.xl, vertical = Spacing.xl)
             .semantics { contentDescription = resultContentDesc },
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(Spacing.sm),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Spacing.lg),
     ) {
-        Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(52.dp))
-        Text(
-            result.decisionText,
-            color = Color.White,
-            style = MaterialTheme.typography.headlineSmall,
-            textAlign = TextAlign.Center,
-        )
-        if (ungradable) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
             Text(
-                stringResource(R.string.result_ungradable),
-                color = Color.White.copy(alpha = 0.92f),
-                style = MaterialTheme.typography.titleMedium,
+                eyeShortLabel(result.eye).uppercase(),
+                color = Color.White.copy(alpha = 0.85f),
+                style = MaterialTheme.typography.labelMedium,
+                letterSpacing = 1.2.sp,
             )
-        } else {
             Text(
-                formatProbabilityPercent(result.probability),
+                result.decisionText,
                 color = Color.White,
-                fontSize = 40.sp,
-                fontWeight = FontWeight.ExtraBold,
-            )
-            Text(
-                stringResource(R.string.result_confidence),
-                color = Color.White.copy(alpha = 0.9f),
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.SemiBold,
             )
+            if (ungradable) {
+                Text(
+                    stringResource(R.string.result_ungradable),
+                    color = Color.White.copy(alpha = 0.92f),
+                    style = MaterialTheme.typography.titleMedium,
+                )
+            } else {
+                Text(
+                    formatProbabilityPercent(result.probability),
+                    color = Color.White,
+                    fontSize = 40.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                )
+                Text(
+                    stringResource(R.string.result_confidence),
+                    color = Color.White.copy(alpha = 0.9f),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            }
         }
+        Box(
+            Modifier.size(72.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.2f)),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(40.dp))
+        }
+    }
+}
+
+/** Yuborilgan ko'z surati — natija kapsulasi ostida, pastki chapda "asl rasm · ko'z" yorlig'i.
+ * [photo] `null` bo'lsa (masalan, ilova qayta ochilgan) hech narsa chizmaydi. */
+@Composable
+fun EyePhotoCard(photo: Bitmap?, eye: String?) {
+    if (photo == null) return
+    val image = remember(photo) { photo.asImageBitmap() }
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .aspectRatio(4f / 3f)
+            .clip(RoundedCornerShape(24.dp)),
+    ) {
+        Image(
+            bitmap = image,
+            contentDescription = stringResource(R.string.result_original_image_content_desc),
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.matchParentSize(),
+        )
+        Text(
+            "${stringResource(R.string.result_original_image)} · ${eyeShortLabel(eye)}",
+            color = Color.White,
+            style = MaterialTheme.typography.labelLarge,
+            modifier = Modifier
+                .align(Alignment.BottomStart)
+                .padding(Spacing.md)
+                .clip(CircleShape)
+                .background(Color.Black.copy(alpha = 0.45f))
+                .padding(horizontal = Spacing.md, vertical = Spacing.xs),
+        )
     }
 }
 
@@ -298,17 +352,17 @@ fun TrafficLightCard(result: PredictResponse, modifier: Modifier = Modifier) {
 private fun SectionCard(title: String, content: @Composable () -> Unit) {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(Sizing.cardRadius),
+        shape = RoundedCornerShape(24.dp),
+        // Chegarasiz oq karta kulrang ekran fonida (ResultScreen) — yengil soya bilan ajraladi.
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
     ) {
-        Column(Modifier.padding(Spacing.lg), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+        Column(Modifier.padding(Spacing.xl), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
             Text(
-                title.uppercase(),
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.primary,
+                title,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurface,
             )
             content()
         }
@@ -469,9 +523,9 @@ fun RecommendationCard(decision: String) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(10.dp))
+            .clip(RoundedCornerShape(24.dp))
             .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f))
-            .padding(Spacing.md),
+            .padding(Spacing.lg),
         horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
     ) {
         Text("➜", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
@@ -499,9 +553,9 @@ fun WarningBanner(text: String) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(10.dp))
+            .clip(RoundedCornerShape(24.dp))
             .background(bg)
-            .padding(Spacing.md),
+            .padding(Spacing.lg),
         horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
         verticalAlignment = Alignment.CenterVertically,
     ) {

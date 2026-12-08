@@ -3,8 +3,11 @@ package com.eyedetect.ai.ui
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
 import android.net.Uri
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -31,6 +34,7 @@ import com.eyedetect.ai.data.PredictResponse
 import com.eyedetect.ai.ui.components.ClinicalDetailCard
 import com.eyedetect.ai.ui.components.DisclaimerText
 import com.eyedetect.ai.ui.components.ErrorState
+import com.eyedetect.ai.ui.components.EyePhotoCard
 import com.eyedetect.ai.ui.components.EyeSymmetryCard
 import com.eyedetect.ai.ui.components.HeatmapCard
 import com.eyedetect.ai.ui.components.formatProbabilityPercent
@@ -56,6 +60,7 @@ fun ResultScreen(
     uiState: UiState,
     localHeuristic: PupilHeuristicResult?,
     symmetry: EyeSymmetryUiState?,
+    photo: Bitmap? = null,
     uploadProgress: Float? = null,
     widthSizeClass: WindowWidthSizeClass = WindowWidthSizeClass.Compact,
     onRetry: () -> Unit,
@@ -72,7 +77,7 @@ fun ResultScreen(
         }
 
         is UiState.Success ->
-            SuccessContent(uiState.result, localHeuristic, symmetry, widthSizeClass, onRetry, onNewPatient)
+            SuccessContent(uiState.result, localHeuristic, symmetry, photo, widthSizeClass, onRetry, onNewPatient)
 
         UiState.Queued -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             QueuedState(onDone = onNewPatient)
@@ -89,6 +94,7 @@ private fun SuccessContent(
     r: PredictResponse,
     localHeuristic: PupilHeuristicResult?,
     symmetry: EyeSymmetryUiState?,
+    photo: Bitmap?,
     widthSizeClass: WindowWidthSizeClass,
     onRetry: () -> Unit,
     onNewPatient: () -> Unit,
@@ -102,7 +108,7 @@ private fun SuccessContent(
     // tafsilot, mahalliy evristika, simmetriya, heatmap, tavsiya, disklaymer), shu
     // sababli asosiy keyingi qadam har doim bir tegishda yetib bo'ladigan bo'lishi kerak
     // — pastigacha aylantirishga majbur qilmasdan.
-    Column(modifier = Modifier.fillMaxSize()) {
+    Column(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceVariant)) {
         if (widthSizeClass == WindowWidthSizeClass.Expanded) {
             // Planshet/landshaft: xulosa (svetofor + heatmap) chapda, tafsilotlar o'ngda.
             Row(
@@ -113,7 +119,7 @@ private fun SuccessContent(
                     modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(Spacing.lg),
                 ) {
-                    SummaryCards(r, ungradable)
+                    SummaryCards(r, ungradable, photo)
                     HeatmapCard(r)
                 }
                 Column(
@@ -131,7 +137,7 @@ private fun SuccessContent(
                     .padding(Spacing.xl),
                 verticalArrangement = Arrangement.spacedBy(Spacing.lg),
             ) {
-                SummaryCards(r, ungradable)
+                SummaryCards(r, ungradable, photo)
                 DetailCards(r, localHeuristic, symmetry, onShare, includeHeatmap = true)
             }
         }
@@ -161,21 +167,25 @@ private fun SuccessContent(
 
 /** Brend + bemor sarlavhasi, svetofor kartasi va ogohlantirishlar. */
 @Composable
-private fun SummaryCards(r: PredictResponse, ungradable: Boolean) {
+private fun SummaryCards(r: PredictResponse, ungradable: Boolean, photo: Bitmap?) {
     Column {
         Text(
             stringResource(R.string.app_name),
-            style = MaterialTheme.typography.titleLarge,
+            style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.primary,
+            fontWeight = FontWeight.Bold,
         )
         Text(
             stringResource(R.string.result_header, r.patientId ?: stringResource(R.string.result_unknown_patient)),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.headlineSmall,
+            color = MaterialTheme.colorScheme.onSurface,
+            fontWeight = FontWeight.SemiBold,
         )
     }
 
     TrafficLightCard(r)
+
+    EyePhotoCard(photo, r.eye)
 
     if (ungradable) {
         WarningBanner(stringResource(R.string.result_ungradable_warning))
