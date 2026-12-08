@@ -49,6 +49,8 @@
     <string name="camera_center_guide">🟡 Center the retina inside the circle</string>
     <string name="camera_pick_gallery">🖼️ Choose from gallery (fallback)</string>
     <string name="camera_shutter_content_desc">Take photo</string>
+    <string name="camera_lens_back">Camera: back</string>
+    <string name="camera_lens_front">Camera: front</string>
     <string name="camera_flash_on">Flash: on</string>
     <string name="camera_flash_auto">Flash: auto</string>
     <string name="camera_flash_off">Flash: off</string>

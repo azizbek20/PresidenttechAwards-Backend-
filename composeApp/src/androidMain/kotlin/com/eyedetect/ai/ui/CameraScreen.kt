@@ -39,6 +39,7 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Cameraswitch
 import androidx.compose.material.icons.filled.FlashAuto
 import androidx.compose.material.icons.filled.FlashOff
 import androidx.compose.material.icons.filled.FlashOn
@@ -51,6 +52,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -120,6 +122,9 @@ fun CameraScreen(
     // aks yaqindan turib flash bilan yoritilganda ancha ishonchli ko'rinadi. Standart
     // holat YOQILGAN qilib belgilangan, foydalanuvchi pastdagi tugma bilan almashtira oladi.
     var flashMode by remember { mutableIntStateOf(ImageCapture.FLASH_MODE_ON) }
+    // Back camera by default (fundus); the front one is for self-photos of the outer eye.
+    var useFrontCamera by rememberSaveable { mutableStateOf(false) }
+    val hasFrontCamera = remember { context.packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_FRONT) }
     val imageCapture = remember { ImageCapture.Builder().setFlashMode(flashMode).build() }
     LaunchedEffect(flashMode) { imageCapture.flashMode = flashMode }
 
@@ -220,7 +225,7 @@ fun CameraScreen(
                 // `unbindAll()` endi bu Composable kompozitsiyadan chiqqanda
                 // (ya'ni CameraScreen'dan chiqilganda) `onDispose`da ham
                 // qo'lda chaqiriladi — Activity lifecycle'idan mustaqil.
-                DisposableEffect(previewView, imageCapture, imageAnalysis, lifecycleOwner) {
+                DisposableEffect(previewView, imageCapture, imageAnalysis, lifecycleOwner, useFrontCamera) {
                     var boundProvider: ProcessCameraProvider? = null
                     val providerFuture = ProcessCameraProvider.getInstance(context)
                     providerFuture.addListener({
@@ -232,7 +237,7 @@ fun CameraScreen(
                             provider.unbindAll()
                             provider.bindToLifecycle(
                                 lifecycleOwner,
-                                CameraSelector.DEFAULT_BACK_CAMERA,
+                                if (useFrontCamera) CameraSelector.DEFAULT_FRONT_CAMERA else CameraSelector.DEFAULT_BACK_CAMERA,
                                 preview,
                                 imageCapture,
                                 imageAnalysis,
@@ -290,16 +295,25 @@ fun CameraScreen(
                     Text(stringResource(R.string.camera_eye_tag, eyeLabelText), color = Color.White, style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.SemiBold)
                 }
-                FlashModeChip(
-                    flashMode = flashMode,
-                    onToggle = {
-                        flashMode = when (flashMode) {
-                            ImageCapture.FLASH_MODE_ON -> ImageCapture.FLASH_MODE_AUTO
-                            ImageCapture.FLASH_MODE_AUTO -> ImageCapture.FLASH_MODE_OFF
-                            else -> ImageCapture.FLASH_MODE_ON
-                        }
-                    },
-                )
+                // The front camera has no flash unit, so the flash chip is hidden there.
+                if (!useFrontCamera) {
+                    FlashModeChip(
+                        flashMode = flashMode,
+                        onToggle = {
+                            flashMode = when (flashMode) {
+                                ImageCapture.FLASH_MODE_ON -> ImageCapture.FLASH_MODE_AUTO
+                                ImageCapture.FLASH_MODE_AUTO -> ImageCapture.FLASH_MODE_OFF
+                                else -> ImageCapture.FLASH_MODE_ON
+                            }
+                        },
+                    )
+                }
+                if (hasCameraPermission && hasFrontCamera) {
+                    CameraSwitchChip(front = useFrontCamera, onToggle = {
+                        cameraBindError = false
+                        useFrontCamera = !useFrontCamera
+                    })
+                }
             }
 
             // Sifat paneli (yuqori o'ng) — uchalasi ham real-vaqtda hisoblanadi
@@ -410,6 +424,28 @@ fun CameraScreen(
                 vm.uploadUri(context, uri)
                 onResult()
             },
+        )
+    }
+}
+
+/** Switches between the back and the front camera; the label names the camera in use. */
+@Composable
+private fun CameraSwitchChip(front: Boolean, onToggle: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .clip(RoundedCornerShape(12.dp))
+            .background(Color.Black.copy(alpha = 0.55f))
+            .clickable(onClick = onToggle)
+            .padding(horizontal = Spacing.md, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Icon(Icons.Filled.Cameraswitch, contentDescription = null, tint = Color.White, modifier = Modifier.size(16.dp))
+        Text(
+            stringResource(if (front) R.string.camera_lens_front else R.string.camera_lens_back),
+            color = Color.White,
+            style = MaterialTheme.typography.bodySmall,
+            fontWeight = FontWeight.SemiBold,
         )
     }
 }

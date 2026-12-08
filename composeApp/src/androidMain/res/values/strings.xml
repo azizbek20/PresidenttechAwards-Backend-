@@ -49,6 +49,8 @@
     <string name="camera_center_guide">🟡 Retinani doira ichiga markazlang</string>
     <string name="camera_pick_gallery">🖼️ Galereyadan tanlash (zaxira)</string>
     <string name="camera_shutter_content_desc">Rasm olish</string>
+    <string name="camera_lens_back">Kamera: orqa</string>
+    <string name="camera_lens_front">Kamera: old</string>
     <string name="camera_flash_on">Flash: yoqilgan</string>
     <string name="camera_flash_auto">Flash: avto</string>
     <string name="camera_flash_off">Flash: o\'chiq</string>
