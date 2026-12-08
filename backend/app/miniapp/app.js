@@ -181,7 +181,10 @@ function formatDate(iso) {
   const date = new Date(iso);
   return Number.isNaN(date.getTime())
     ? ""
-    : date.toLocaleString(locale(), { dateStyle: "medium", timeStyle: "short" });
+    : // Numeric: Chrome's "uz" medium date reads "2026 M12 8".
+      date.toLocaleString(locale(), {
+        day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit",
+      });
 }
 
 // ---- result ---------------------------------------------------------------
