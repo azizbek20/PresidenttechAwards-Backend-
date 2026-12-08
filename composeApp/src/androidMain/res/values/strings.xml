@@ -27,6 +27,13 @@
     <string name="home_eyecare_subtitle">Charchashni kamaytiruvchi mashqlar va eslatmalar</string>
     <string name="home_history_title">Tarix</string>
     <string name="home_history_subtitle">O\'tgan skrininglar natijalari</string>
+    <string name="home_about_title">Ilova haqida</string>
+    <string name="home_about_subtitle">Versiya, yangiliklar va sayt</string>
+    <string name="about_version">Versiya %1$s</string>
+    <string name="about_description">EYE DETECT AI telefon kamerasi bilan olingan ko\'z tubi rasmini bulutli sun\'iy intellekt orqali tekshiradi va diabetik retinopatiya bo\'yicha shifokorga borish kerakmi-yo\'qmi, svetofor ko\'rinishida aytadi. Natija tashxis emas: yakuniy qarorni shifokor qiladi.</string>
+    <string name="about_whats_new_title">Nima yangi</string>
+    <string name="about_whats_new_body">• Natija ekrani yangilandi: ko\'z qatlamlari animatsiyasi, ehtimollik o\'lchagichi va yuborilgan rasm natija yonida.\n• To\'r parda yonganda ehtimollik kartasi chiqadi.\n• Tarix: umumiy statistika, oxirgi 7 kun bo\'yicha filtr va yangi ko\'rinish.\n• «Ilova haqida» ekrani qo\'shildi.</string>
+    <string name="about_website">Veb-sayt</string>
 
     <!-- Bemor ekrani -->
     <string name="patient_subtitle">DR skrining · yangi tekshiruv</string>

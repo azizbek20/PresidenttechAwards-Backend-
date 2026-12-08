@@ -27,6 +27,13 @@
     <string name="home_eyecare_subtitle">Упражнения и напоминания для снижения усталости глаз</string>
     <string name="home_history_title">История</string>
     <string name="home_history_subtitle">Результаты прошлых скринингов</string>
+    <string name="home_about_title">О приложении</string>
+    <string name="home_about_subtitle">Версия, новое и сайт</string>
+    <string name="about_version">Версия %1$s</string>
+    <string name="about_description">EYE DETECT AI проверяет снимок глазного дна, сделанный камерой телефона, с помощью облачного ИИ и показывает в виде светофора, нужно ли обратиться к врачу по поводу диабетической ретинопатии. Результат не является диагнозом: окончательное решение принимает врач.</string>
+    <string name="about_whats_new_title">Что нового</string>
+    <string name="about_whats_new_body">• Новый экран результата: анимация слоёв глаза, шкала вероятности и отправленный снимок рядом с результатом.\n• При подсветке сетчатки появляется карточка с вероятностью.\n• История: общая статистика, фильтр за последние 7 дней и новый вид.\n• Добавлен экран «О приложении».</string>
+    <string name="about_website">Сайт</string>
 
     <!-- Экран пациента -->
     <string name="patient_subtitle">Скрининг ДР · новое обследование</string>
