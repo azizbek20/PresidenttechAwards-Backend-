@@ -38,6 +38,7 @@ import com.eyedetect.ai.ui.eyecare.FollowDotScreen
 import com.eyedetect.ai.ui.eyecare.PomodoroScreen
 import com.eyedetect.ai.ui.eyecare.ReminderSettingsScreen
 import com.eyedetect.ai.ui.theme.EyeDetectTheme
+import com.eyedetect.ai.ui.components.DataConsentGate
 import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi
 import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
 import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
@@ -92,7 +93,7 @@ class MainActivity : ComponentActivity() {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background,
-                ) { AppRoot(widthSizeClass = widthSizeClass) }
+                ) { DataConsentGate { AppRoot(widthSizeClass = widthSizeClass) } }
             }
         }
     }

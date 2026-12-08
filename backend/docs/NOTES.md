@@ -445,3 +445,12 @@ Verified the harness above (re-ran ruff, mypy and the suite; tests-first order; 
 - **Surprise 1, production bug:** 31/298 requests (10.4%) raise `ClaudeExternalEyeOutputError` "finding probabilities do not sum to 1.0" (tolerance ±0.01; Claude's sums drift 0.98–1.02). In production that is a `500 inference_error`. The re-send passed 27 of 31.
 - **Surprise 2, labels:** most of the 11 conjunctivitis photos answered `ectropion` look like real ectropion, so the conjunctivitis rate is a floor.
 - **Harness wording:** the report's Limitations text was Mendeley-only; it now holds for every dataset. The run's `.md` was regenerated from its `.json` with the harness's own `_markdown()`.
+
+## External-eye probability-sum fix (2026-12-09)
+
+The external-eye eval (PR #43, 298 web photos) found 31 answers (10.4%) rejected as `500 inference_error` only because Claude's 21 probabilities summed to 0.98–1.02, outside the ±0.01 check in `app/analysis/claude_analyzer.py`. Re-sending the 31 once: 27 passed, 4 failed the same way (sums 0.984–1.014).
+
+- A gradable answer whose sum is within ±0.05 of 1.0 is now divided out to exactly 1.0, and `probability` is rescaled with it. A sum further off is still `500 inference_error`.
+- A `top_finding` tied with another code at the highest probability is accepted (it used to fail when it named the second of the tied codes).
+- The server already takes the top finding and the risk from the per-code probabilities (`analyze.py`), so the wire contract does not change.
+- Not re-measured: no billed calls were made for this fix. Re-run `eval/run_external_eye_eval.py` (about $5) to confirm the error rate drops.

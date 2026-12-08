@@ -32,7 +32,7 @@
     <string name="about_version">Version %1$s</string>
     <string name="about_description">EYE DETECT AI checks a fundus photo taken with a phone camera using cloud AI and shows, as a traffic light, whether you should see a doctor about diabetic retinopathy. The result is not a diagnosis: a doctor makes the final decision.</string>
     <string name="about_whats_new_title">What\'s new</string>
-    <string name="about_whats_new_body">• New result screen: eye-layer animation, probability gauge and your photo next to the result.\n• A probability card appears when the retina is highlighted.\n• History: totals, a filter for the last 7 days and a new look.\n• New About screen.</string>
+    <string name="about_whats_new_body">• New result screen: eye-layer animation, probability gauge and your photo next to the result.\n• A probability card appears when the retina is highlighted.\n• History: totals, a filter for the last 7 days and a new look.\n• New About screen.\n• Privacy policy link and a data consent screen.\n• \"Report AI result\" button.</string>
     <string name="about_website">Website</string>
 
     <!-- Patient screen -->
@@ -318,4 +318,18 @@
     <string name="analysis_error_read_image">Could not read the image. Please pick another one.</string>
     <string name="analysis_quality_good">Good</string>
     <string name="analysis_quality_poor">Poor</string>
+    <string name="about_privacy">Privacy policy</string>
+    <string name="consent_title">About your data</string>
+    <string name="consent_body">When you start an analysis, the photo you choose (fundus, external eye, skin, mouth or nail), an optional patient ID and which eye it is are sent to our server. The photo is analysed by a cloud AI service (Anthropic Claude) and the result is stored on the server. This is health data. We do not sell it or use it for ads. History is stored encrypted on your phone.\n\nBy continuing you agree to this. The app is for adults (18+).</string>
+    <string name="consent_agree">I agree</string>
+    <string name="consent_decline">Decline</string>
+    <string name="report_ai_button">Report AI result</string>
+    <string name="report_ai_title">What is wrong with the result?</string>
+    <string name="report_reason_incorrect">The result is wrong</string>
+    <string name="report_reason_offensive">Inappropriate or offensive text</string>
+    <string name="report_reason_other">Other</string>
+    <string name="report_note_hint">Comment (optional)</string>
+    <string name="report_send">Send</string>
+    <string name="report_sent">Thanks! Your report was sent</string>
+    <string name="report_failed">Not sent — check the internet and try again</string>
 </resources>
