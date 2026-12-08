@@ -2,7 +2,7 @@
 
 How well does `POST /api/v1/analyze` with `analysis_type=external_eye` (Claude vision, prompt `external-eye-prompt-v1`) name what is in an eye photo? This page holds the tools, the data, the first measured result and what it does and does not prove.
 
-**Short answer:** on 298 web photos, Claude named cataract right 83% of the time, conjunctivitis 49% and a normal eye 87%, and one request in ten failed on a too-strict server check (fixed on 2026-12-09, not yet re-measured). It is a smoke test on web photos, not clinical evidence.
+**Short answer:** on 298 web photos, Claude named cataract right 83% of the time, conjunctivitis 49% and a normal eye 87%, and one request in ten failed on a too-strict server check (fixed on 2026-12-09; the 31 photos that failed now all pass). It is a smoke test on web photos, not clinical evidence.
 
 ## Results (2026-12-08)
 
@@ -18,7 +18,7 @@ Sick vs healthy (any finding other than `normal` counts as sick): strict sensiti
 
 What the numbers say:
 
-1. **One request in ten fails (31/298, 10.4%, CI 7.4–14.4).** Claude answers, but the backend rejects the answer when its 21 probabilities do not add up to 1.0 within ±0.01 (`app/analysis/claude_analyzer.py`: "finding probabilities do not sum to 1.0"). Claude's sums drift between about 0.98 and 1.02. Re-sending the 31 photos once: 27 passed, 4 failed the same check (sums 0.984–1.014). In the app this is `500 inference_error`, and a retry usually works. Fixed on 2026-12-09 (PR #44): a sum within ±0.05 of 1.0 is now renormalised to 1.0. Not re-measured yet.
+1. **One request in ten fails (31/298, 10.4%, CI 7.4–14.4).** Claude answers, but the backend rejects the answer when its 21 probabilities do not add up to 1.0 within ±0.01 (`app/analysis/claude_analyzer.py`: "finding probabilities do not sum to 1.0"). Claude's sums drift between about 0.98 and 1.02. Re-sending the 31 photos once: 27 passed, 4 failed the same check (sums 0.984–1.014). In the app this is `500 inference_error`, and a retry usually works. Fixed on 2026-12-09 (PR #44): a sum within ±0.05 of 1.0 is now renormalised to 1.0. Re-sending the same 31 photos through the fixed code (2026-12-09): all 31 passed (Claude's raw sums 0.986–1.029, rescaled to 1.0), 29 of 31 were named correctly, none ungradable, $0.44. Counting those answers with the first run gives cataract 85/100, conjunctivitis 67/100 and normal 94/98: two runs combined, not a fresh measurement.
 2. **When Claude answers, a healthy eye is almost never called sick** (1 of 86, as `pinguecula`), and a named cataract or conjunctivitis is almost always right (98–99%).
 3. **Conjunctivitis is the weak class, partly because of its labels.** Of the 81 answered conjunctivitis photos, 11 came back as `ectropion`. Looking at those 11, most show a sagging, turned-out lower lid in an older person, which is what ectropion looks like: the dataset filed them under conjunctivitis, and Claude may well be right. Others: 5 `normal`, 4 `subconjunctival_hemorrhage`, 2 each `blepharitis`, `scleral_icterus`, `eyelid_disorder`, `corneal_opacity`, 1 each `cataract`, `hordeolum`, `entropion`, `pterygium`. Treat 49% as a floor, not the true rate.
 4. **Cataract misses** are mostly `normal` (9) and `corneal_opacity` (4, plausible for dense white lenses).
@@ -28,7 +28,7 @@ Not measured: ptosis and the other 17 catalogue findings, real photos from the a
 
 Next steps, in order:
 
-1. Re-run this harness (about $5) to confirm the probability-sum fix of 2026-12-09 removed these errors.
+1. Re-run the whole harness (about $5) for fresh totals in one run; so far only the 31 photos that failed were re-sent.
 2. Collect about 100 real photos taken with the app, labelled by an eye doctor. It is the only way to learn real-world accuracy.
 3. Have an eye doctor relabel the 32 conjunctivitis photos that Claude answered with another finding, then recount. Change the prompt only if the doctor agrees with the dataset, and measure any prompt change with this harness before shipping.
 
