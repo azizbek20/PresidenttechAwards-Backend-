@@ -25,6 +25,7 @@ import asyncio
 import logging
 import os
 import sys
+from pathlib import Path
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from typing import Any
@@ -55,6 +56,13 @@ logger = logging.getLogger("eyedetect.main")
 
 API_PREFIX = "/api/v1"
 BRB_PREFIX = "/api/brb"
+MINIAPP_PREFIX = "/miniapp"
+MINIAPP_DIR = Path(__file__).parent / "miniapp"
+#: The mini-app page talks only to its own origin; result photos come from Blob.
+MINIAPP_CSP = (
+    "default-src 'self'; img-src 'self' blob: data: "
+    "https://*.public.blob.vercel-storage.com; connect-src 'self'; frame-ancestors 'none'"
+)
 
 #: The one handler :func:`configure_logging` attaches. Found by name, not by
 #: class: the test harness re-imports this module, which makes a new class.
@@ -194,6 +202,16 @@ def _model_ok(app: FastAPI) -> bool:
     if get_settings().eye_mode != "shadow":
         return True
     return bool(getattr(engine_for(app), "model_loaded", False))
+
+
+class _MiniAppFiles(StaticFiles):
+    """The mini-app page with its CSP. A subclass, not an HTTP middleware:
+    BaseHTTPMiddleware would break the catch-all error log's request ids."""
+
+    async def get_response(self, path: str, scope: Any) -> Any:
+        response = await super().get_response(path, scope)
+        response.headers["Content-Security-Policy"] = MINIAPP_CSP
+        return response
 
 
 def create_app() -> FastAPI:
@@ -339,6 +357,8 @@ def create_app() -> FastAPI:
             StaticFiles(directory=settings.heatmaps_dir),
             name="static-heatmaps",
         )
+
+    app.mount(MINIAPP_PREFIX, _MiniAppFiles(directory=MINIAPP_DIR, html=True), name="miniapp")
     return app
 
 
