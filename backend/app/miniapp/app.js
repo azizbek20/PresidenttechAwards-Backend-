@@ -1,10 +1,15 @@
 import { apply, setLang, t } from "./i18n.js";
 import { call } from "./api.js";
+import { cameraState, startCamera, stopCamera, toJpeg } from "./camera.js";
 
 const $ = (id) => document.getElementById(id);
-const SCREENS = ["loading", "error", "reopen", "types"];
+const SCREENS = ["loading", "error", "reopen", "types", "camera", "result"];
+const BACK_TO = { camera: "types", result: "types" };
 let current = "loading";
 let retry = null;
+let stream = null;
+let type = null;
+let busy = false;
 
 function el(tag, props = {}, text) {
   const node = Object.assign(document.createElement(tag), props);
@@ -13,8 +18,14 @@ function el(tag, props = {}, text) {
 }
 
 function show(name) {
+  if (name !== "camera") {
+    stopCamera(stream);
+    stream = null;
+    $("sheet").hidden = true;
+  }
   for (const s of SCREENS) $(`screen-${s}`).hidden = s !== name;
   current = name;
+  $("back").hidden = !(name in BACK_TO);
   $("to-history").hidden = name !== "types";
   window.scrollTo(0, 0);
 }
@@ -52,12 +63,13 @@ async function loadTypes() {
   if (!r.ok) return fail(r.data.detail, loadTypes);
   const ready = (Array.isArray(r.data) ? r.data : []).filter((x) => x.model_ready);
   $("types").replaceChildren(
-    ...ready.map((type) => {
+    ...ready.map((item) => {
       const button = el("button", { type: "button" });
       const text = el("span");
-      text.append(el("span", { className: "title" }, type.label));
-      text.append(el("span", { className: "sub" }, type.description));
+      text.append(el("span", { className: "title" }, item.label));
+      text.append(el("span", { className: "sub" }, item.description));
       button.append(text);
+      button.addEventListener("click", () => openCamera(item));
       const li = el("li");
       li.append(button);
       return li;
@@ -67,7 +79,111 @@ async function loadTypes() {
   show("types");
 }
 
+// ---- camera ---------------------------------------------------------------
+async function openCamera(item) {
+  type = item;
+  $("camera-type").textContent = item.label;
+  $("body-site-wrap").hidden = !item.asks_body_site;
+  $("body-site").value = "";
+  $("camera-error").hidden = true;
+  setLive(false);
+  show("camera");
+  const state = await cameraState();
+  if (current !== "camera") return;
+  if (state === "granted") openStream();
+  else if (state === "prompt") $("sheet").hidden = false;
+  // denied / unsupported: the file input stays
+}
+
+// Live preview + shutter, or the file input as the fallback.
+function setLive(live) {
+  $("video").hidden = !live;
+  $("shoot").hidden = !live;
+  $("file-wrap").hidden = live;
+}
+
+async function openStream() {
+  $("sheet").hidden = true;
+  try {
+    const opened = await startCamera($("video"));
+    if (current !== "camera") return stopCamera(opened); // the user left meanwhile
+    stream = opened;
+    setLive(true);
+  } catch {
+    setLive(false); // denied or no camera: the file input still works
+  }
+}
+
+function setBusy(on) {
+  busy = on;
+  $("shoot").disabled = on;
+  $("file").disabled = on;
+  $("shoot").textContent = t(on ? "sending" : "shoot");
+  $("file-text").textContent = t(on ? "sending" : "pick_photo");
+}
+
+function cameraError(detail) {
+  $("camera-error").textContent = detail;
+  $("camera-error").hidden = false;
+}
+
+async function upload(makeJpeg) {
+  if (busy) return; // a double tap sends one request
+  setBusy(true);
+  $("camera-error").hidden = true;
+  try {
+    let jpeg;
+    try {
+      jpeg = await makeJpeg();
+    } catch {
+      return cameraError(t("generic_error")); // unreadable file or no frame yet
+    }
+    const form = new FormData();
+    form.append("file", jpeg, "photo.jpg");
+    form.append("analysis_type", type.code);
+    const site = $("body-site").value.trim();
+    if (type.asks_body_site && site) form.append("body_site", site);
+    const r = await call("POST", "/api/v1/analyze", form);
+    if (r.ok) renderResult(r.data);
+    else if (r.status !== 401) cameraError(r.data.detail);
+  } finally {
+    setBusy(false);
+    $("file").value = "";
+  }
+}
+
+// ---- result ---------------------------------------------------------------
+export function renderResult(a) {
+  const level = ["low", "medium", "high"].includes(a.risk_level) ? a.risk_level : "ungradable";
+  $("risk").className = `risk risk-${level}`;
+  $("risk").textContent =
+    level === "ungradable" || !a.top_label ? t(`risk_${level}`) : `${t(`risk_${level}`)} — ${a.top_label}`;
+  $("demo").hidden = !a.is_demo;
+  $("result-img").hidden = !a.image_url;
+  if (a.image_url) $("result-img").src = a.image_url;
+  $("recommendation").textContent = a.recommendation || "";
+  const findings = Array.isArray(a.findings) ? a.findings : [];
+  $("findings").replaceChildren(
+    ...findings.map((f) =>
+      el("li", { className: `risk-${f.risk}` }, `${f.label} — ${Math.round(f.probability * 100)}%`),
+    ),
+  );
+  $("findings-wrap").hidden = findings.length === 0;
+  $("disclaimer").textContent = a.disclaimer || "";
+  show("result");
+}
+
+// ---- wiring ---------------------------------------------------------------
 window.addEventListener("eye:reopen", () => show("reopen"));
 $("error-retry").addEventListener("click", () => retry?.());
+$("back").addEventListener("click", () => (BACK_TO[current] === "types" ? loadTypes() : show(BACK_TO[current])));
+$("allow").addEventListener("click", openStream);
+$("not-now").addEventListener("click", () => ($("sheet").hidden = true));
+$("shoot").addEventListener("click", () => upload(() => toJpeg($("video"))));
+$("file").addEventListener("change", () => {
+  const file = $("file").files[0];
+  if (file) upload(() => toJpeg(file));
+});
+$("again").addEventListener("click", () => (type ? openCamera(type) : loadTypes()));
 apply();
 start();

@@ -30,6 +30,44 @@
       <ul id="types" class="list"></ul>
       <p id="no-types" class="muted" data-i18n="no_types" hidden></p>
     </section>
+
+    <section id="screen-camera" hidden>
+      <h2 id="camera-type"></h2>
+      <video id="video" playsinline muted hidden></video>
+      <label id="body-site-wrap" class="field" hidden>
+        <span data-i18n="body_site_label"></span>
+        <input id="body-site" maxlength="64" autocomplete="off" data-i18n-placeholder="body_site_placeholder">
+      </label>
+      <button id="shoot" class="primary" type="button" data-i18n="shoot" hidden></button>
+      <label id="file-wrap" class="file-btn">
+        <span id="file-text" data-i18n="pick_photo"></span>
+        <input id="file" type="file" accept="image/*" capture="environment">
+      </label>
+      <p id="camera-error" class="error" role="alert" hidden></p>
+    </section>
+
+    <section id="screen-result" hidden>
+      <div id="risk" class="risk"></div>
+      <p id="demo" class="badge" data-i18n="demo_badge" hidden></p>
+      <img id="result-img" class="photo" alt="" hidden>
+      <h3 data-i18n="recommendation"></h3>
+      <p id="recommendation"></p>
+      <div id="findings-wrap">
+        <h3 data-i18n="findings"></h3>
+        <ul id="findings" class="findings"></ul>
+      </div>
+      <p id="disclaimer" class="disclaimer"></p>
+      <button id="again" class="primary" type="button" data-i18n="again"></button>
+    </section>
   </main>
+
+  <div id="sheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" hidden>
+    <div class="sheet-body">
+      <h3 id="sheet-title" data-i18n="cam_title"></h3>
+      <p data-i18n="cam_text"></p>
+      <button id="allow" class="primary" type="button" data-i18n="allow"></button>
+      <button id="not-now" class="secondary" type="button" data-i18n="not_now"></button>
+    </div>
+  </div>
 </body>
 </html>
