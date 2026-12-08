@@ -27,6 +27,13 @@
     <string name="home_eyecare_subtitle">Exercises and reminders to reduce eye strain</string>
     <string name="home_history_title">History</string>
     <string name="home_history_subtitle">Results of past screenings</string>
+    <string name="home_about_title">About</string>
+    <string name="home_about_subtitle">Version, what\'s new and website</string>
+    <string name="about_version">Version %1$s</string>
+    <string name="about_description">EYE DETECT AI checks a fundus photo taken with a phone camera using cloud AI and shows, as a traffic light, whether you should see a doctor about diabetic retinopathy. The result is not a diagnosis: a doctor makes the final decision.</string>
+    <string name="about_whats_new_title">What\'s new</string>
+    <string name="about_whats_new_body">• New result screen: eye-layer animation, probability gauge and your photo next to the result.\n• A probability card appears when the retina is highlighted.\n• History: totals, a filter for the last 7 days and a new look.\n• New About screen.</string>
+    <string name="about_website">Website</string>
 
     <!-- Patient screen -->
     <string name="patient_subtitle">DR screening · new exam</string>
@@ -108,6 +115,9 @@
     <string name="history_delete_selected_dialog_message">%1$d screening record(s) will be permanently deleted. This can\'t be undone.</string>
     <string name="history_delete_confirm">Delete</string>
     <string name="history_checkbox_content_desc">Select</string>
+    <string name="history_stat_total">Total</string>
+    <string name="history_stat_refer">Refer</string>
+    <string name="history_stat_ok">Fine</string>
     <string name="result_heatmap_title">Where the AI looked (heatmap)</string>
     <string name="result_original_image">Original image</string>
     <string name="result_original_image_content_desc">Original fundus image</string>
@@ -121,6 +131,23 @@
     <string name="result_find_doctor_button">Find an ophthalmologist nearby</string>
     <string name="result_find_doctor_query">ophthalmologist</string>
     <string name="result_model_cloud_api">Cloud vision AI (API)</string>
+    <string name="result_hero_title_1">Fundus</string>
+    <string name="result_hero_title_2">analysis</string>
+    <string name="result_layers_content_desc">Eye layers animation: the eyeball separates into layers and the analysed retina is highlighted</string>
+    <string name="result_layer_cornea">Cornea</string>
+    <string name="result_layer_iris">Iris</string>
+    <string name="result_layer_lens">Lens</string>
+    <string name="result_layer_sclera">Sclera</string>
+    <string name="result_layer_choroid">Choroid</string>
+    <string name="result_layer_retina">Retina · analysed</string>
+    <string name="result_layer_nerve">Optic nerve</string>
+    <string name="result_probability_short">probability</string>
+    <string name="result_callout_caption">referable DR</string>
+    <string name="result_status_refer">IMPORTANT</string>
+    <string name="result_status_no_refer">GOOD</string>
+    <string name="result_status_ungradable">RETAKE</string>
+    <string name="result_icdr_scale_title">ICDR grade</string>
+    <string name="result_icdr_scale_note">Grade 2 and above is referable DR: an eye doctor should check it.</string>
     <string name="result_share_chooser_title">Share result</string>
     <string name="result_share_text">%1$s — screening result\n\nPatient: %2$s\nEye: %3$s\nDecision: %4$s\nReferable DR probability: %5$s\nICDR grade: %6$s\nDate: %7$s\n\n%8$s</string>
 

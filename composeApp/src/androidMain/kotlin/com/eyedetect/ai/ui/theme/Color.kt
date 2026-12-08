@@ -43,6 +43,12 @@ val OnPrimary          = Color(0xFFFFFFFF)
 val PrimaryContainer   = Color(0xFFB6E9EA)
 val OnPrimaryContainer = Color(0xFF002022)
 
+// ---- Natija ekrani urg'ulari (kapsula gradienti, to'q "siyoh" va mint) ----
+val HeroTeal = Color(0xFF3CC3D0)
+val HeroBlue = Color(0xFF2A7BDE)
+val Ink      = Color(0xFF0F1B2D)
+val Mint     = Color(0xFF7FE3D0)
+
 // ---- Neytral karkas — yorug' rejim --------------------------------------
 val SurfaceLight       = Color(0xFFFBFCFC)
 val SurfaceVariantLight = Color(0xFFF0F5F5)

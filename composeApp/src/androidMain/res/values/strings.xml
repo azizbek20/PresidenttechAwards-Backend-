@@ -27,6 +27,13 @@
     <string name="home_eyecare_subtitle">Charchashni kamaytiruvchi mashqlar va eslatmalar</string>
     <string name="home_history_title">Tarix</string>
     <string name="home_history_subtitle">O\'tgan skrininglar natijalari</string>
+    <string name="home_about_title">Ilova haqida</string>
+    <string name="home_about_subtitle">Versiya, yangiliklar va sayt</string>
+    <string name="about_version">Versiya %1$s</string>
+    <string name="about_description">EYE DETECT AI telefon kamerasi bilan olingan ko\'z tubi rasmini bulutli sun\'iy intellekt orqali tekshiradi va diabetik retinopatiya bo\'yicha shifokorga borish kerakmi-yo\'qmi, svetofor ko\'rinishida aytadi. Natija tashxis emas: yakuniy qarorni shifokor qiladi.</string>
+    <string name="about_whats_new_title">Nima yangi</string>
+    <string name="about_whats_new_body">• Natija ekrani yangilandi: ko\'z qatlamlari animatsiyasi, ehtimollik o\'lchagichi va yuborilgan rasm natija yonida.\n• To\'r parda yonganda ehtimollik kartasi chiqadi.\n• Tarix: umumiy statistika, oxirgi 7 kun bo\'yicha filtr va yangi ko\'rinish.\n• «Ilova haqida» ekrani qo\'shildi.</string>
+    <string name="about_website">Veb-sayt</string>
 
     <!-- Bemor ekrani -->
     <string name="patient_subtitle">DR skrining · yangi tekshiruv</string>
@@ -108,6 +115,9 @@
     <string name="history_delete_selected_dialog_message">%1$d ta skrining yozuvi butunlay o\'chiriladi. Bu amalni bekor qilib bo\'lmaydi.</string>
     <string name="history_delete_confirm">O\'chirish</string>
     <string name="history_checkbox_content_desc">Tanlash</string>
+    <string name="history_stat_total">Jami</string>
+    <string name="history_stat_refer">Yo\'llash</string>
+    <string name="history_stat_ok">Yaxshi</string>
     <string name="result_heatmap_title">SI qayerga qaradi (issiqlik xaritasi)</string>
     <string name="result_original_image">Asl rasm</string>
     <string name="result_original_image_content_desc">Asl fundus rasm</string>
@@ -121,6 +131,23 @@
     <string name="result_find_doctor_button">Yaqin oftalmologni topish</string>
     <string name="result_find_doctor_query">oftalmolog</string>
     <string name="result_model_cloud_api">Bulutli vision AI (API)</string>
+    <string name="result_hero_title_1">Ko\'z tubi</string>
+    <string name="result_hero_title_2">tahlili</string>
+    <string name="result_layers_content_desc">Ko\'z qatlamlari animatsiyasi: ko\'z olmasi qatlamlarga ajraladi, tahlil qilinadigan to\'r parda yoritiladi</string>
+    <string name="result_layer_cornea">Shox parda</string>
+    <string name="result_layer_iris">Rangdor parda</string>
+    <string name="result_layer_lens">Gavhar</string>
+    <string name="result_layer_sclera">Oqsil parda</string>
+    <string name="result_layer_choroid">Tomirli parda</string>
+    <string name="result_layer_retina">To\'r parda · tahlil</string>
+    <string name="result_layer_nerve">Ko\'ruv nervi</string>
+    <string name="result_probability_short">ehtimol</string>
+    <string name="result_callout_caption">referabl DR</string>
+    <string name="result_status_refer">MUHIM</string>
+    <string name="result_status_no_refer">YAXSHI</string>
+    <string name="result_status_ungradable">QAYTA OLING</string>
+    <string name="result_icdr_scale_title">ICDR bosqichi</string>
+    <string name="result_icdr_scale_note">2-bosqich va undan yuqorisi — referabl DR: oftalmolog ko\'rigi kerak.</string>
     <string name="result_share_chooser_title">Natijani ulashish</string>
     <string name="result_share_text">%1$s — skrining natijasi\n\nBemor: %2$s\nKo\'z: %3$s\nQaror: %4$s\nReferable DR ehtimoli: %5$s\nICDR daraja: %6$s\nSana: %7$s\n\n%8$s</string>
 

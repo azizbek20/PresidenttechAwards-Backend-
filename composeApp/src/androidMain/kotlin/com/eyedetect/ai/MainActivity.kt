@@ -22,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.eyedetect.ai.ui.CameraScreen
+import com.eyedetect.ai.ui.AboutScreen
 import com.eyedetect.ai.ui.HistoryScreen
 import com.eyedetect.ai.ui.HomeScreen
 import com.eyedetect.ai.ui.PatientScreen
@@ -47,7 +48,7 @@ enum class Screen {
     Patient, Camera, Result,
     EyeCareMenu, ReminderSettings,
     FollowDot, FocusShift, BlinkPalm, Pomodoro,
-    History,
+    History, About,
     AnalysisTypes, AnalysisCapture, AnalysisResult,
 }
 
@@ -122,6 +123,7 @@ fun AppRoot(
 
     val uiState by vm.uiState.collectAsState()
     val localHeuristic by vm.localHeuristic.collectAsState()
+    val photo by vm.photo.collectAsState()
     val symmetry by vm.symmetry.collectAsState()
     val uploadProgress by vm.uploadProgress.collectAsState()
 
@@ -144,6 +146,7 @@ fun AppRoot(
             onEyeCare = { push(Screen.EyeCareMenu) },
             onHistory = { push(Screen.History) },
             onAnalysis = { push(Screen.AnalysisTypes) },
+            onAbout = { push(Screen.About) },
         )
         Screen.Patient -> PatientScreen(
             vm = vm,
@@ -159,6 +162,7 @@ fun AppRoot(
             uiState = uiState,
             localHeuristic = localHeuristic,
             symmetry = symmetry,
+            photo = photo,
             uploadProgress = uploadProgress,
             onRetry = {
                 // Tarmoq/server xatosi va rasm hali saqlangan bo'lsa — qayta suratga
@@ -192,6 +196,7 @@ fun AppRoot(
         Screen.Pomodoro -> PomodoroScreen(onBack = { pop() })
         Screen.ReminderSettings -> ReminderSettingsScreen(onBack = { pop() })
         Screen.History -> HistoryScreen(widthSizeClass = widthSizeClass, onBack = { pop() })
+        Screen.About -> AboutScreen(onBack = { pop() })
         Screen.AnalysisTypes -> {
             LaunchedEffect(Unit) { analysisVm.loadReadyTypes() }
             val readyTypes by analysisVm.readyTypes.collectAsState()

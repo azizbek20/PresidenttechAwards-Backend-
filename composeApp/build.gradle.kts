@@ -159,7 +159,7 @@ kotlin {
 // Cap: each field must stay below 100 (2 digits) or versionCode collides with
 // the next field up.
 val versionMajor = 1
-val versionMinor = 0
+val versionMinor = 1
 val versionPatch = 0
 val versionSuffix = "-rc1" // reliz nomzodi; yakuniy relizda bo'sh qoldiring
 
