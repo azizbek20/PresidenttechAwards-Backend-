@@ -103,3 +103,4 @@ video { width: 100%; border-radius: 12px; background: #000; }
   background: var(--surface); border-radius: 16px 16px 0 0;
 }
 .sheet-body h3 { margin-top: 0; }
+.dot { flex: none; width: 14px; height: 14px; border-radius: 50%; background: var(--c, var(--muted)); }

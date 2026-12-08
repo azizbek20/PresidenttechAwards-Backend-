@@ -1,10 +1,10 @@
-import { apply, setLang, t } from "./i18n.js";
+import { apply, locale, setLang, t } from "./i18n.js";
 import { call } from "./api.js";
 import { cameraState, startCamera, stopCamera, toJpeg } from "./camera.js";
 
 const $ = (id) => document.getElementById(id);
-const SCREENS = ["loading", "error", "reopen", "types", "camera", "result"];
-const BACK_TO = { camera: "types", result: "types" };
+const SCREENS = ["loading", "error", "reopen", "types", "camera", "result", "history"];
+const BACK_TO = { camera: "types", result: "types", history: "types" };
 let current = "loading";
 let retry = null;
 let stream = null;
@@ -152,8 +152,41 @@ async function upload(makeJpeg) {
   }
 }
 
+// ---- history --------------------------------------------------------------
+async function loadHistory() {
+  show("loading");
+  const r = await call("GET", "/api/brb/history");
+  if (!r.ok) return fail(r.data.detail, loadHistory);
+  // The mini app only calls /analyze, so "predict" items are not shown.
+  const items = (Array.isArray(r.data.items) ? r.data.items : []).filter((i) => i.analysis);
+  $("history").replaceChildren(
+    ...items.map(({ analysis, created_at }) => {
+      const button = el("button", { type: "button" });
+      button.append(el("span", { className: `dot risk-${analysis.risk_level}`, ariaHidden: "true" }));
+      const text = el("span");
+      text.append(el("span", { className: "title" }, analysis.analysis_label));
+      text.append(el("span", { className: "sub" }, formatDate(created_at)));
+      button.append(text);
+      button.addEventListener("click", () => renderResult(analysis, "history"));
+      const li = el("li");
+      li.append(button);
+      return li;
+    }),
+  );
+  $("history-empty").hidden = items.length > 0;
+  show("history");
+}
+
+function formatDate(iso) {
+  const date = new Date(iso);
+  return Number.isNaN(date.getTime())
+    ? ""
+    : date.toLocaleString(locale(), { dateStyle: "medium", timeStyle: "short" });
+}
+
 // ---- result ---------------------------------------------------------------
-export function renderResult(a) {
+export function renderResult(a, from = "types") {
+  BACK_TO.result = from;
   const level = ["low", "medium", "high"].includes(a.risk_level) ? a.risk_level : "ungradable";
   $("risk").className = `risk risk-${level}`;
   $("risk").textContent =
@@ -176,7 +209,8 @@ export function renderResult(a) {
 // ---- wiring ---------------------------------------------------------------
 window.addEventListener("eye:reopen", () => show("reopen"));
 $("error-retry").addEventListener("click", () => retry?.());
-$("back").addEventListener("click", () => (BACK_TO[current] === "types" ? loadTypes() : show(BACK_TO[current])));
+$("back").addEventListener("click", () => (BACK_TO[current] === "types" ? loadTypes() : loadHistory()));
+$("to-history").addEventListener("click", loadHistory);
 $("allow").addEventListener("click", openStream);
 $("not-now").addEventListener("click", () => ($("sheet").hidden = true));
 $("shoot").addEventListener("click", () => upload(() => toJpeg($("video"))));
