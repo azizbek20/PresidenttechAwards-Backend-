@@ -381,6 +381,7 @@ private fun AnalysisResultContent(result: AnalyzeResponse, imageUri: Uri?) {
         }
     }
     DisclaimerText(result.disclaimer)
+    com.eyedetect.ai.ui.components.ReportAiButton(result.analysisId, "analysis")
 }
 
 @Composable

@@ -16,6 +16,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -28,7 +29,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.eyedetect.ai.BuildConfig
 import com.eyedetect.ai.R
+import com.eyedetect.ai.ui.components.PRIVACY_URL
 import com.eyedetect.ai.ui.components.TextActionButton
+import com.eyedetect.ai.ui.components.openUrl
 import com.eyedetect.ai.ui.theme.Spacing
 
 private const val WEBSITE_URL = "https://eye-detect-landing.vercel.app/"
@@ -73,6 +76,10 @@ fun AboutScreen(onBack: () -> Unit) {
             onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(WEBSITE_URL))) },
             modifier = Modifier.fillMaxWidth(),
         ) { Text(stringResource(R.string.about_website)) }
+        OutlinedButton(
+            onClick = { openUrl(context, PRIVACY_URL) },
+            modifier = Modifier.fillMaxWidth(),
+        ) { Text(stringResource(R.string.about_privacy)) }
     }
 }
 

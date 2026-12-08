@@ -207,6 +207,7 @@ private fun DetailCards(
     if (includeHeatmap) HeatmapCard(r)
 
     DisclaimerText(r.disclaimer)
+    com.eyedetect.ai.ui.components.ReportAiButton(r.examId, "exam")
 }
 
 /**
