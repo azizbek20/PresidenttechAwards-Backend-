@@ -490,6 +490,35 @@ The external-eye eval (PR #43, 298 web photos) found 31 answers (10.4%) rejected
 - **Gate** (new Linux machine, Python 3.11.15 venv from `requirements-dev.txt`): ruff and mypy are clean; `748 passed, 1 skipped, 4 deselected`.
 - **Same class on the fundus path:** `claude_engine.py` only range-checks `icdr_grade` and `referable_probability`, on every answer. A non-fundus answer passes those checks, and the 2026-11-22 live smoke test returned UNGRADABLE for a front-of-eye photo. No change.
 - **Not changed (follow-ups):**
-  - The photo is saved before inference (the documented step order), so every 500 leaves a Blob with no row. This report left 2.
+  - The photo is saved before inference (the documented step order), so every 500 leaves a Blob with no row. This report left 2. Followed up in the next section.
   - Komiljon's morning ~30 s timeout is a different symptom: this bug fails in 6–8 s.
-  - `/health/ready` makes no Claude call on purpose, because each call would be billed.
+  - `/health/ready` makes no Claude call on purpose, because each call would be billed. Changed in the next section, at the owner's request.
+
+## Failed uploads are recorded, and readiness checks Claude (2026-12-09)
+
+- **Why:** Komiljon found two photos in Blob with no row, and the reason was only in logs that Vercel Hobby keeps for 1 hour. He also asked that `/health/ready` show whether Claude works. The owner accepted the small cost of a real call.
+- **Failed uploads:** a new table, `failed_uploads`, which `create_all` makes at the next start, like the others.
+  - `/predict` (and `/predict/async`, which runs the same screening) and `/analyze` write one row for any exception between saving the photo and the persist call, the verdict step included. Columns: `id` (the exam or analysis id the photo was saved under), `route`, `analysis_type`, `error` (the code the phone got), `error_type` and `error_where` of the original exception (never its text), `image_path`, `content_sha256`, `created_at`.
+  - The photo is kept for debugging, as before. Nothing is recorded or touched once the persist call starts, because a row may already point at the photo.
+  - The record never changes what the phone gets. If it cannot be written, the original error stands and the failure is logged. If the database stalls, the reply waits 2 s at most and the write goes on in the background; a write that then fails is not logged.
+  - No row for requests that fail before the photo is saved (wrong type, too large, auth, a failed upload), for quality-gate rejections (those are stored results), for a persistence error, for a cancelled request (`CancelledError` is not an `Exception`), or for a request the platform kills at its 60 s limit.
+  - To read them in the Neon console: `SELECT created_at, route, analysis_type, error, error_type, error_where, image_path FROM failed_uploads ORDER BY created_at DESC;`
+  - The 2 photos from 04:46 and 04:48 have no row.
+  - `backend/CLAUDE.md` lists `app/db/models.py` as "one new nullable column" under "Unfrozen for this migration" (written 2026-11-21 for the Claude migration, a day after the `analyses` table was added). This table is the first added since; the owner approved it on 2026-12-09.
+  - Not done: deleting failed photos after N days. It needs the owner's choice of days and a daily Vercel cron with a `CRON_SECRET`. Hobby crons run at most once a day.
+- **Claude readiness:** with the Claude engine, `/health/ready` sends one call with `max_tokens: 1` and the text `ping` through the engine's own client: no image, no patient data, 5 s timeout per phase.
+  - It adds `checks.claude` (a boolean only) and returns 503 when the call fails. A failure is logged as a warning with its type and place.
+  - A good answer is reused for 60 s and a failure for 10 s, by the wall clock (Vercel pauses idle instances, and nothing documents that a monotonic clock advances during a pause). One call at a time per instance: an unauthenticated caller cannot turn probes into a stream of billed calls.
+  - Without a key, readiness is 503 in every mode, because `/predict` answers 503 `model_unavailable` then. Before this change, demo mode said ready.
+  - The mock engine makes no call, and its body is unchanged. Docker, compose and CI use the mock engine.
+  - Cost: 11 tokens per check (10 in, 1 out). One external-eye analysis uses about 4,300 (3,575 in, 175–1,331 out, from the A/B above).
+  - A green `claude` proves that the key, the model name and the Messages API work, credit included. It does not prove that the external-eye analyzer's own client works (same key and model, a second client), that an image call fits the timeout, or that Claude's answers are valid: today's 500s were invalid answers, which no readiness check can see.
+  - Never point a keep-warm pinger at `/health/ready`: it wakes Neon (Free suspends after 5 idle minutes and has 100 CU-hours a month) and calls Claude. Use `/health/live`.
+- **Real check (2026-12-09, 1 billed call):** a local server from this branch with `claude-sonnet-5-5`. The first probe returned 200 with `claude: true` in 1.2 s; the call ended with `stop_reason=max_tokens`, as expected. The second probe came from the cache in 2 ms with no call.
+- **Independent review** (4 reviewers given the code and the owner's requirements, not the author's conclusions; each finding re-checked by a skeptic that tried to refute it):
+  - Confirmed and fixed: a stalled database held the phone's 500 for as long as the stall lasted (now 2 s at most); the verdict step in `/predict` sat outside the recorded block; six behaviours were right but untested, so a mutant survived each. All nine of those mutants now fail the suite.
+  - Refuted as defects: a cancelled request writes no row (no tested trigger cancels the handler); a slow upstream can stretch the 5 s per-phase ping timeout (seen: 13.5 s; no consumer depends on it); keyless demo readiness turning 503 (the old 200 was the outlier); concurrent probes on local storage racing on `.readiness` (old, local storage only).
+  - Reproduced on Postgres 17 but harmless: two instances starting at once can race on `CREATE TABLE`; the loser fails to start once and the next start works. The same holds for the other tables on an empty database. One `/health/live` request right after the deploy closes the window.
+  - Also checked on Postgres 17: the DDL, inserts from both routes, and a too-long value (the record is skipped, the original error stands).
+- **Tests first:** `4c29e42`, `2da6065` and `7f313d6` add tests that failed before their fixes (`5a58dc5`, `616dc3b`, `43e4550`). `54ab8db` adds one test that failed before `3e13bb9` (the 2 s limit) and six that pin behaviour that was already right. The fix commits touch no tests.
+- **Gate:** ruff and mypy clean; `767 passed, 1 skipped, 4 deselected`.

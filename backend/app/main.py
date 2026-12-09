@@ -25,6 +25,7 @@ import asyncio
 import logging
 import os
 import sys
+import time
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from typing import Any
@@ -185,6 +186,55 @@ def _storage_ok() -> bool:
         return False
 
 
+#: /health/ready's Claude check (2026-12-09): one real call that asks for one
+#: token (11 tokens measured; one analysis uses about 4,300). A good answer is
+#: reused for a minute and a failure for ten seconds, so an unauthenticated caller
+#: cannot turn probes into a stream of billed calls, and one upstream hiccup does
+#: not read as a long outage.
+_CLAUDE_OK_TTL_S = 60.0
+_CLAUDE_FAILED_TTL_S = 10.0
+_CLAUDE_PING_TIMEOUT_S = 5.0
+
+
+def _clock() -> float:
+    # Wall-clock time: Vercel pauses idle instances, and nothing documents that
+    # time.monotonic advances during the pause.
+    return time.time()
+
+
+async def _claude_ok(app: FastAPI) -> bool | None:
+    """Whether Claude answers; ``None`` when the engine is not Claude (the mock)."""
+    engine = engine_for(app)
+    if not getattr(engine, "wants_jpeg", False):
+        return None
+    client = getattr(engine, "_client", None)
+    if client is None:
+        # No key: /predict answers 503 model_unavailable, so this is not ready in
+        # any mode (backend/CLAUDE.md, model gate).
+        return False
+    state = app.state
+    if not hasattr(state, "claude_check_lock"):
+        state.claude_check_lock = asyncio.Lock()
+    async with state.claude_check_lock:  # concurrent probes share one call
+        cached = getattr(state, "claude_check", None)
+        if cached is not None and _clock() < cached[0]:
+            return bool(cached[1])
+        body = {
+            "model": get_settings().claude_model,
+            "max_tokens": 1,
+            "messages": [{"role": "user", "content": "ping"}],
+        }
+        try:
+            await client.create_message(body, timeout=_CLAUDE_PING_TIMEOUT_S)
+            ok = True
+        except Exception:  # a probe reports, it never raises
+            logger.warning("readiness: Claude check failed", exc_info=True)
+            ok = False
+        ttl = _CLAUDE_OK_TTL_S if ok else _CLAUDE_FAILED_TTL_S
+        state.claude_check = (_clock() + ttl, ok)
+        return ok
+
+
 def _model_ok(app: FastAPI) -> bool:
     """Demo mode is ready without a checkpoint; shadow mode is not (C9)."""
     if get_settings().eye_mode != "shadow":
@@ -294,6 +344,9 @@ def create_app() -> FastAPI:
             "storage": await run_in_threadpool(_storage_ok),
             "model": _model_ok(app),
         }
+        claude = await _claude_ok(app)
+        if claude is not None:
+            checks["claude"] = claude
         ok = all(checks.values())
         return JSONResponse(
             status_code=200 if ok else 503,
