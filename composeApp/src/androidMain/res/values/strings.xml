@@ -289,6 +289,12 @@
     <string name="analysis_tips_title">Yaxshi rasm uchun</string>
     <string name="analysis_tip_external_eye">Ko\'zni yaqindan, yorug\' joyda, chaqnoqsiz suratga oling. Ko\'z to\'liq ochiq va kadr markazida bo\'lsin.</string>
     <string name="analysis_claude_consent">Tashqi ko\'z surati serverga yuboriladi va Claude Vision orqali qayta ishlanishi mumkin. Bu tashxis emas — suratni yuborishga roziman.</string>
+    <string name="analysis_both_eyes_step">1-qadam: ikkala ko\'z</string>
+    <string name="analysis_both_eyes_tip">Kamerani yuzga to\'g\'ri, ko\'z balandligida tuting: ikkala ko\'z ochiq va kadrda bo\'lsin, chaqnoqsiz. Bu rasm g\'ilaylik, ptoz va mikroftalmni aniqlashga yordam beradi.</string>
+    <string name="analysis_close_up_step">2-qadam: ko\'z yaqindan</string>
+    <string name="analysis_both_eyes_taken">Ikkala ko\'z rasmi olindi</string>
+    <string name="analysis_both_eyes_retake">Qayta olish</string>
+    <string name="analysis_both_eyes_skip">O\'tkazib yuborish</string>
     <string name="analysis_tip_skin">Teri qismini 10–15 sm masofadan, kunduzgi yorug\'likda suratga oling. Dog\' kadr markazida, soya tushmasin.</string>
     <string name="analysis_tip_oral">Og\'izni keng oching, yaxshi yorug\'lik bering. Til va milk aniq ko\'rinsin.</string>
     <string name="analysis_tip_nail">Tirnoqlarni lak va bezaksiz, tekis yuzada, kunduzgi yorug\'likda suratga oling.</string>

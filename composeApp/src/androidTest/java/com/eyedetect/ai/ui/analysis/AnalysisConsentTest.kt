@@ -61,6 +61,7 @@ class AnalysisConsentTest {
             patientId: String?,
             bodySite: String?,
             onProgress: ((Float) -> Unit)?,
+            bothEyesBytes: ByteArray?,
         ): AnalyzeResponse = error("Not expected in this consent test")
     }
 }

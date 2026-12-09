@@ -68,6 +68,8 @@ interface AnalysisApi {
         patientId: String?,
         bodySite: String?,
         onProgress: ((Float) -> Unit)? = null,
+        /** Faqat tashqi ko'z uchun: ikkala ko'z ko'ringan ikkinchi rasm (g'ilaylik, ptoz, mikroftalm). */
+        bothEyesBytes: ByteArray? = null,
     ): AnalyzeResponse
 }
 
@@ -82,6 +84,7 @@ class KtorAnalysisApi(
         patientId: String?,
         bodySite: String?,
         onProgress: ((Float) -> Unit)?,
+        bothEyesBytes: ByteArray?,
     ): AnalyzeResponse {
         val response = client.submitFormWithBinaryData(
             url = "${baseUrl()}api/v1/analyze",
@@ -93,6 +96,12 @@ class KtorAnalysisApi(
                 append("analysis_type", analysisType)
                 patientId?.takeIf { it.isNotBlank() }?.let { append("patient_id", it) }
                 bodySite?.takeIf { it.isNotBlank() }?.let { append("body_site", it) }
+                bothEyesBytes?.let {
+                    append("file_both_eyes", it, Headers.build {
+                        append(HttpHeaders.ContentType, "image/jpeg")
+                        append(HttpHeaders.ContentDisposition, "filename=\"both_eyes.jpg\"")
+                    })
+                }
             }
         ) {
             onUpload { sent, total ->

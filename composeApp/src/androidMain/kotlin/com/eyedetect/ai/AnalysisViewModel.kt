@@ -52,6 +52,10 @@ class AnalysisViewModel @JvmOverloads constructor(
     private val _imageUri = MutableStateFlow<Uri?>(null)
     val imageUri: StateFlow<Uri?> = _imageUri.asStateFlow()
 
+    /** Tashqi ko'z, 1-qadam: ikkala ko'z ko'ringan rasm (ixtiyoriy). */
+    private val _bothEyesUri = MutableStateFlow<Uri?>(null)
+    val bothEyesUri: StateFlow<Uri?> = _bothEyesUri.asStateFlow()
+
     private val _uiState = MutableStateFlow<AnalysisUiState>(AnalysisUiState.Idle)
     val uiState: StateFlow<AnalysisUiState> = _uiState.asStateFlow()
 
@@ -80,13 +84,17 @@ class AnalysisViewModel @JvmOverloads constructor(
     fun selectType(code: String) {
         // Tana qismi faqat teri uchun so'raladi; boshqa turga o'tilganda eski qiymat
         // (masalan, teri tahlilidagi "chap bilak") natijaga va serverga o'tib ketmasin.
-        if (code != _type.value) _bodySite.value = ""
+        if (code != _type.value) {
+            _bodySite.value = ""
+            _bothEyesUri.value = null
+        }
         _type.value = code
         _uiState.value = AnalysisUiState.Idle
     }
 
     fun setPatientId(value: String) { _patientId.value = value.take(64) }
     fun setBodySite(value: String) { _bodySite.value = value.take(64) }
+    fun setBothEyes(uri: Uri?) { _bothEyesUri.value = uri }
 
     fun analyze(uri: Uri) {
         val type = _type.value ?: return
@@ -95,10 +103,12 @@ class AnalysisViewModel @JvmOverloads constructor(
         job = viewModelScope.launch {
             _uiState.value = AnalysisUiState.Loading
             try {
+                val unreadable = getApplication<Application>().getString(R.string.analysis_error_read_image)
                 val bytes = withContext(Dispatchers.IO) { readAsJpeg(uri) }
-                    ?: throw IllegalStateException(
-                        getApplication<Application>().getString(R.string.analysis_error_read_image)
-                    )
+                    ?: throw IllegalStateException(unreadable)
+                val bothEyes = _bothEyesUri.value
+                    ?.takeIf { type == com.eyedetect.ai.data.AnalysisTypes.EXTERNAL_EYE }
+                    ?.let { withContext(Dispatchers.IO) { readAsJpeg(it) } ?: throw IllegalStateException(unreadable) }
                 val result = api.analyze(
                     fileBytes = bytes,
                     fileName = "analysis_$type.jpg",
@@ -107,6 +117,7 @@ class AnalysisViewModel @JvmOverloads constructor(
                     bodySite = _bodySite.value.trim().ifBlank { null }
                         ?.takeIf { type == com.eyedetect.ai.data.AnalysisTypes.SKIN },
                     onProgress = { _uploadProgress.value = it },
+                    bothEyesBytes = bothEyes,
                 )
                 _uiState.value = AnalysisUiState.Success(result)
             } catch (e: CancellationException) {
@@ -133,6 +144,7 @@ class AnalysisViewModel @JvmOverloads constructor(
         job?.cancel()
         _uiState.value = AnalysisUiState.Idle
         _imageUri.value = null
+        _bothEyesUri.value = null
     }
 
     private fun readAsJpeg(uri: Uri): ByteArray? {

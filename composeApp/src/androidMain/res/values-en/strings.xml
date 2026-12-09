@@ -289,6 +289,12 @@
     <string name="analysis_tips_title">For a good photo</string>
     <string name="analysis_tip_external_eye">Photograph the eye up close in good light, without flash. Keep the eye fully open and centred.</string>
     <string name="analysis_claude_consent">This external-eye photo will be sent to the server and may be processed by Claude Vision. This is not a diagnosis; I agree to send the photo.</string>
+    <string name="analysis_both_eyes_step">Step 1: both eyes</string>
+    <string name="analysis_both_eyes_tip">Hold the camera straight in front of the face at eye level: both eyes open and in the frame, no flash. This photo helps detect strabismus, ptosis and microphthalmia.</string>
+    <string name="analysis_close_up_step">Step 2: close-up of the eye</string>
+    <string name="analysis_both_eyes_taken">Both-eyes photo taken</string>
+    <string name="analysis_both_eyes_retake">Retake</string>
+    <string name="analysis_both_eyes_skip">Skip</string>
     <string name="analysis_tip_skin">Photograph the area from 10–15 cm in daylight. Keep the spot centred and avoid shadows.</string>
     <string name="analysis_tip_oral">Open your mouth wide in good light so the tongue and gums are clearly visible.</string>
     <string name="analysis_tip_nail">Photograph nails without polish on a flat surface in daylight.</string>

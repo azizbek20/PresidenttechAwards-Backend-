@@ -33,6 +33,7 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -150,20 +151,31 @@ fun AnalysisCaptureScreen(vm: AnalysisViewModel, onAnalyze: () -> Unit, onBack: 
     val type by vm.type.collectAsState()
     val patientId by vm.patientId.collectAsState()
     val bodySite by vm.bodySite.collectAsState()
+    val bothEyesUri by vm.bothEyesUri.collectAsState()
     val ui = typeUi(type)
 
     var pendingCapture by rememberSaveable { mutableStateOf<String?>(null) }
     var externalEyeConsent by rememberSaveable(type) { mutableStateOf(false) }
     var permissionDenied by remember { mutableStateOf(false) }
+    // Tashqi ko'z: avval ikkala ko'z (g'ilaylik, ptoz, mikroftalm uchun), keyin ko'z yaqindan.
+    var skipBothEyes by rememberSaveable(type) { mutableStateOf(false) }
+    val needsBothEyes = type == AnalysisTypes.EXTERNAL_EYE && bothEyesUri == null && !skipBothEyes
+    var pickingBothEyes by rememberSaveable { mutableStateOf(false) }
 
-    val takePicture = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
-        val uri = pendingCapture?.let(Uri::parse)
-        pendingCapture = null
-        if (ok && uri != null) {
+    fun onPhoto(uri: Uri) {
+        if (pickingBothEyes) {
+            vm.setBothEyes(uri)
+        } else {
             externalEyeConsent = false
+            skipBothEyes = false
             vm.analyze(uri)
             onAnalyze()
         }
+    }
+    val takePicture = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
+        val uri = pendingCapture?.let(Uri::parse)
+        pendingCapture = null
+        if (ok && uri != null) onPhoto(uri)
     }
     fun launchCamera() {
         val uri = newCaptureUri(context)
@@ -177,11 +189,7 @@ fun AnalysisCaptureScreen(vm: AnalysisViewModel, onAnalyze: () -> Unit, onBack: 
         if (granted) launchCamera()
     }
     val gallery = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
-        if (uri != null) {
-            externalEyeConsent = false
-            vm.analyze(uri)
-            onAnalyze()
-        }
+        if (uri != null) onPhoto(uri)
     }
 
     Column(
@@ -232,12 +240,21 @@ fun AnalysisCaptureScreen(vm: AnalysisViewModel, onAnalyze: () -> Unit, onBack: 
                     )
                 }
             }
+            if (type == AnalysisTypes.EXTERNAL_EYE) {
+                BothEyesStep(
+                    bothEyesUri = bothEyesUri,
+                    needsBothEyes = needsBothEyes,
+                    onRetake = { vm.setBothEyes(null) },
+                    onSkip = { skipBothEyes = true },
+                )
+            }
             if (permissionDenied) WarningBanner(stringResource(R.string.analysis_camera_denied))
         }
         PrimaryButton(
             text = stringResource(R.string.analysis_take_photo),
             enabled = type != AnalysisTypes.EXTERNAL_EYE || externalEyeConsent,
             onClick = {
+                pickingBothEyes = needsBothEyes
                 val granted = ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) ==
                     PackageManager.PERMISSION_GRANTED
                 if (granted) launchCamera() else permission.launch(Manifest.permission.CAMERA)
@@ -246,8 +263,49 @@ fun AnalysisCaptureScreen(vm: AnalysisViewModel, onAnalyze: () -> Unit, onBack: 
         SecondaryButton(
             text = stringResource(R.string.analysis_pick_gallery),
             enabled = type != AnalysisTypes.EXTERNAL_EYE || externalEyeConsent,
-            onClick = { gallery.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+            onClick = {
+                pickingBothEyes = needsBothEyes
+                gallery.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+            },
         )
+    }
+}
+
+/** Tashqi ko'z qadamlari: 1) ikkala ko'z (ixtiyoriy), 2) ko'z yaqindan. */
+@Composable
+private fun BothEyesStep(
+    bothEyesUri: Uri?,
+    needsBothEyes: Boolean,
+    onRetake: () -> Unit,
+    onSkip: () -> Unit,
+) {
+    Card(modifier = Modifier.fillMaxWidth().testTag("external_eye_step")) {
+        Column(Modifier.padding(Spacing.lg), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+            Text(
+                stringResource(if (needsBothEyes) R.string.analysis_both_eyes_step else R.string.analysis_close_up_step),
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold,
+            )
+            Text(
+                stringResource(if (needsBothEyes) R.string.analysis_both_eyes_tip else R.string.analysis_tip_external_eye),
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            if (bothEyesUri != null) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
+                    AsyncImage(
+                        model = bothEyesUri,
+                        contentDescription = stringResource(R.string.analysis_both_eyes_taken),
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.size(72.dp).clip(RoundedCornerShape(10.dp)),
+                    )
+                    Text("✓ " + stringResource(R.string.analysis_both_eyes_taken), modifier = Modifier.weight(1f))
+                    TextButton(onClick = onRetake) { Text(stringResource(R.string.analysis_both_eyes_retake)) }
+                }
+            }
+            if (needsBothEyes) {
+                TextButton(onClick = onSkip) { Text(stringResource(R.string.analysis_both_eyes_skip)) }
+            }
+        }
     }
 }
 
