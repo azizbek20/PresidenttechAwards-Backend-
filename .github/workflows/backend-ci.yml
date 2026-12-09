@@ -104,7 +104,11 @@ jobs:
 
       # `model` needs a licensed checkpoint that is never in CI; `perf` is a
       # timing guard that a shared runner cannot measure honestly.
+      # backend/models/analysis/skin.onnx is committed for Vercel; the suite
+      # must not see it (tests assume no weights), so point it at an empty dir.
       - name: pytest
+        env:
+          EYE_MODEL_DIR: /tmp/eye-no-models
         run: pytest -q -m "not model and not perf"
 
       # Built here, not in the docker job, so the smoke test runs against the
