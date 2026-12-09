@@ -454,3 +454,20 @@ The external-eye eval (PR #43, 298 web photos) found 31 answers (10.4%) rejected
 - A `top_finding` tied with another code at the highest probability is accepted (it used to fail when it named the second of the tied codes).
 - The server already takes the top finding and the risk from the per-code probabilities (`analyze.py`), so the wire contract does not change.
 - Re-sending the same 31 photos through the fixed code (2026-12-09): all 31 passed (Claude's raw sums 0.986–1.029, rescaled to 1.0), 29 of 31 were named correctly, none ungradable, $0.44. Counting those answers with the first run gives cataract 85/100, conjunctivitis 67/100 and normal 94/98: two runs combined, not a fresh measurement.
+
+## Non-eye photo sent as external_eye: 500 instead of ungradable (2026-12-09)
+
+- **Report (Komiljon, production, 04:46 and 04:48 UTC):** an IDRiD fundus JPEG (2000×1328, 323 KB) sent from the app (1.1.1-rc1) to `POST /api/v1/analyze` as `external_eye` returned `500 inference_error` twice, after 6–8 s. Expected: `risk_level=ungradable` (retake). The photo stayed in Blob both times.
+- **Cause (from the code):** `external_eye_probs()` ignores the findings of any answer that is not `gradable` with `image_type="external_eye"`. But `assess_with_usage()` still required all 21 codes for every answer, plus a probability sum of 1.0 and a matching top finding whenever `gradable` was true. A sharp non-eye photo can come back as `image_type=other, gradable=true` with every probability 0. That answer fails the sum check (`claude_analyzer.py:235`), and the result is a 500. The external-eye eval (PR #43) had no non-eye photos, so no real answer had taken this path.
+- **Not confirmed from production yet:** nobody read the Vercel logs for those minutes (Hobby keeps them 1 hour), and no real Claude call was made for this fix. In the JSON line `analysis inference failed (external_eye)`, `where` names the raising line: `:235` for the sum check, `:230` for the completeness check.
+- **Fix:** the completeness, sum, top-finding and probability checks now run under the same gate as `external_eye_probs()`. Every answer whose findings are used is checked exactly as before.
+- **Tests first (`3cecdde`):**
+  - Four unit shapes: `other`+gradable with sum 0; `other`+gradable with no findings; `other`+ungradable with no findings; `external_eye`+ungradable with 3 findings.
+  - One HTTP case in `tests/contract/test_analyze_non_eye_photo.py`: 200, `ungradable`, no findings, row stored.
+  - All 5 failed before the fix. The HTTP case returned the exact production envelope, logged at `claude_analyzer.py:235`. The fix commit (`808fc58`) touches no tests.
+- **Gate** (new Linux machine, Python 3.11.15 venv from `requirements-dev.txt`): ruff and mypy are clean; `746 passed, 1 skipped, 4 deselected`.
+- **Same class on the fundus path:** `claude_engine.py` only range-checks `icdr_grade` and `referable_probability`, on every answer. A non-fundus answer passes those checks, and the 2026-11-22 live smoke test returned UNGRADABLE for a front-of-eye photo. No change.
+- **Not changed (follow-ups):**
+  - The photo is saved before inference (the documented step order), so every 500 leaves a Blob with no row. This report left 2.
+  - Komiljon's morning ~30 s timeout is a different symptom: this bug fails in 6–8 s.
+  - `/health/ready` makes no Claude call on purpose, because each call would be billed.
