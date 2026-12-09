@@ -73,7 +73,7 @@ fun ResultScreen(
         }
 
         is UiState.Error -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            ErrorState(message = uiState.message, onRetry = onRetry, onNewPatient = onNewPatient)
+            ErrorState(message = uiState.message, onRetry = onRetry, onNewPatient = onNewPatient, requestId = uiState.requestId)
         }
 
         is UiState.Success ->

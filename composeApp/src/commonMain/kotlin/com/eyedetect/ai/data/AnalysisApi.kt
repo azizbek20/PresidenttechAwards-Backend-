@@ -6,6 +6,7 @@ import io.ktor.client.plugins.onUpload
 import io.ktor.client.request.forms.formData
 import io.ktor.client.request.forms.submitFormWithBinaryData
 import io.ktor.client.request.get
+import io.ktor.client.request.header
 import io.ktor.http.Headers
 import io.ktor.http.HttpHeaders
 import kotlinx.serialization.SerialName
@@ -68,6 +69,7 @@ interface AnalysisApi {
         patientId: String?,
         bodySite: String?,
         onProgress: ((Float) -> Unit)? = null,
+        clientRequestId: String? = null,
     ): AnalyzeResponse
 }
 
@@ -82,6 +84,7 @@ class KtorAnalysisApi(
         patientId: String?,
         bodySite: String?,
         onProgress: ((Float) -> Unit)?,
+        clientRequestId: String?,
     ): AnalyzeResponse {
         val response = client.submitFormWithBinaryData(
             url = "${baseUrl()}api/v1/analyze",
@@ -95,6 +98,7 @@ class KtorAnalysisApi(
                 bodySite?.takeIf { it.isNotBlank() }?.let { append("body_site", it) }
             }
         ) {
+            clientRequestId?.let { header(ClientHeaders.REQUEST_ID, it) }
             onUpload { sent, total ->
                 if (total > 0) onProgress?.invoke(sent.toFloat() / total.toFloat())
             }

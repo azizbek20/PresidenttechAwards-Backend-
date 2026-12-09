@@ -4,6 +4,8 @@ import android.content.Context
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 import com.eyedetect.ai.data.upload.PendingUploadDao
 import com.eyedetect.ai.data.upload.PendingUploadEntity
 import java.io.File
@@ -13,7 +15,7 @@ import net.sqlcipher.database.SupportFactory
 
 @Database(
     entities = [ScreeningHistoryEntity::class, PendingUploadEntity::class],
-    version = 3,
+    version = 4,
     exportSchema = false,
 )
 abstract class ScreeningHistoryDatabase : RoomDatabase() {
@@ -21,6 +23,14 @@ abstract class ScreeningHistoryDatabase : RoomDatabase() {
     abstract fun pendingUploadDao(): PendingUploadDao
 
     companion object {
+        /** v3 -> v4: pending_uploads.clientRequestId. A real migration, so an app update keeps the
+         * screening history and the offline queue (the destructive fallback would drop both). */
+        val MIGRATION_3_4 = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE pending_uploads ADD COLUMN clientRequestId TEXT")
+            }
+        }
+
         @Volatile private var instance: ScreeningHistoryDatabase? = null
 
         fun getInstance(context: Context): ScreeningHistoryDatabase =
@@ -44,6 +54,7 @@ abstract class ScreeningHistoryDatabase : RoomDatabase() {
                         // solishtiruvi uchun). v2 -> v3: pending_uploads jadvali qo'shildi (offline
                         // navbat, WorkManager). Loyiha hali relizga chiqmagan — eski keshni
                         // migratsiya qilish o'rniga oddiy tozalab qayta yaratamiz.
+                        .addMigrations(MIGRATION_3_4)
                         .fallbackToDestructiveMigration(true)
                         .build().also { instance = it }
                 }

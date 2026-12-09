@@ -11,6 +11,7 @@ import com.eyedetect.ai.data.ApiService
 import com.eyedetect.ai.data.PredictPolling
 import com.eyedetect.ai.data.PredictResponse
 import com.eyedetect.ai.data.PredictTimeoutException
+import com.eyedetect.ai.data.newClientRequestId
 import com.eyedetect.ai.data.predictAndAwait
 import com.eyedetect.ai.data.history.ScreeningHistoryEntity
 import com.eyedetect.ai.data.history.ScreeningHistoryRepository
@@ -54,7 +55,8 @@ sealed interface UiState {
     data class Success(val result: PredictResponse) : UiState
     /** [canRetry] true bo'lsa, so'nggi so'rov manbai (fayl/URI) hali mavjud — foydalanuvchi
      * qaytadan suratga olmasdan xuddi shu rasmni qayta yuborishi mumkin ([retry]). */
-    data class Error(val message: String, val canRetry: Boolean = false) : UiState
+    /** [requestId]: the X-Client-Request-ID to quote in a bug report. */
+    data class Error(val message: String, val canRetry: Boolean = false, val requestId: String? = null) : UiState
     /** Internet yo'qligi sababli so'rov navbatga qo'yildi ([WorkManager][com.eyedetect.ai.upload.UploadWorker]
      * ulanish tiklangach avtomatik yuboradi) — qayta suratga olish shart emas. */
     data object Queued : UiState
@@ -125,6 +127,8 @@ class ScreeningViewModel @JvmOverloads constructor(
         data class FromGalleryUri(val appContext: Context, val uri: Uri) : UploadSource
     }
     private var currentSource: UploadSource? = null
+    /** X-Client-Request-ID of the current capture; [retry] keeps it, a new photo gets a new one. */
+    private var currentRequestId: String? = null
     private var activeJob: Job? = null
 
     fun checkBackendHealth() {
@@ -178,11 +182,11 @@ class ScreeningViewModel @JvmOverloads constructor(
     fun retry() {
         when (val src = currentSource) {
             is UploadSource.FromFile ->
-                if (src.file.exists()) uploadFile(src.file)
+                if (src.file.exists()) uploadFile(src.file, currentRequestId ?: newClientRequestId())
                 else _uiState.value = UiState.Error(
                     getApplication<Application>().getString(R.string.error_retry_unavailable),
                 )
-            is UploadSource.FromGalleryUri -> uploadUri(src.appContext, src.uri)
+            is UploadSource.FromGalleryUri -> uploadUri(src.appContext, src.uri, currentRequestId ?: newClientRequestId())
             null -> Unit
         }
     }
@@ -197,8 +201,9 @@ class ScreeningViewModel @JvmOverloads constructor(
 
     /** Faylni (kameradan) yuboradi; faqat muvaffaqiyatda o'chiriladi — xato bo'lsa [retry]
      * uchun saqlanadi. */
-    fun uploadFile(file: File) {
+    fun uploadFile(file: File, requestId: String = newClientRequestId()) {
         currentSource = UploadSource.FromFile(file)
+        currentRequestId = requestId
         activeJob = viewModelScope.launch {
             _uiState.value = UiState.Loading
             _uploadProgress.value = 0f
@@ -221,7 +226,7 @@ class ScreeningViewModel @JvmOverloads constructor(
 
                 uploadBytes = withContext(Dispatchers.IO) { file.readBytes() }
                 val finalBytes = compressUploadBytes(uploadBytes)
-                doRequest(finalBytes, file.name, rowId)
+                doRequest(finalBytes, file.name, rowId, requestId)
 
                 file.delete()
                 currentSource = null
@@ -231,13 +236,13 @@ class ScreeningViewModel @JvmOverloads constructor(
                 val bytesForQueue = uploadBytes
                     ?: if (file.exists()) withContext(Dispatchers.IO) { file.readBytes() } else null
                 if (isOfflineError(e) && bytesForQueue != null) {
-                    queueForOffline(bytesForQueue, "image/jpeg")
+                    queueForOffline(bytesForQueue, "image/jpeg", requestId)
                     file.delete()
                     currentSource = null
                     // Oflayn hech qanday verdikt ko'rsatilmaydi: rasm navbatda, server tekshiradi.
                     _uiState.value = UiState.Queued
                 } else {
-                    _uiState.value = UiState.Error(friendly(e), canRetry = true)
+                    _uiState.value = UiState.Error(friendly(e), canRetry = true, requestId = requestId)
                 }
                 if (!rowId.isCompleted) rowId.complete(null)
             } finally {
@@ -248,9 +253,10 @@ class ScreeningViewModel @JvmOverloads constructor(
 
     /** Galereyadan tanlangan Uri'ni yuboradi (zaxira rejim, reja 3.3). Doimiy fayl
      * yaratilmagani uchun xato bo'lsa ham [retry] uchun URI o'zi saqlanib qoladi. */
-    fun uploadUri(context: Context, uri: Uri) {
+    fun uploadUri(context: Context, uri: Uri, requestId: String = newClientRequestId()) {
         val appContext = context.applicationContext
         currentSource = UploadSource.FromGalleryUri(appContext, uri)
+        currentRequestId = requestId
         activeJob = viewModelScope.launch {
             _uiState.value = UiState.Loading
             _uploadProgress.value = 0f
@@ -274,7 +280,7 @@ class ScreeningViewModel @JvmOverloads constructor(
                 }
 
                 val finalBytes = compressUploadBytes(uploadBytes)
-                doRequest(finalBytes, "gallery.jpg", rowId)
+                doRequest(finalBytes, "gallery.jpg", rowId, requestId)
 
                 currentSource = null
             } catch (e: CancellationException) {
@@ -282,11 +288,11 @@ class ScreeningViewModel @JvmOverloads constructor(
             } catch (e: Exception) {
                 val bytesForQueue = uploadBytes
                 if (isOfflineError(e) && bytesForQueue != null) {
-                    queueForOffline(bytesForQueue, "image/*")
+                    queueForOffline(bytesForQueue, "image/*", requestId)
                     currentSource = null
                     _uiState.value = UiState.Queued
                 } else {
-                    _uiState.value = UiState.Error(friendly(e), canRetry = true)
+                    _uiState.value = UiState.Error(friendly(e), canRetry = true, requestId = requestId)
                 }
                 if (!rowId.isCompleted) rowId.complete(null)
             } finally {
@@ -308,8 +314,8 @@ class ScreeningViewModel @JvmOverloads constructor(
 
     /** Rasmni doimiy saqlash joyiga yozadi va [UploadScheduler] orqali WorkManager vazifasini
      * rejalashtiradi — ulanish tiklangach [com.eyedetect.ai.upload.UploadWorker] avtomatik yuboradi. */
-    private suspend fun queueForOffline(bytes: ByteArray, fallbackMediaType: String) {
-        val id = pendingUploadStore.enqueue(bytes, patientId.ifBlank { null }, eye, fallbackMediaType)
+    private suspend fun queueForOffline(bytes: ByteArray, fallbackMediaType: String, requestId: String) {
+        val id = pendingUploadStore.enqueue(bytes, patientId.ifBlank { null }, eye, fallbackMediaType, requestId)
         scheduleUpload(id)
     }
 
@@ -365,7 +371,12 @@ class ScreeningViewModel @JvmOverloads constructor(
         return EyeSymmetrySample(opacityLevel, redReflexLevel, localHueDeg, localSaturation, localValue)
     }
 
-    private suspend fun doRequest(uploadBytes: ByteArray, fileName: String, rowId: CompletableDeferred<Long?>) {
+    private suspend fun doRequest(
+        uploadBytes: ByteArray,
+        fileName: String,
+        rowId: CompletableDeferred<Long?>,
+        requestId: String,
+    ) {
         val pid = patientId.ifBlank { null }
         
         val result = api.predictAndAwait(
@@ -375,6 +386,7 @@ class ScreeningViewModel @JvmOverloads constructor(
             eye = eye,
             onProgress = { _uploadProgress.value = it },
             polling = polling,
+            clientRequestId = requestId,
         )
 
         _uiState.value = UiState.Success(result)

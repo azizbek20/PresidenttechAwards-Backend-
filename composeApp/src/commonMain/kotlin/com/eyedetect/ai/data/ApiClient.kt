@@ -23,6 +23,21 @@ import io.ktor.http.HttpHeaders
 import io.ktor.http.contentType
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.json.Json
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
+
+/** Backend log correlation headers (backend/docs/ANDROID_INTEGRATION.md §2.1). */
+object ClientHeaders {
+    /** One per user action (one capture), reused for its retries and status polls. */
+    const val REQUEST_ID = "X-Client-Request-ID"
+    /** A new one per HTTP attempt. */
+    const val ATTEMPT_ID = "X-Client-Attempt-ID"
+    const val APP_VERSION = "X-App-Version"
+    const val PLATFORM = "X-Platform"
+}
+
+@OptIn(ExperimentalUuidApi::class)
+fun newClientRequestId(): String = Uuid.random().toString()
 
 /**
  * Backend API klientining umumiy sozlamasi. Alohida funksiya bo'lgani uchun testlar
@@ -31,7 +46,7 @@ import kotlinx.serialization.json.Json
  * `expectSuccess = true` — 4xx/5xx javoblar `ResponseException` sifatida tashlanadi
  * (aks holda xato tanasi `TaskResponse`ga dekodlanib, tushunarsiz xato chiqadi).
  */
-fun HttpClientConfig<*>.configureApi(apiKey: String) {
+fun HttpClientConfig<*>.configureApi(apiKey: String, appVersion: String = "", platform: String = "android") {
     expectSuccess = true
     install(ContentNegotiation) {
         json(Json {
@@ -44,8 +59,12 @@ fun HttpClientConfig<*>.configureApi(apiKey: String) {
         connectTimeoutMillis = 15000
         socketTimeoutMillis = 30000
     }
+    // DefaultRequest runs this block for every request, so each attempt gets its own id.
     defaultRequest {
         header("X-API-Key", apiKey)
+        header(ClientHeaders.ATTEMPT_ID, newClientRequestId())
+        header(ClientHeaders.PLATFORM, platform)
+        if (appVersion.isNotBlank()) header(ClientHeaders.APP_VERSION, appVersion)
     }
 }
 
@@ -59,7 +78,8 @@ class KtorApiService(
         fileName: String,
         patientId: String?,
         eye: String?,
-        onProgress: ((Float) -> Unit)?
+        onProgress: ((Float) -> Unit)?,
+        clientRequestId: String?,
     ): TaskResponse {
         val response = client.submitFormWithBinaryData(
             url = "${baseUrl()}api/v1/predict/async",
@@ -76,6 +96,7 @@ class KtorApiService(
                 }
             }
         ) {
+            clientRequestId?.let { header(ClientHeaders.REQUEST_ID, it) }
             onUpload { bytesSentTotal, contentLength ->
                 if (contentLength > 0) {
                     onProgress?.invoke(bytesSentTotal.toFloat() / contentLength.toFloat())
@@ -85,8 +106,10 @@ class KtorApiService(
         return response.body()
     }
 
-    override suspend fun getPredictStatus(taskId: String): TaskStatusResponse {
-        return client.get("${baseUrl()}api/v1/predict/status/$taskId").body()
+    override suspend fun getPredictStatus(taskId: String, clientRequestId: String?): TaskStatusResponse {
+        return client.get("${baseUrl()}api/v1/predict/status/$taskId") {
+            clientRequestId?.let { header(ClientHeaders.REQUEST_ID, it) }
+        }.body()
     }
 }
 
@@ -114,7 +137,7 @@ class KtorChatApi(
 object ApiClient {
     val baseUrl: String get() = AppConfig.API_BASE_URL
 
-    val client = HttpClient { configureApi(AppConfig.API_KEY) }
+    val client = HttpClient { configureApi(AppConfig.API_KEY, AppConfig.APP_VERSION) }
 
     private val pingClient = HttpClient {
         install(HttpTimeout) {

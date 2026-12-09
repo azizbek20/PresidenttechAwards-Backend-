@@ -16,6 +16,9 @@ import androidx.room.PrimaryKey
  * [failed] — bir necha marta qayta urinishdan keyin ham doimiy xato (masalan 4xx) bilan
  * yakunlangan urinish; bunday yozuv avtomatik o'chirilmaydi, foydalanuvchi
  * [com.eyedetect.ai.ui.HistoryScreen]dan qo'lda qayta urinishi yoki bekor qilishi mumkin.
+ *
+ * [clientRequestId] — the capture's X-Client-Request-ID, reused by every background retry
+ * (null for rows queued before DB version 4).
  */
 @Entity(tableName = "pending_uploads")
 data class PendingUploadEntity(
@@ -26,4 +29,5 @@ data class PendingUploadEntity(
     val fallbackMediaType: String,
     val queuedAtMs: Long = System.currentTimeMillis(),
     val failed: Boolean = false,
+    val clientRequestId: String? = null,
 )

@@ -175,6 +175,9 @@
     <string name="loading_step_quality">Quality checked</string>
     <string name="loading_step_analyzing">AI is analyzing…</string>
     <string name="loading_step_preparing">Preparing result</string>
+    <string name="error_request_id">Request ID: %1$s</string>
+    <string name="error_request_id_copy">Copy</string>
+    <string name="error_request_id_copied">Request ID copied</string>
     <string name="error_title">Error</string>
 
     <!-- Quality panel -->

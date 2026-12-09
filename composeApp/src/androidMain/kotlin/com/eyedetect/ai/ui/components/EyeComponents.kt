@@ -1,6 +1,11 @@
 package com.eyedetect.ai.ui.components
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material.icons.Icons
@@ -481,7 +486,7 @@ fun LoadingState(progress: Float? = null, onCancel: (() -> Unit)? = null) {
 
 /** Xato holati — harakatga yo'naltiruvchi (6-hujjat, 6.F). */
 @Composable
-fun ErrorState(message: String, onRetry: () -> Unit, onNewPatient: () -> Unit) {
+fun ErrorState(message: String, onRetry: () -> Unit, onNewPatient: () -> Unit, requestId: String? = null) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(Spacing.lg),
@@ -500,9 +505,33 @@ fun ErrorState(message: String, onRetry: () -> Unit, onNewPatient: () -> Unit) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
         )
+        if (requestId != null) RequestIdLine(requestId)
         Spacer(Modifier.height(Spacing.xs))
         PrimaryButton(stringResource(R.string.common_retry), onRetry)
         SecondaryButton(stringResource(R.string.common_new_patient), onNewPatient)
+    }
+}
+
+/** The full X-Client-Request-ID, selectable and copyable, so a bug report can quote it
+ * (backend/docs/ANDROID_INTEGRATION.md §2.1). */
+@Composable
+private fun RequestIdLine(requestId: String) {
+    val context = LocalContext.current
+    val copied = stringResource(R.string.error_request_id_copied)
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        SelectionContainer {
+            Text(
+                stringResource(R.string.error_request_id, requestId),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+            )
+        }
+        TextButton(onClick = {
+            context.getSystemService(ClipboardManager::class.java)
+                ?.setPrimaryClip(ClipData.newPlainText("X-Client-Request-ID", requestId))
+            Toast.makeText(context, copied, Toast.LENGTH_SHORT).show()
+        }) { Text(stringResource(R.string.error_request_id_copy)) }
     }
 }
 

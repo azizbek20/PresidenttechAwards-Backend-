@@ -175,6 +175,9 @@
     <string name="loading_step_quality">Качество проверено</string>
     <string name="loading_step_analyzing">ИИ анализирует…</string>
     <string name="loading_step_preparing">Подготовка результата</string>
+    <string name="error_request_id">ID запроса: %1$s</string>
+    <string name="error_request_id_copy">Копировать</string>
+    <string name="error_request_id_copied">ID запроса скопирован</string>
     <string name="error_title">Ошибка</string>
 
     <!-- Панель качества -->
