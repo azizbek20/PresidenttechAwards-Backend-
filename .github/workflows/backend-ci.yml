@@ -21,10 +21,9 @@ on:
     paths:
       - "backend/**"
       - ".github/workflows/backend-ci.yml"
+  # Every PR, not only backend ones: "vercel bundle boots" is a required check
+  # on main, and a required check that never reports blocks the merge.
   pull_request:
-    paths:
-      - "backend/**"
-      - ".github/workflows/backend-ci.yml"
   workflow_dispatch:
 
 permissions:

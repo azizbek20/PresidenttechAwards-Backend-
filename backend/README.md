@@ -369,7 +369,7 @@ Vercel marks a deploy Ready without starting the app, so two checks guard
 each deploy (2026-12-09: a `.vercelignore` line took production down for
 about 5 hours while every check stayed green):
 
-* **Before merge:** CI's `vercel bundle boots` job runs
+* **Before merge:** CI's `vercel bundle boots` job, a required check on main, runs
   `scripts/vercel_bundle_check.sh`. It starts the app from exactly the files
   Vercel uploads, with only `requirements.txt` installed.
 * **After each push to main:** the `production-check` workflow runs
