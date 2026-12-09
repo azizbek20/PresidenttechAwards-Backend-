@@ -490,6 +490,28 @@ The external-eye eval (PR #43, 298 web photos) found 31 answers (10.4%) rejected
 - **Gate** (new Linux machine, Python 3.11.15 venv from `requirements-dev.txt`): ruff and mypy are clean; `748 passed, 1 skipped, 4 deselected`.
 - **Same class on the fundus path:** `claude_engine.py` only range-checks `icdr_grade` and `referable_probability`, on every answer. A non-fundus answer passes those checks, and the 2026-11-22 live smoke test returned UNGRADABLE for a front-of-eye photo. No change.
 - **Not changed (follow-ups):**
-  - The photo is saved before inference (the documented step order), so every 500 leaves a Blob with no row. This report left 2.
+  - The photo is saved before inference (the documented step order), so every 500 leaves a Blob with no row. This report left 2. Followed up in the next section.
   - Komiljon's morning ~30 s timeout is a different symptom: this bug fails in 6–8 s.
-  - `/health/ready` makes no Claude call on purpose, because each call would be billed.
+  - `/health/ready` makes no Claude call on purpose, because each call would be billed. Changed in the next section, at the owner's request.
+
+## Failed uploads are recorded, and readiness checks Claude (2026-12-09)
+
+- **Why:** Komiljon found two photos in Blob with no row, and the reason was only in logs that Vercel Hobby keeps for 1 hour. He also asked that `/health/ready` show whether Claude works. The owner accepted the small cost of a real call.
+- **Failed uploads:** a new table, `failed_uploads`, which `create_all` makes at the next start, like the others.
+  - `/predict` and `/analyze` write one row for any exception between saving the photo and the persist call. Columns: `id` (the exam or analysis id the photo was saved under), `route`, `analysis_type`, `error` (the code the phone got), `error_type` and `error_where` of the original exception (never its text), `image_path`, `content_sha256`, `created_at`.
+  - The photo is kept for debugging. Nothing is recorded or touched once the persist call starts, because a row may already point at the photo.
+  - If the record cannot be written, the request's own 500 is unchanged and the failure is logged.
+  - No row for requests that fail before the photo is saved (wrong type, too large, auth), for quality-gate rejections (those are stored results), for a persistence error, or for a request the platform kills at its 60 s limit.
+  - To read them in the Neon console: `SELECT created_at, route, analysis_type, error, error_type, error_where, image_path FROM failed_uploads ORDER BY created_at DESC;`
+  - The 2 photos from 04:46 and 04:48 have no row.
+  - Not done: deleting failed photos after N days. It needs the owner's choice of days and a daily Vercel cron with a `CRON_SECRET`. Hobby crons run at most once a day.
+- **Claude readiness:** with the Claude engine, `/health/ready` sends one call with `max_tokens: 1` and the text `ping` through the engine's own client: no image, no patient data, 5 s timeout.
+  - It adds `checks.claude` (a boolean only) and returns 503 when the call fails. A failure is logged as a warning with its type and place.
+  - A good answer is reused for 60 s and a failure for 10 s, one call at a time per instance, so an unauthenticated caller cannot turn probes into a stream of billed calls.
+  - The mock engine makes no call, and its body is unchanged.
+  - Cost: 11 tokens per check (10 in, 1 out). One external-eye analysis uses about 4,300 (3,575 in, 175–1,331 out, from the A/B above).
+  - A green `claude` proves that the key, the model name and the Messages API work. It does not prove that the external-eye analyzer's own client works (same key and model, a second client), or that an image call fits the timeout.
+  - Never point a keep-warm pinger at `/health/ready`: it wakes Neon (Free suspends after 5 idle minutes and has 100 CU-hours a month) and now calls Claude. Use `/health/live`.
+- **Real check (2026-12-09, 1 billed call):** a local server from this branch with `claude-sonnet-5-5`. The first probe returned 200 with `claude: true` in 1.2 s; the call ended with `stop_reason=max_tokens`, as expected. The second probe came from the cache in 2 ms with no call.
+- **Tests first:** `4c29e42` adds 5 failure-record tests and `2da6065` adds 4 readiness tests. All failed before their fixes (`5a58dc5`, `616dc3b`), which touch no tests.
+- **Gate:** ruff and mypy clean; `757 passed, 1 skipped, 4 deselected`.
