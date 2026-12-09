@@ -8,7 +8,7 @@ cached, so an unauthenticated caller cannot turn probes into a stream of calls.
 
 from __future__ import annotations
 
-import json
+import asyncio
 from typing import Any
 
 import pytest
@@ -71,12 +71,11 @@ def test_a_failed_claude_check_is_503_and_shows_no_upstream_text(
     response = _ready(claude_app)
 
     assert response.status_code == 503, response.text
-    body = response.json()
-    assert body["status"] == "not_ready"
-    assert body["checks"]["claude"] is False
-    assert body["checks"]["model"] is True
-    text = json.dumps(body)
-    assert "x-api-key" not in text and "req_secret" not in text
+    # Booleans only: no status code, error type, upstream text or request id.
+    assert response.json() == {
+        "status": "not_ready",
+        "checks": {"database": True, "storage": True, "model": True, "claude": False},
+    }
 
 
 def test_a_failed_claude_check_is_retried_after_ten_seconds(
@@ -119,3 +118,43 @@ def test_the_cache_counts_wall_clock_time(
     _ready(claude_app)
 
     assert len(fake.calls) == 2
+
+
+def test_concurrent_probes_share_one_claude_call(claude_app: ClaudeApp) -> None:
+    import httpx
+
+    class SlowFake(FakeAnthropic):
+        async def create_message(self, body: dict[str, Any], *, timeout: float) -> dict[str, Any]:
+            await asyncio.sleep(0.05)
+            return await super().create_message(body, timeout=timeout)
+
+    fake = claude_app.use(SlowFake.returning(make_assessment()))
+
+    async def five_probes() -> list[Any]:
+        transport = httpx.ASGITransport(app=claude_app.client.app)
+        async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+            return list(await asyncio.gather(*(client.get("/health/ready") for _ in range(5))))
+
+    responses = asyncio.run(five_probes())
+
+    # Only checks.claude: concurrent probes on local storage share one .readiness file.
+    assert [r.json()["checks"]["claude"] for r in responses] == [True] * 5
+    assert len(fake.calls) == 1
+
+
+def test_without_a_key_readiness_is_503(claude_app: ClaudeApp) -> None:
+    # /predict answers 503 model_unavailable then, so readiness must not say ready.
+    from app.config import get_settings
+    from app.inference.claude_engine import ClaudeEngine
+
+    claude_app.client.app.state.engine = ClaudeEngine(
+        get_settings().model_copy(update={"anthropic_api_key": None})
+    )
+
+    response = _ready(claude_app)
+
+    assert response.status_code == 503, response.text
+    assert response.json() == {
+        "status": "not_ready",
+        "checks": {"database": True, "storage": True, "model": True, "claude": False},
+    }
