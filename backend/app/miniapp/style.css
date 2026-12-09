@@ -67,6 +67,7 @@ button:disabled { opacity: 0.6; }
 .list .sub { color: var(--muted); font-size: 14px; display: block; margin-top: 2px; }
 
 video { width: 100%; max-height: 50vh; object-fit: contain; border-radius: 12px; background: #000; }
+video.front { transform: scaleX(-1); } /* selfie preview like a mirror; the photo itself stays unmirrored */
 .field { display: block; margin-top: 16px; }
 .field input {
   display: block; width: 100%; margin-top: 6px; padding: 12px; min-height: 48px;

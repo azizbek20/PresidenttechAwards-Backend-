@@ -12,15 +12,25 @@ export async function cameraState() {
   }
 }
 
-export async function startCamera(video) {
+// facing: "environment" (back) or "user" (front).
+export async function startCamera(video, facing = "environment") {
   const stream = await navigator.mediaDevices.getUserMedia({
     // Without a size, Chrome gives 640x480: too little detail for a skin or eye photo.
-    video: { facingMode: "environment", width: { ideal: 1920 }, height: { ideal: 1080 } },
+    video: { facingMode: facing, width: { ideal: 1920 }, height: { ideal: 1080 } },
     audio: false,
   });
   video.srcObject = stream;
   await video.play();
   return stream;
+}
+
+export async function hasTwoCameras() {
+  try {
+    const devices = await navigator.mediaDevices.enumerateDevices();
+    return devices.filter((d) => d.kind === "videoinput").length > 1;
+  } catch {
+    return false;
+  }
 }
 
 export function stopCamera(stream) {

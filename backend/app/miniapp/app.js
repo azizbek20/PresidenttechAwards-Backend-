@@ -1,6 +1,6 @@
 import { apply, locale, setLang, t } from "./i18n.js";
 import { call } from "./api.js";
-import { cameraState, startCamera, stopCamera, toJpeg } from "./camera.js";
+import { cameraState, hasTwoCameras, startCamera, stopCamera, toJpeg } from "./camera.js";
 
 const $ = (id) => document.getElementById(id);
 const SCREENS = ["loading", "error", "reopen", "types", "camera", "result", "history"];
@@ -10,6 +10,7 @@ let retry = null;
 let stream = null;
 let type = null;
 let busy = false;
+let facing = "environment";
 
 function el(tag, props = {}, text) {
   const node = Object.assign(document.createElement(tag), props);
@@ -100,23 +101,41 @@ function setLive(live) {
   $("video").hidden = !live;
   $("shoot").hidden = !live;
   $("file-wrap").hidden = live;
+  if (!live) $("flip").hidden = true;
 }
 
 async function openStream() {
   $("sheet").hidden = true;
   try {
-    const opened = await startCamera($("video"));
+    const opened = await startCamera($("video"), facing);
     if (current !== "camera") return stopCamera(opened); // the user left meanwhile
     stream = opened;
+    $("video").classList.toggle("front", facing === "user");
     setLive(true);
+    $("flip").hidden = !(await hasTwoCameras()); // labels/devices are known only after a grant
+    return true;
   } catch {
     setLive(false); // denied or no camera: the file input still works
+    return false;
+  }
+}
+
+async function flipCamera() {
+  if (busy) return;
+  const previous = facing;
+  facing = facing === "environment" ? "user" : "environment";
+  stopCamera(stream);
+  stream = null;
+  if (!(await openStream())) {
+    facing = previous; // that side would not open: go back to the one that worked
+    await openStream();
   }
 }
 
 function setBusy(on) {
   busy = on;
   $("shoot").disabled = on;
+  $("flip").disabled = on;
   $("file").disabled = on;
   $("shoot").textContent = t(on ? "sending" : "shoot");
   $("file-text").textContent = t(on ? "sending" : "pick_photo");
@@ -217,6 +236,7 @@ $("to-history").addEventListener("click", loadHistory);
 $("allow").addEventListener("click", openStream);
 $("not-now").addEventListener("click", () => ($("sheet").hidden = true));
 $("shoot").addEventListener("click", () => upload(() => toJpeg($("video"))));
+$("flip").addEventListener("click", flipCamera);
 $("file").addEventListener("change", () => {
   const file = $("file").files[0];
   if (file) upload(() => toJpeg(file));
