@@ -32,12 +32,13 @@ Always state that advice is general and not a diagnosis."""
 @router.post("/chat", response_model=ChatResponse)
 async def chat(request: Request, body: ChatRequest) -> ChatResponse:
     settings = get_settings()
-    if not (settings.anthropic_api_key or "").strip():
+    api_key = (settings.anthropic_api_key or "").strip()
+    if not api_key:
         raise ApiError(503, "model_unavailable", "AI yordamchi hozir faol emas")
 
     client = getattr(request.app.state, "chat_client", None)
     if not isinstance(client, ClaudeHTTPClient):
-        client = ClaudeHTTPClient(settings.anthropic_api_key)
+        client = ClaudeHTTPClient(api_key)
 
     result = await client.create_message(
         {

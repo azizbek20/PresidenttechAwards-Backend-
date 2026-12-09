@@ -116,10 +116,11 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 
     app.state.engine = get_engine(settings)
     app.state.chat_client = None
-    if (settings.anthropic_api_key or "").strip():
+    anthropic_api_key = (settings.anthropic_api_key or "").strip()
+    if anthropic_api_key:
         from app.inference.claude_http import ClaudeHTTPClient
 
-        app.state.chat_client = ClaudeHTTPClient(settings.anthropic_api_key)
+        app.state.chat_client = ClaudeHTTPClient(anthropic_api_key)
     if settings.eye_model_source == "claude":
         from app.analysis.claude_analyzer import ClaudeExternalEyeAnalyzer
 
