@@ -465,7 +465,14 @@ The external-eye eval (PR #43, 298 web photos) found 31 answers (10.4%) rejected
   - Four unit shapes: `other`+gradable with sum 0; `other`+gradable with no findings; `other`+ungradable with no findings; `external_eye`+ungradable with 3 findings.
   - One HTTP case in `tests/contract/test_analyze_non_eye_photo.py`: 200, `ungradable`, no findings, row stored.
   - All 5 failed before the fix. The HTTP case returned the exact production envelope, logged at `claude_analyzer.py:235`. The fix commit (`808fc58`) touches no tests.
-- **Gate** (new Linux machine, Python 3.11.15 venv from `requirements-dev.txt`): ruff and mypy are clean; `746 passed, 1 skipped, 4 deselected`.
+  - After review (`e728679`): two HTTP guards. A gradable `external_eye` answer with a missing code, or summing to 0.93, must still be `500 inference_error` with no row stored. A mutant that turns every analyzer error into `ungradable` fails both guards.
+- **Independent review (three agents, given the diff but not the author's conclusion):**
+  - The safety reviewer found no defect. Every answer whose findings are used is checked as before, and nothing moved from 200 to 500.
+  - The test reviewer asked for the guards above.
+  - A blind root-cause pass on `main` reached the same cause. It reproduced the production envelope from the answer shapes `other`+gradable sum 0 (`:235`), short findings (`:230`), and top or probability mismatches (`:239`, `:241`).
+  - Not covered by this fix, and still a 500: an out-of-range number (`:225`), a refusal (`:207`), an API error, or Claude calling a fundus photo `external_eye` with a bad sum.
+- **`scripts/smoke_claude.sh`** now also posts to `/api/v1/analyze`, which makes 6 billed calls instead of 4. `external_eye.*` must be graded (low, medium or high). `referable.*` sent as external eye must be `ungradable`.
+- **Gate** (new Linux machine, Python 3.11.15 venv from `requirements-dev.txt`): ruff and mypy are clean; `748 passed, 1 skipped, 4 deselected`.
 - **Same class on the fundus path:** `claude_engine.py` only range-checks `icdr_grade` and `referable_probability`, on every answer. A non-fundus answer passes those checks, and the 2026-11-22 live smoke test returned UNGRADABLE for a front-of-eye photo. No change.
 - **Not changed (follow-ups):**
   - The photo is saved before inference (the documented step order), so every 500 leaves a Blob with no row. This report left 2.
