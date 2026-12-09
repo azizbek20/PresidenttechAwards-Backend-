@@ -52,6 +52,10 @@ EYE_MODE=shadow EYE_MODEL_SOURCE=claude EYE_API_KEY=demo123 \
 
 * Without `ANTHROPIC_API_KEY` the app still starts, but `/health/ready` is 503
   and `/api/v1/predict` returns `503 model_unavailable`.
+* With the key, `/health/ready` also sends Claude one 1-token request and
+  reports `checks.claude`. The answer is reused for 60 s (10 s after a
+  failure), so it costs at most about one tiny call a minute per instance.
+  Point keep-warm pingers and uptime monitors at `/health/live` instead.
 * Shadow mode with `claude` refuses to boot without a non-empty `EYE_API_KEY`.
 * **Two keys.** `EYE_API_KEY` (header `X-API-Key`) is the app key; it is built
   into the APK, so treat it as extractable. `EYE_ADMIN_API_KEY` (header
@@ -149,7 +153,8 @@ The image runs as **uid 10001**, single worker (`--workers 1` — the inference
 semaphore, the dedup window and the rate limiter are per-process state), and
 its `HEALTHCHECK` polls `/health/ready`, not `/health/live`, because a
 container that is alive but cannot reach its database should not be
-considered up.
+considered up. With the Claude engine, that check also reaches Claude, at
+most once a minute.
 
 ---
 

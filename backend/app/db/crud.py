@@ -278,3 +278,10 @@ def get_exam(session: Any, exam_id: str) -> dict | None:
     """Returns predict-shaped dict (§4.3 keys) or None."""
     exam = session.get(models.Exam, exam_id)
     return None if exam is None else _wire(exam)
+
+
+def create_failed_upload(session: Any, **fields: Any) -> models.FailedUpload:
+    """Record a request that failed after its photo was saved (added 2026-12-09)."""
+    row = models.FailedUpload(**fields)
+    session.add(row)
+    return row

@@ -43,6 +43,13 @@
     <string name="chat_suggestion_8">Какие симптомы требуют срочной помощи?</string>
     <string name="chat_suggestion_9">Какие проверки зрения рекомендуется проходить?</string>
     <string name="chat_suggestion_10">Как безопасно носить контактные линзы?</string>
+    <string name="home_about_title">О приложении</string>
+    <string name="home_about_subtitle">Версия, новое и сайт</string>
+    <string name="about_version">Версия %1$s</string>
+    <string name="about_description">EYE DETECT AI проверяет снимок глазного дна, сделанный камерой телефона, с помощью облачного ИИ и показывает в виде светофора, нужно ли обратиться к врачу по поводу диабетической ретинопатии. Результат не является диагнозом: окончательное решение принимает врач.</string>
+    <string name="about_whats_new_title">Что нового</string>
+    <string name="about_whats_new_body">• Новый экран результата: анимация слоёв глаза, шкала вероятности и отправленный снимок рядом с результатом.\n• При подсветке сетчатки появляется карточка с вероятностью.\n• История: общая статистика, фильтр за последние 7 дней и новый вид.\n• Добавлен экран «О приложении».\n• Ссылка на политику конфиденциальности и окно согласия на обработку данных.\n• Кнопка «Сообщить о результате ИИ».</string>
+    <string name="about_website">Сайт</string>
 
     <!-- Экран пациента -->
     <string name="patient_subtitle">Скрининг ДР · новое обследование</string>
@@ -126,6 +133,9 @@
     <string name="history_delete_selected_dialog_message">%1$d записей скрининга будут удалены безвозвратно. Это действие нельзя отменить.</string>
     <string name="history_delete_confirm">Удалить</string>
     <string name="history_checkbox_content_desc">Выбрать</string>
+    <string name="history_stat_total">Всего</string>
+    <string name="history_stat_refer">Направить</string>
+    <string name="history_stat_ok">Норма</string>
     <string name="result_heatmap_title">Куда смотрел ИИ (тепловая карта)</string>
     <string name="result_original_image">Исходный снимок</string>
     <string name="result_original_image_content_desc">Исходный снимок глазного дна</string>
@@ -139,6 +149,23 @@
     <string name="result_find_doctor_button">Найти офтальмолога рядом</string>
     <string name="result_find_doctor_query">офтальмолог</string>
     <string name="result_model_cloud_api">Облачный vision-ИИ (API)</string>
+    <string name="result_hero_title_1">Анализ</string>
+    <string name="result_hero_title_2">глазного дна</string>
+    <string name="result_layers_content_desc">Анимация слоёв глаза: глазное яблоко раскладывается на слои, подсвечивается анализируемая сетчатка</string>
+    <string name="result_layer_cornea">Роговица</string>
+    <string name="result_layer_iris">Радужка</string>
+    <string name="result_layer_lens">Хрусталик</string>
+    <string name="result_layer_sclera">Склера</string>
+    <string name="result_layer_choroid">Сосудистая</string>
+    <string name="result_layer_retina">Сетчатка · анализ</string>
+    <string name="result_layer_nerve">Зрит. нерв</string>
+    <string name="result_probability_short">вероятн.</string>
+    <string name="result_callout_caption">референтная ДР</string>
+    <string name="result_status_refer">ВАЖНО</string>
+    <string name="result_status_no_refer">НОРМА</string>
+    <string name="result_status_ungradable">ПЕРЕСНИМИТЕ</string>
+    <string name="result_icdr_scale_title">Стадия ICDR</string>
+    <string name="result_icdr_scale_note">Стадия 2 и выше — направляемая ДР: нужен осмотр офтальмолога.</string>
     <string name="result_share_chooser_title">Поделиться результатом</string>
     <string name="result_share_text">%1$s — результат скрининга\n\nПациент: %2$s\nГлаз: %3$s\nРешение: %4$s\nВероятность referable DR: %5$s\nСтепень ICDR: %6$s\nДата: %7$s\n\n%8$s</string>
 
@@ -309,4 +336,18 @@
     <string name="analysis_error_read_image">Не удалось прочитать изображение. Выберите другое.</string>
     <string name="analysis_quality_good">Хорошее</string>
     <string name="analysis_quality_poor">Низкое</string>
+    <string name="about_privacy">Политика конфиденциальности</string>
+    <string name="consent_title">О ваших данных</string>
+    <string name="consent_body">Когда вы запускаете анализ, выбранный снимок (глазное дно, внешний вид глаза, кожа, полость рта или ногти), необязательный ID пациента и сторона глаза отправляются на наш сервер. Снимок анализируется облачным сервисом ИИ (Anthropic Claude), результат хранится на сервере. Это данные о здоровье. Мы не продаём данные и не используем их для рекламы. История хранится на телефоне в зашифрованном виде.\n\nПродолжая, вы соглашаетесь с этими условиями. Приложение предназначено для лиц старше 18 лет.</string>
+    <string name="consent_agree">Согласен(-на)</string>
+    <string name="consent_decline">Отказаться</string>
+    <string name="report_ai_button">Сообщить о результате ИИ</string>
+    <string name="report_ai_title">Что не так с результатом?</string>
+    <string name="report_reason_incorrect">Результат неверный</string>
+    <string name="report_reason_offensive">Неприемлемый или оскорбительный текст</string>
+    <string name="report_reason_other">Другое</string>
+    <string name="report_note_hint">Комментарий (необязательно)</string>
+    <string name="report_send">Отправить</string>
+    <string name="report_sent">Спасибо! Сообщение отправлено</string>
+    <string name="report_failed">Не отправлено — проверьте интернет и повторите</string>
 </resources>

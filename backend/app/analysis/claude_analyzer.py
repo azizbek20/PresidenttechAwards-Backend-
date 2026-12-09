@@ -69,13 +69,18 @@ class ClaudeExternalEyeOutputError(RuntimeError):
         self.outcome = outcome
 
 
+def _usable(image_type: str, gradable: bool) -> bool:
+    """A gradable external-eye answer: the only kind whose findings are checked and used."""
+    return gradable and image_type == "external_eye"
+
+
 def external_eye_probs(assessment: dict[str, Any], atype: Any) -> list[float] | None:
     """Claude's per-code probabilities in catalogue order, or None if not gradable.
 
     Claude's own per-finding ``risk`` is ignored: the verdict is computed on the
     server from the catalogue, exactly like the ONNX analyzers.
     """
-    if not assessment["gradable"] or assessment["image_type"] != "external_eye":
+    if not _usable(assessment["image_type"], assessment["gradable"]):
         return None
     by_code = {item["code"]: float(item["probability"]) for item in assessment["findings"]}
     return [by_code[c.code] for c in atype.conditions]
@@ -225,18 +230,25 @@ class ClaudeExternalEyeAnalyzer:
         assessment = ExternalEyeAssessment.model_validate(parsed)
         if not math.isfinite(assessment.probability):
             raise ClaudeExternalEyeOutputError("probability is not finite")
-        codes = [item.code for item in assessment.findings]
-        if len(codes) != len(EXTERNAL_EYE_CODES) or set(codes) != set(EXTERNAL_EYE_CODES):
-            raise ClaudeExternalEyeOutputError("findings must contain each supported code exactly once")
-        if assessment.gradable:
+        # Any other answer is a retake, so its findings must not turn it into a 500
+        # (a fundus photo sent as external_eye, 2026-12-09).
+        if _usable(assessment.image_type, assessment.gradable):
+            codes = [item.code for item in assessment.findings]
+            if len(codes) != len(EXTERNAL_EYE_CODES) or set(codes) != set(EXTERNAL_EYE_CODES):
+                raise ClaudeExternalEyeOutputError("findings must contain each supported code exactly once")
             total = sum(item.probability for item in assessment.findings)
-            if abs(total - 1.0) > 0.01:
+            # Claude's 21 rounded values sum to 0.98-1.02 (eval 2026-12-08): renormalise those.
+            if abs(total - 1.0) > 0.05:
                 raise ClaudeExternalEyeOutputError("finding probabilities do not sum to 1.0")
-            top = max(assessment.findings, key=lambda item: item.probability)
-            if top.code != assessment.top_finding:
+            by_code = {item.code: item.probability for item in assessment.findings}
+            top = max(by_code.values())
+            if by_code[assessment.top_finding] < top:  # a tie with another code is fine
                 raise ClaudeExternalEyeOutputError("top_finding does not match the highest probability")
-            if abs(top.probability - assessment.probability) > 0.01:
+            if abs(top - assessment.probability) > 0.01:
                 raise ClaudeExternalEyeOutputError("probability does not match top_finding")
+            for item in assessment.findings:
+                item.probability /= total
+            assessment.probability = top / total
         usage = response.get("usage") or {}
         tokens = {
             "input_tokens": sum(

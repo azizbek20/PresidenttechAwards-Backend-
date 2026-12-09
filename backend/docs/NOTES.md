@@ -410,3 +410,115 @@ The owner approved the v1 run with the $10 cap. It ran on the same 103 IDRiD tes
 - **Confirmation** on a different dataset.
 
 **Production today (v1):** v1 returned UNGRADABLE for 14.6% of these clean, expert-graded fundus images, against 5.8% for v2.
+
+## External-eye evaluation harness (2026-12-08, not yet run on real API)
+
+Built on branch `eval/external-eye` from `origin/main` (`c72d83e`). No `backend/app/**`, prompt, schema, frozen test file, or `eval/run_claude_eval.py` was modified. No real Claude API call was made.
+
+- **New scripts:**
+  - `eval/prepare_external_eye_mendeley.py` — local-only dataset audit, cleaning, and stratified sampling (`--per-class 100`, `Uveitis` 50, `--seed 20261208`).
+  - `eval/run_external_eye_eval.py` — mirrors `eval/run_claude_eval.py` and the pre-Claude path of `POST /api/v1/analyze` (byte cap, empty check, format sniff, RGB decode, quality gate), calling `ClaudeExternalEyeAnalyzer` unchanged with raw image bytes only.
+- **Tests first (separate commits before implementation):**
+  - `tests/unit/test_prepare_external_eye.py` (19 tests)
+  - `tests/unit/test_external_eye_eval.py` (27 tests, using `tests/fakes.FakeAnthropic` with `ANTHROPIC_API_KEY` unset)
+- **Mendeley dataset audit (DOI `10.17632/n9zp473wfw.2`, version 2, licence verified `CC BY 4.0`):**
+  - Zip downloaded into git-ignored `eval/data/external_eye_mendeley/dataset.zip` (already ignored by `backend/.gitignore` line 24 `/eval/data/`): 42,753,308 bytes (40.77 MiB), SHA-256 `7fe863332d44692ac6b05d1ac45b202c914f0bc70a64be02d1a0f529208cc27d`.
+  - Pre-SMOTE totals match the dataset page exactly (`2,298` images + 2 `.ipynb` notebooks). SMOTE is only executed in memory inside `Eye_Diseases_Classifications_Pre_Processing_Dataset.ipynb`, not stored as files in the zip.
+  - **Augmented copies cleanly separated by `aug_` filename prefix:** `340` `aug_*.jpg` files excluded (`Cataract` 187, `Conjunctivitis` 39, `Eyelid` 84, `Normal` 0, `Uveitis` 30). Remaining non-`aug_` originals: `1,958`.
+  - **Exact SHA-256 dedup & conflicts:** `1` within-class exact duplicate removed (`Cataract/534.JPG`, identical to `Cataract/184.JPG`), `0` cross-class label conflicts. Cleaned originals: `1,957` (`Cataract` 356, `Conjunctivitis` 318, `Eyelid` 441, `Normal` 649, `Uveitis` 193).
+  - **Perceptual near-duplicates (Pillow 8×8 average hash on cleaned originals):** identical-aHash (`d == 0`) groups within class — `Cataract` 0, `Conjunctivitis` 2, `Eyelid` 20 (re-encoded web thumbnails), `Normal` 0, `Uveitis` 3; cross-class `d == 0`: 0. Near-duplicate pairs (`d <= 4`) — `Cataract` 28, `Conjunctivitis` 23, `Eyelid` 150, `Normal` 67, `Uveitis` 26; cross-class `d <= 4`: 39.
+  - **Generated sample (`eval/data/external_eye_mendeley/labels.csv`, git-ignored, seed `20261208`):** `450` rows (`cataract` 100, `conjunctivitis` 100, `ptosis (proxy)` 100, `normal` 100, `out_of_catalogue` 50), SHA-256 `7b69b9acd93ccce1b1047236b072be6a9646ba11c67a5752923f055fde643129`. No `patient_id` exists in this dataset, so no patient-level split is possible.
+- **Surprises / caveats before the owner runs a billed eval:**
+  - **Production quality gate `MIN_SIDE_PX = 300` blocks nearly the entire sample:** across the cleaned dataset, `Normal` is 100% tiny square crops (`41×41` to `89×89` px; `0/649` pass), `Eyelid` has `min(h, w)` `53–224` px (`0/441` pass), `Cataract` has `37/356` with `min >= 300`, `Conjunctivitis` `26/318`, and `Uveitis` `52/193`. On the 450-row sample, only **17/450** pass at `QUALITY_BLUR_MIN_VAR=50` (upper-bound `$0.7297`) and **29/450** pass at `QUALITY_BLUR_MIN_VAR=8` (upper-bound `$1.2383`), with **0/100** `normal` and **0/100** `ptosis (proxy)` reaching Claude.
+  - **`ClaudeExternalEyeAnalyzer` injected-client check:** unlike `ClaudeEngine.assess`, `ClaudeExternalEyeAnalyzer.assess_with_usage` checks `self.model_loaded` (`bool(self._key)`) even when a `client` is injected. When `main(..., client=fake)` is called with `ANTHROPIC_API_KEY` unset, the harness passes a local non-secret placeholder on a `model_copy` for that injected instance only (never modifying env/`.env` or `app/`). When `client is None`, missing `ANTHROPIC_API_KEY` exits with code 2.
+  - **Limits (smoke test only):** images come from Google search, not phone cameras; labels were checked by one professor (not per-image expert grades); `ptosis (proxy)` maps from `Eyelid` ("eyelid drooping", whose description also mentions swelling, irritation, and lumps); no `patient_id`; single run, no repeat; not evidence of clinical accuracy.
+- **Owner command for billed run (from `backend/`, with key in `backend/.env` or shell):**
+  - `QUALITY_BLUR_MIN_VAR=8 python eval/run_external_eye_eval.py --labels eval/data/external_eye_mendeley/labels.csv`
+
+## External-eye evaluation, first real run (2026-12-08)
+
+Verified the harness above (re-ran ruff, mypy and the suite; tests-first order; no `app/` or frozen file touched), then measured on larger photos because the Mendeley sample cannot pass the 300 px gate. Details and results: `docs/EXTERNAL_EYE_EVAL.md`.
+
+- **Data:** two Kaggle sets (`nandanp6/cataract-image-dataset`, `revengerdna/conjunctivitis-dataset`) through the new `eval/prepare_external_eye_kaggle.py`: 1,969 labelled photos, 772 exact and 147 near copies removed, 9 near copies under two labels removed, 615 below 300 px removed; sample cataract 100, conjunctivitis 100, normal 98.
+- **Run:** `QUALITY_BLUR_MIN_VAR=8 MAX_UPLOAD_MB=30`, key read by the app through `EYE_ENV_FILE`, never through the shell. 298 calls, $4.89, plus a 5-photo pilot ($0.06) and a diagnostic re-send of the 31 failed photos ($0.44).
+- **Result:** strict correct rate cataract 83.0%, conjunctivitis 49.0%, normal 86.7%. On answered photos: 85.6%, 60.5%, 98.8%.
+- **Surprise 1, production bug:** 31/298 requests (10.4%) raise `ClaudeExternalEyeOutputError` "finding probabilities do not sum to 1.0" (tolerance ±0.01; Claude's sums drift 0.98–1.02). In production that is a `500 inference_error`. The re-send passed 27 of 31.
+- **Surprise 2, labels:** most of the 11 conjunctivitis photos answered `ectropion` look like real ectropion, so the conjunctivitis rate is a floor.
+- **Harness wording:** the report's Limitations text was Mendeley-only; it now holds for every dataset. The run's `.md` was regenerated from its `.json` with the harness's own `_markdown()`.
+
+## External-eye probability-sum fix (2026-12-09)
+
+The external-eye eval (PR #43, 298 web photos) found 31 answers (10.4%) rejected as `500 inference_error` only because Claude's 21 probabilities summed to 0.98–1.02, outside the ±0.01 check in `app/analysis/claude_analyzer.py`. Re-sending the 31 once: 27 passed, 4 failed the same way (sums 0.984–1.014).
+
+- A gradable answer whose sum is within ±0.05 of 1.0 is now divided out to exactly 1.0, and `probability` is rescaled with it. A sum further off is still `500 inference_error`.
+- A `top_finding` tied with another code at the highest probability is accepted (it used to fail when it named the second of the tied codes).
+- The server already takes the top finding and the risk from the per-code probabilities (`analyze.py`), so the wire contract does not change.
+- Re-sending the same 31 photos through the fixed code (2026-12-09): all 31 passed (Claude's raw sums 0.986–1.029, rescaled to 1.0), 29 of 31 were named correctly, none ungradable, $0.44. Counting those answers with the first run gives cataract 85/100, conjunctivitis 67/100 and normal 94/98: two runs combined, not a fresh measurement.
+
+## Non-eye photo sent as external_eye: 500 instead of ungradable (2026-12-09)
+
+- **Report (Komiljon, production, 04:46 and 04:48 UTC):** an IDRiD fundus JPEG (2000×1328, 323 KB) sent from the app (1.1.1-rc1) to `POST /api/v1/analyze` as `external_eye` returned `500 inference_error` twice, after 6–8 s. Expected: `risk_level=ungradable` (retake). The photo stayed in Blob both times.
+- **Cause (from the code):** `external_eye_probs()` ignores the findings of any answer that is not `gradable` with `image_type="external_eye"`. But `assess_with_usage()` still required all 21 codes for every answer, plus a probability sum of 1.0 and a matching top finding whenever `gradable` was true. Two answers to a non-eye photo turn into a 500:
+  - `image_type=other` with fewer than 21 findings fails the completeness check (`claude_analyzer.py:230`). Real Claude produced this answer (see below).
+  - `image_type=other, gradable=true` with every probability 0 fails the sum check (`:235`). The tests use this shape, but no real call has produced it.
+
+  The top-finding and probability checks (`:239`, `:241`) sit behind the same gate, and no real call has failed them. The external-eye eval (PR #43) had no non-eye photos, so no real answer had taken this path before.
+- **Reproduced with real Claude (local A/B, 2026-12-09, 6 billed calls):**
+  - **Setup:** two local servers, one built from `main` at `b9220a7` (the code production runs) and one from this branch. Both used `EYE_MODE=shadow`, `EYE_MODEL_SOURCE=claude`, `claude-sonnet-5-5`, external-eye prompt v1, `DEDUP_WINDOW_MIN=0`, and scratch SQLite and storage.
+  - **Photos:** IDRiD test photos 013, 058 and 073, resized to 2000×1328 like the reported photo. Each server received all three as `external_eye`.
+  - **`main`:** IDRiD_058 returned `500 inference_error` after 2.9 s; `where` was `claude_analyzer.py:230`. The other two returned 200 `ungradable`.
+  - **Branch:** all three returned 200 `ungradable`, with no findings and the retake advice.
+  - **Image type:** five of the six `claude_call` lines logged `image_type=other`. The failing call logged none. Its answer is inferred from the branch's run of the same photo: `other` with 175 output tokens, against 745–1331 for answers that list all 21 findings.
+  - **What this shows:** real Claude returns an answer that `main` rejects, through a check that the fix now gates. The three green results alone prove little, because `main` also passed 2 of the 3 photos without the fix. The contract tests fix that answer shape to 200 `ungradable`.
+- **Not confirmed from production:**
+  - Nobody read the Vercel logs for 04:46 and 04:48 (Hobby keeps them 1 hour).
+  - The photos above are IDRiD reconstructions, not Komiljon's bytes.
+  - The local failure took 2.9 s, where his took 6–8 s.
+  - In the JSON line `analysis inference failed (external_eye)`, `where` names the line that raised.
+- **Fix:** the completeness, sum, top-finding and probability checks now run under the same gate as `external_eye_probs()`. Every answer whose findings are used is checked exactly as before.
+- **Tests first (`3cecdde`):**
+  - Four unit shapes: `other`+gradable with sum 0; `other`+gradable with no findings; `other`+ungradable with no findings; `external_eye`+ungradable with 3 findings.
+  - One HTTP case in `tests/contract/test_analyze_non_eye_photo.py`: 200, `ungradable`, no findings, row stored.
+  - All 5 failed before the fix. The HTTP case returned the exact production envelope, logged at `claude_analyzer.py:235`. The fix commit (`808fc58`) touches no tests.
+  - After review (`e728679`): two HTTP guards. A gradable `external_eye` answer with a missing code, or summing to 0.93, must still be `500 inference_error` with no row stored. A mutant that turns every analyzer error into `ungradable` fails both guards.
+- **Independent review (three agents, given the diff but not the author's conclusion):**
+  - The safety reviewer found no defect. Every answer whose findings are used is checked as before, and nothing moved from 200 to 500.
+  - The test reviewer asked for the guards above.
+  - A blind root-cause pass on `main` reached the same cause. It reproduced the production envelope from the answer shapes `other`+gradable sum 0 (`:235`), short findings (`:230`), and top or probability mismatches (`:239`, `:241`).
+  - Not covered by this fix, and still a 500: an out-of-range number (`:225`), a refusal (`:207`), an API error, or Claude calling a fundus photo `external_eye` with a bad sum.
+- **`scripts/smoke_claude.sh`** now also posts to `/api/v1/analyze`, which makes 6 billed calls instead of 4. `external_eye.*` must be graded (low, medium or high). `referable.*` sent as external eye must be `ungradable`.
+- **Gate** (new Linux machine, Python 3.11.15 venv from `requirements-dev.txt`): ruff and mypy are clean; `748 passed, 1 skipped, 4 deselected`.
+- **Same class on the fundus path:** `claude_engine.py` only range-checks `icdr_grade` and `referable_probability`, on every answer. A non-fundus answer passes those checks, and the 2026-11-22 live smoke test returned UNGRADABLE for a front-of-eye photo. No change.
+- **Not changed (follow-ups):**
+  - The photo is saved before inference (the documented step order), so every 500 leaves a Blob with no row. This report left 2. Followed up in the next section.
+  - Komiljon's morning ~30 s timeout is a different symptom: this bug fails in 6–8 s.
+  - `/health/ready` makes no Claude call on purpose, because each call would be billed. Changed in the next section, at the owner's request.
+
+## Failed uploads are recorded, and readiness checks Claude (2026-12-09)
+
+- **Why:** Komiljon found two photos in Blob with no row, and the reason was only in logs that Vercel Hobby keeps for 1 hour. He also asked that `/health/ready` show whether Claude works. The owner accepted the small cost of a real call.
+- **Failed uploads:** a new table, `failed_uploads`, which `create_all` makes at the next start, like the others.
+  - `/predict` (and `/predict/async`, which runs the same screening) and `/analyze` write one row for any exception between saving the photo and the persist call, the verdict step included. Columns: `id` (the exam or analysis id the photo was saved under), `route`, `analysis_type`, `error` (the code the phone got), `error_type` and `error_where` of the original exception (never its text), `image_path`, `content_sha256`, `created_at`.
+  - The photo is kept for debugging, as before. Nothing is recorded or touched once the persist call starts, because a row may already point at the photo.
+  - The record never changes what the phone gets. If it cannot be written, the original error stands and the failure is logged. If the database stalls, the reply waits 2 s at most and the write goes on in the background; a write that then fails is not logged.
+  - No row for requests that fail before the photo is saved (wrong type, too large, auth, a failed upload), for quality-gate rejections (those are stored results), for a persistence error, for a cancelled request (`CancelledError` is not an `Exception`), or for a request the platform kills at its 60 s limit.
+  - To read them in the Neon console: `SELECT created_at, route, analysis_type, error, error_type, error_where, image_path FROM failed_uploads ORDER BY created_at DESC;`
+  - The 2 photos from 04:46 and 04:48 have no row.
+  - `backend/CLAUDE.md` lists `app/db/models.py` as "one new nullable column" under "Unfrozen for this migration" (written 2026-11-21 for the Claude migration, a day after the `analyses` table was added). This table is the first added since; the owner approved it on 2026-12-09.
+  - Not done: deleting failed photos after N days. It needs the owner's choice of days and a daily Vercel cron with a `CRON_SECRET`. Hobby crons run at most once a day.
+- **Claude readiness:** with the Claude engine, `/health/ready` sends one call with `max_tokens: 1` and the text `ping` through the engine's own client: no image, no patient data, 5 s timeout per phase.
+  - It adds `checks.claude` (a boolean only) and returns 503 when the call fails. A failure is logged as a warning with its type and place.
+  - A good answer is reused for 60 s and a failure for 10 s, by the wall clock (Vercel pauses idle instances, and nothing documents that a monotonic clock advances during a pause). One call at a time per instance: an unauthenticated caller cannot turn probes into a stream of billed calls.
+  - Without a key, readiness is 503 in every mode, because `/predict` answers 503 `model_unavailable` then. Before this change, demo mode said ready.
+  - The mock engine makes no call, and its body is unchanged. Docker, compose and CI use the mock engine.
+  - Cost: 11 tokens per check (10 in, 1 out). One external-eye analysis uses about 4,300 (3,575 in, 175–1,331 out, from the A/B above).
+  - A green `claude` proves that the key, the model name and the Messages API work, credit included. It does not prove that the external-eye analyzer's own client works (same key and model, a second client), that an image call fits the timeout, or that Claude's answers are valid: today's 500s were invalid answers, which no readiness check can see.
+  - Never point a keep-warm pinger at `/health/ready`: it wakes Neon (Free suspends after 5 idle minutes and has 100 CU-hours a month) and calls Claude. Use `/health/live`.
+- **Real check (2026-12-09, 1 billed call):** a local server from this branch with `claude-sonnet-5-5`. The first probe returned 200 with `claude: true` in 1.2 s; the call ended with `stop_reason=max_tokens`, as expected. The second probe came from the cache in 2 ms with no call.
+- **Independent review** (4 reviewers given the code and the owner's requirements, not the author's conclusions; each finding re-checked by a skeptic that tried to refute it):
+  - Confirmed and fixed: a stalled database held the phone's 500 for as long as the stall lasted (now 2 s at most); the verdict step in `/predict` sat outside the recorded block; six behaviours were right but untested, so a mutant survived each. All nine of those mutants now fail the suite.
+  - Refuted as defects: a cancelled request writes no row (no tested trigger cancels the handler); a slow upstream can stretch the 5 s per-phase ping timeout (seen: 13.5 s; no consumer depends on it); keyless demo readiness turning 503 (the old 200 was the outlier); concurrent probes on local storage racing on `.readiness` (old, local storage only).
+  - Reproduced on Postgres 17 but harmless: two instances starting at once can race on `CREATE TABLE`; the loser fails to start once and the next start works. The same holds for the other tables on an empty database. One `/health/live` request right after the deploy closes the window.
+  - Also checked on Postgres 17: the DDL, inserts from both routes, and a too-long value (the record is skipped, the original error stands).
+- **Tests first:** `4c29e42`, `2da6065` and `7f313d6` add tests that failed before their fixes (`5a58dc5`, `616dc3b`, `43e4550`). `54ab8db` adds one test that failed before `3e13bb9` (the 2 s limit) and six that pin behaviour that was already right. The fix commits touch no tests.
+- **Gate:** ruff and mypy clean; `767 passed, 1 skipped, 4 deselected`.

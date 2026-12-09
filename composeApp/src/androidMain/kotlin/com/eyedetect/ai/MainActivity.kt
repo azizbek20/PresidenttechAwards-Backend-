@@ -22,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.eyedetect.ai.ui.CameraScreen
+import com.eyedetect.ai.ui.AboutScreen
 import com.eyedetect.ai.ui.HistoryScreen
 import com.eyedetect.ai.ui.HomeScreen
 import com.eyedetect.ai.ui.PatientScreen
@@ -38,6 +39,7 @@ import com.eyedetect.ai.ui.eyecare.FollowDotScreen
 import com.eyedetect.ai.ui.eyecare.PomodoroScreen
 import com.eyedetect.ai.ui.eyecare.ReminderSettingsScreen
 import com.eyedetect.ai.ui.theme.EyeDetectTheme
+import com.eyedetect.ai.ui.components.DataConsentGate
 import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi
 import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
 import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
@@ -50,6 +52,7 @@ enum class Screen {
     FollowDot, FocusShift, BlinkPalm, Pomodoro,
     History,
     Chat,
+    About,
     AnalysisTypes, AnalysisCapture, AnalysisResult,
 }
 
@@ -93,7 +96,7 @@ class MainActivity : ComponentActivity() {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background,
-                ) { AppRoot(widthSizeClass = widthSizeClass) }
+                ) { DataConsentGate { AppRoot(widthSizeClass = widthSizeClass) } }
             }
         }
     }
@@ -124,6 +127,7 @@ fun AppRoot(
 
     val uiState by vm.uiState.collectAsState()
     val localHeuristic by vm.localHeuristic.collectAsState()
+    val photo by vm.photo.collectAsState()
     val symmetry by vm.symmetry.collectAsState()
     val uploadProgress by vm.uploadProgress.collectAsState()
 
@@ -147,6 +151,7 @@ fun AppRoot(
             onHistory = { push(Screen.History) },
             onAnalysis = { push(Screen.AnalysisTypes) },
             onChat = { push(Screen.Chat) },
+            onAbout = { push(Screen.About) },
         )
         Screen.Patient -> PatientScreen(
             vm = vm,
@@ -162,6 +167,7 @@ fun AppRoot(
             uiState = uiState,
             localHeuristic = localHeuristic,
             symmetry = symmetry,
+            photo = photo,
             uploadProgress = uploadProgress,
             onRetry = {
                 // Tarmoq/server xatosi va rasm hali saqlangan bo'lsa — qayta suratga
@@ -196,6 +202,7 @@ fun AppRoot(
         Screen.ReminderSettings -> ReminderSettingsScreen(onBack = { pop() })
         Screen.History -> HistoryScreen(widthSizeClass = widthSizeClass, onBack = { pop() })
         Screen.Chat -> ChatScreen(onBack = { pop() })
+        Screen.About -> AboutScreen(onBack = { pop() })
         Screen.AnalysisTypes -> {
             LaunchedEffect(Unit) { analysisVm.loadReadyTypes() }
             val readyTypes by analysisVm.readyTypes.collectAsState()

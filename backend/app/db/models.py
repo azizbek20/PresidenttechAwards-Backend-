@@ -275,6 +275,34 @@ class Analysis(Base):
     patient: Mapped[Patient | None] = relationship(lazy="joined")
 
 
+class FailedUpload(Base):
+    """A request that failed after its photo was saved (2026-12-09).
+
+    Nothing else points to the photo, so this row is what makes it findable, and
+    it outlives the logs (Vercel Hobby keeps them for one hour). It holds the
+    error's type and place, never its text, like the log lines. It is never read
+    by dedup or the wire.
+    """
+
+    __tablename__ = "failed_uploads"
+
+    #: The exam or analysis id the photo was saved under.
+    id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    route: Mapped[str] = mapped_column(String(16), nullable=False)
+    analysis_type: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    #: The API error code the phone got, e.g. ``inference_error``.
+    error: Mapped[str] = mapped_column(String(32), nullable=False)
+    error_type: Mapped[str] = mapped_column(String(128), nullable=False)
+    #: The innermost ``app/...py:line`` of the original exception. The column is not
+    #: named ``where``, a reserved word in hand-typed SQL.
+    where: Mapped[str | None] = mapped_column("error_where", String(255), nullable=True)
+    image_path: Mapped[str] = mapped_column(Text, nullable=False)
+    content_sha256: Mapped[str] = mapped_column(String(64), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        UtcDateTime, nullable=False, default=utcnow
+    )
+
+
 # ---------------------------------------------------------------------------
 # indexes (DESC where the reads are newest-first)
 # ---------------------------------------------------------------------------

@@ -32,6 +32,7 @@ from app.analysis.catalog import ANALYSIS_TYPES, TYPE_CODES, AnalysisType, get_t
 from app.analysis.schemas import AnalysisTypeOut, AnalyzeResponse
 from app.api.deps import semaphore_for
 from app.api.exams import require_admin_key
+from app.api.failed_uploads import record_failed_upload
 from app.api.predict import _clean, _read_capped
 from app.config import get_settings
 from app.core import observability
@@ -243,37 +244,49 @@ async def analyze(
         logger.exception("failed to write the original image for analysis %s", analysis_id)
         raise ApiError(500, "inference_error", _D_INFERENCE) from exc
 
-    report = await run_in_threadpool(quality_gate.assess, img, settings)
+    try:
+        report = await run_in_threadpool(quality_gate.assess, img, settings)
 
-    findings: list[dict[str, Any]] = []
-    risk_level = "ungradable"
-    top_code: str | None = None
-    probability: float | None = None
-    if report.ok:
-        try:
-            async with semaphore_for(request.app):
-                probs: list[float] | None
-                if external_eye_model is not None:
-                    from app.analysis.claude_analyzer import external_eye_probs
+        findings: list[dict[str, Any]] = []
+        risk_level = "ungradable"
+        top_code: str | None = None
+        probability: float | None = None
+        if report.ok:
+            try:
+                async with semaphore_for(request.app):
+                    probs: list[float] | None
+                    if external_eye_model is not None:
+                        from app.analysis.claude_analyzer import external_eye_probs
 
-                    assessment = await _assess_external_eye(
-                        external_eye_model, raw, analysis_id
-                    )
-                    probs = external_eye_probs(assessment, atype)
-                else:
-                    if analysis_model is None:
-                        raise ApiError(503, "model_unavailable", _D_MODEL)
-                    probs = await run_in_threadpool(analysis_model.predict, img)
-        except Exception as exc:
-            if isinstance(exc, ApiError):
-                raise
-            logger.exception("analysis inference failed (%s)", atype.code)
-            raise ApiError(500, "inference_error", _D_INFERENCE) from exc
-        if probs is not None:  # None: Claude judged the photo ungradable / not an eye
-            top, probability = analyzers.top_condition(atype, probs)
-            top_code = top.code
-            risk_level = overall_risk(atype, probs)
-            findings = _findings(atype, probs)
+                        assessment = await _assess_external_eye(
+                            external_eye_model, raw, analysis_id
+                        )
+                        probs = external_eye_probs(assessment, atype)
+                    else:
+                        if analysis_model is None:
+                            raise ApiError(503, "model_unavailable", _D_MODEL)
+                        probs = await run_in_threadpool(analysis_model.predict, img)
+            except Exception as exc:
+                if isinstance(exc, ApiError):
+                    raise
+                logger.exception("analysis inference failed (%s)", atype.code)
+                raise ApiError(500, "inference_error", _D_INFERENCE) from exc
+            if probs is not None:  # None: Claude judged the photo ungradable / not an eye
+                top, probability = analyzers.top_condition(atype, probs)
+                top_code = top.code
+                risk_level = overall_risk(atype, probs)
+                findings = _findings(atype, probs)
+    except Exception as exc:
+        # Nothing is written before _persist, so record why this photo has no row.
+        await record_failed_upload(
+            exc,
+            upload_id=analysis_id,
+            route="analyze",
+            analysis_type=atype.code,
+            image_path=image_url,
+            content_sha256=content_sha256,
+        )
+        raise
 
     patient_code = patient_id or crud.generate_patient_code()
     try:

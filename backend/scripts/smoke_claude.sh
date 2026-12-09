@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # EYE DETECT AI — live smoke test for the Claude engine (MIGRATION_PLAN.md §7
 # layer 6). Runs against a DEPLOYED backend (EYE_MODEL_SOURCE=claude) and makes
-# up to four real Claude calls — each one is billed.
+# up to six real Claude calls — each one is billed.
 #
 #   bash scripts/smoke_claude.sh <BASE_URL> <API_KEY> <IMAGES_DIR>
 #   bash scripts/smoke_claude.sh https://<project>.vercel.app "$EYE_API_KEY" eval/manual
@@ -15,8 +15,9 @@
 #                                                                  (quality gate)
 # Never put patient images in git: eval/manual/ is git-ignored.
 #
-# Checks: /health, wrong key -> 401, an oversized upload -> 413, then the four
-# verdicts. The "zero tokens for the blurred image" half of layer 6 is checked
+# Checks: /health, wrong key -> 401, an oversized upload -> 413, the four
+# verdicts, then POST /api/v1/analyze as external_eye: external_eye.* must be
+# graded (low|medium|high) and referable.* must be ungradable (a retake). The "zero tokens for the blurred image" half of layer 6 is checked
 # in the function logs (no `claude_call` line for that exam_id), not here.
 #
 # Requires: bash, curl, jq. Exits non-zero on the first failure, naming it.
@@ -65,12 +66,12 @@ find_image() {
 TMP_DIR="$(mktemp -d)"
 trap 'rm -rf "$TMP_DIR"' EXIT
 
-# post <file> <key> -> body on stdout, status in $TMP_DIR/status
+# post <file> <key> [path] [curl args...] -> body on stdout, status in $TMP_DIR/status
 post() {
   curl -sS -o "$TMP_DIR/body" -w '%{http_code}' \
-       -X POST "$BASE_URL/api/v1/predict" \
+       -X POST "$BASE_URL${3:-/api/v1/predict}" \
        -H "X-API-Key: $2" \
-       -F "file=@$1" > "$TMP_DIR/status" || true
+       -F "file=@$1" "${@:4}" > "$TMP_DIR/status" || true
   cat "$TMP_DIR/body"
 }
 status() { cat "$TMP_DIR/status"; }
@@ -111,5 +112,20 @@ expect "referable"    "$REFERABLE"                 "REFER"
 expect "normal"       "$(find_image normal)"       "NO_REFER"
 expect "external_eye" "$(find_image external_eye)" "UNGRADABLE" "fundus"
 expect "blurred"      "$(find_image blurred)"      "UNGRADABLE"
+
+# 8-9. external-eye analysis (real Claude calls) --------------------------------
+expect_analysis() {
+  # expect_analysis <step> <file> <risk_level regex>
+  local step="$1" file="$2" want="$3" body got
+  body="$(post "$file" "$API_KEY" /api/v1/analyze -F analysis_type=external_eye)"
+  [[ "$(status)" == "200" ]] || fail "$step" "POST /analyze -> $(status), expected 200" "$body"
+  got="$(printf '%s' "$body" | jq -r '.risk_level')"
+  [[ "$got" =~ ^($want)$ ]] || fail "$step" "risk_level=$got, expected $want" "$body"
+  pass "$step" "$got  analysis_id=$(printf '%s' "$body" | jq -r '.analysis_id')  model=$(printf '%s' "$body" | jq -r '.model_version')"
+}
+
+expect_analysis "analyze_eye"    "$(find_image external_eye)" "low|medium|high"
+# 2026-12-09: a fundus photo sent as external_eye was a 500 instead of a retake.
+expect_analysis "analyze_fundus" "$REFERABLE"                 "ungradable"
 
 green "all checks passed"

@@ -47,6 +47,7 @@ fun HomeScreen(
     onHistory: () -> Unit,
     onAnalysis: () -> Unit = {},
     onChat: () -> Unit = {},
+    onAbout: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val eyeCareRepo = remember { EyeCarePreferencesRepository(context) }
@@ -151,5 +152,11 @@ fun HomeScreen(
                 },
             )
         }
+        MenuCard(
+            title = stringResource(R.string.home_about_title),
+            subtitle = stringResource(R.string.home_about_subtitle),
+            emoji = "ℹ️",
+            onClick = onAbout,
+        )
     }
 }
