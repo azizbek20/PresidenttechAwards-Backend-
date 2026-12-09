@@ -204,6 +204,26 @@ def test_analysis_history_needs_the_admin_key(
         assert client.get(path, headers=BOTH).status_code == 200
 
 
+def test_patient_analysis_history_needs_the_admin_key(
+    open_app: Callable[..., TestClient], refer_jpeg_bytes: bytes
+) -> None:
+    # The app never calls it either, and it returns the patient's photo URLs.
+    client = open_app(admin=ADMIN_KEY)
+    analysis = client.post(
+        "/api/v1/analyze",
+        files=upload(refer_jpeg_bytes),
+        data={"analysis_type": "external_eye"},
+        headers=APP,
+    )
+    assert analysis.status_code == 200, analysis.text
+    path = f"/api/v1/analyses/by-patient/{analysis.json()['patient_id']}"
+
+    assert_forbidden(client.get(path, headers=APP))
+    both = client.get(path, headers=BOTH)
+    assert both.status_code == 200, both.text
+    assert [a["analysis_id"] for a in both.json()] == [analysis.json()["analysis_id"]]
+
+
 # --------------------------------------------------------------------------
 # 4. config validation
 # --------------------------------------------------------------------------
