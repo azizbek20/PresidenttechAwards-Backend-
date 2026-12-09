@@ -26,6 +26,7 @@ import com.eyedetect.ai.ui.HistoryScreen
 import com.eyedetect.ai.ui.HomeScreen
 import com.eyedetect.ai.ui.PatientScreen
 import com.eyedetect.ai.ui.ResultScreen
+import com.eyedetect.ai.ui.ChatScreen
 import com.eyedetect.ai.ui.analysis.ANALYSIS_CAPTURE_DIR
 import com.eyedetect.ai.ui.analysis.AnalysisCaptureScreen
 import com.eyedetect.ai.ui.analysis.AnalysisResultScreen
@@ -48,6 +49,7 @@ enum class Screen {
     EyeCareMenu, ReminderSettings,
     FollowDot, FocusShift, BlinkPalm, Pomodoro,
     History,
+    Chat,
     AnalysisTypes, AnalysisCapture, AnalysisResult,
 }
 
@@ -144,6 +146,7 @@ fun AppRoot(
             onEyeCare = { push(Screen.EyeCareMenu) },
             onHistory = { push(Screen.History) },
             onAnalysis = { push(Screen.AnalysisTypes) },
+            onChat = { push(Screen.Chat) },
         )
         Screen.Patient -> PatientScreen(
             vm = vm,
@@ -192,6 +195,7 @@ fun AppRoot(
         Screen.Pomodoro -> PomodoroScreen(onBack = { pop() })
         Screen.ReminderSettings -> ReminderSettingsScreen(onBack = { pop() })
         Screen.History -> HistoryScreen(widthSizeClass = widthSizeClass, onBack = { pop() })
+        Screen.Chat -> ChatScreen(onBack = { pop() })
         Screen.AnalysisTypes -> {
             LaunchedEffect(Unit) { analysisVm.loadReadyTypes() }
             val readyTypes by analysisVm.readyTypes.collectAsState()

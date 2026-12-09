@@ -27,6 +27,22 @@
     <string name="home_eyecare_subtitle">Упражнения и напоминания для снижения усталости глаз</string>
     <string name="home_history_title">История</string>
     <string name="home_history_subtitle">Результаты прошлых скринингов</string>
+    <string name="home_chat_title">AI-помощник</string>
+    <string name="home_chat_subtitle">Общие ответы о здоровье глаз</string>
+    <string name="chat_title">Помощник по здоровью глаз</string>
+    <string name="chat_disclaimer">Это общая информация. AI не ставит диагноз; для окончательного решения обратитесь к врачу.</string>
+    <string name="chat_input_placeholder">Введите вопрос…</string>
+    <string name="chat_send">Отправить</string>
+    <string name="chat_suggestion_1">Что делать, если покраснел глаз?</string>
+    <string name="chat_suggestion_2">Дайте общие советы при сухости глаз</string>
+    <string name="chat_suggestion_3">Как снизить усталость глаз после экранов?</string>
+    <string name="chat_suggestion_4">Опасны ли мушки перед глазами?</string>
+    <string name="chat_suggestion_5">Что делать при попадании химиката в глаз?</string>
+    <string name="chat_suggestion_6">Когда обращаться к офтальмологу?</string>
+    <string name="chat_suggestion_7">Объясните отёк века</string>
+    <string name="chat_suggestion_8">Какие симптомы требуют срочной помощи?</string>
+    <string name="chat_suggestion_9">Какие проверки зрения рекомендуется проходить?</string>
+    <string name="chat_suggestion_10">Как безопасно носить контактные линзы?</string>
 
     <!-- Экран пациента -->
     <string name="patient_subtitle">Скрининг ДР · новое обследование</string>

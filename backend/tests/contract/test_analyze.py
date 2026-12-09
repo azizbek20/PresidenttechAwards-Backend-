@@ -168,6 +168,25 @@ def test_list_and_get(authed_client: Any) -> None:
     assert authed_client.get("/api/v1/analyses/nope").status_code == 404
 
 
+def test_patient_can_list_only_their_own_analyses(authed_client: Any) -> None:
+    mine = _post(
+        authed_client,
+        _photo(RED, seed=3),
+        analysis_type="external_eye",
+        patient_id="MINE-1",
+    ).json()
+    _post(
+        authed_client,
+        _photo(DARK, seed=4),
+        analysis_type="external_eye",
+        patient_id="OTHER-1",
+    )
+
+    listed = authed_client.get("/api/v1/analyses/by-patient/MINE-1")
+    assert listed.status_code == 200
+    assert [row["analysis_id"] for row in listed.json()] == [mine["analysis_id"]]
+
+
 def test_analyze_requires_api_key(authed_client: Any) -> None:
     from fastapi.testclient import TestClient
 

@@ -12,10 +12,15 @@ import io.ktor.client.request.forms.submitFormWithBinaryData
 import io.ktor.client.request.get
 import io.ktor.client.request.head
 import io.ktor.client.request.header
+import io.ktor.client.request.post
+import io.ktor.client.request.setBody
+import io.ktor.http.ContentType
 import io.ktor.http.Headers
 import io.ktor.http.HttpHeaders
+import io.ktor.http.contentType
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.Serializable
 
 /**
  * Backend API klientining umumiy sozlamasi. Alohida funksiya bo'lgani uchun testlar
@@ -83,6 +88,27 @@ class KtorApiService(
     }
 }
 
+@Serializable
+data class ChatRequest(val message: String)
+
+@Serializable
+data class ChatResponse(val reply: String)
+
+interface ChatApi {
+    suspend fun send(message: String): ChatResponse
+}
+
+class KtorChatApi(
+    private val client: HttpClient,
+    private val baseUrl: () -> String,
+) : ChatApi {
+    override suspend fun send(message: String): ChatResponse =
+        client.post("${baseUrl()}api/v1/chat") {
+            contentType(ContentType.Application.Json)
+            setBody(ChatRequest(message))
+        }.body()
+}
+
 object ApiClient {
     val baseUrl: String get() = AppConfig.API_BASE_URL
 
@@ -98,6 +124,7 @@ object ApiClient {
     val service: ApiService = KtorApiService(client) { baseUrl }
 
     val analysis: AnalysisApi = KtorAnalysisApi(client) { baseUrl }
+    val chat: ChatApi = KtorChatApi(client) { baseUrl }
 
     suspend fun ping(): Boolean {
         return try {
