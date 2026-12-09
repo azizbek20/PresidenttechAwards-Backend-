@@ -1,17 +1,17 @@
-# Graph Report - PresidenttechAwards-Backend-  (2026-12-09)
+# Graph Report - wt-orphans  (2026-12-09)
 
 ## Corpus Check
-- 236 files · ~182,838 words
+- 239 files · ~185,160 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 34 file(s) not represented in the graph (top: .xml 13, (none) 8, .properties 3)
+- Unclassified: 34 file(s) not represented in the graph (top: .xml 13, (none) 9, .properties 3)
 
 ## Summary
-- 3561 nodes · 9146 edges · 162 communities (118 shown, 44 thin omitted)
-- Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 401 edges (avg confidence: 0.89)
+- 3601 nodes · 9297 edges · 164 communities (124 shown, 40 thin omitted)
+- Extraction: 95% EXTRACTED · 5% INFERRED · 0% AMBIGUOUS · INFERRED: 423 edges (avg confidence: 0.89)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `9e64505b`
+- Built from commit: `616dc3b8`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -22,7 +22,7 @@
 - EyeComponents.kt
 - main
 - Camera & Language UI
-- _shim.py
+- ModuleType
 - EyeDetectTheme
 - Config & Mode Enforcement
 - PomodoroScreen.kt
@@ -37,11 +37,11 @@
 - History Screen UI
 - upload
 - ScreeningViewModel.kt
-- typing
+- claude_engine.py
 - get_settings
 - Exam Persistence Queries
 - Encrypted Room Database
-- Analyzer Catalog
+- get_settings
 - Duplicate Retry Tests
 - ResultHero.kt
 - ExerciseType
@@ -51,7 +51,7 @@
 - test_claude_engine.py
 - Integration Auth Tests
 - Bitmap Loading
-- test_logging.py
+- test_config_claude.py
 - ReminderWorker.kt
 - Error Envelope Tests
 - Rate Limit Tests
@@ -65,8 +65,8 @@
 - Focus Shift Exercise
 - Eye Symmetry Analysis
 - ScreeningHistoryDatabase
-- Error Envelope Core
-- LocalePrefs
+- observability.py
+- AboutScreen.kt
 - test_structured_logging.py
 - IrisLandmarker.kt
 - Superpowers Design Docs
@@ -89,12 +89,12 @@
 - ScreeningViewModelTest.kt
 - make_assessment
 - Screening History DAO
-- ScreeningViewModelTest
+- analyzer.py
 - Smoke Test Script
 - Static Serving Contract
 - Ungradable Wire Tests
 - DB Failure Integration
-- test_report.py
+- typing
 - Reminder Worker Tests
 - Engine Spy Safety Test
 - Diabetic retinopathy EfficientNet-B0 model (dr-effb0-aptos-idrid-v2)
@@ -102,7 +102,7 @@
 - Eye Side Labels
 - 4. DR screening
 - test_storage_switch.py
-- UploadScheduler
+- claude_analyzer.py
 - test_analyze.py
 - test_error_detail_is_string.py
 - Stream Cap Regression
@@ -110,7 +110,7 @@
 - Model & Asset READMEs
 - test_analyze.py
 - Android PLAN.md (Keyingi ishlar rejasi)
-- NotificationHelper
+- test_failed_uploads.py
 - AnalysisViewModel
 - test_claude_http.py
 - test_claude_wiring.py
@@ -134,17 +134,17 @@
 - UploadScheduler.kt
 - Migration notes
 - analysis_crud.py
-- 2026-11-21 — Phase 0, confirmed by grep of `tests/`
+- AnalysisApi.kt
 - ReminderSettingsViewModel
 - prepare_external_eye_kaggle.py
 - fake
 - smoke_claude.sh
-- .onCreate
-- Backend ⇄ app wire contract
+- synthetic.py
+- _shim.py
 - EyeCareApp.kt
 - PupilHeuristics
-- External-eye evaluation
-- PredictResponse
+- prepare_jpeg
+- _install_in_memory_crud
 - fundus_v2.md
 - External-eye clinical model — dataset specification
 - fundus_v1.md
@@ -152,8 +152,10 @@
 - train_skin.py
 - Prompt v1 vs v2: decision under the approved rule (2026-12-08)
 - test_latency.py
-- external_eye_probs
+- _FakeSession
+- prepare_dr.py
 - db
+- _build_preprocess
 - Eye Detect AI — Claude Code migration kit
 - Agent C: api (main, predict, exams, security, storage)
 - functions
@@ -161,59 +163,54 @@
 - Claude DR eval — 2026-11-22, claude-sonnet-5-5, prompt v2
 - ClaudeExternalEyeAnalyzer
 - Claude DR eval — 2026-12-08, claude-sonnet-5-5, prompt v1
+- test_claude_call_line_fields_and_no_secrets
 - store_listing_visual_philosophy.md
-- PredictPolling
 - ScreeningViewModel.kt
+- test_importing_the_app_does_not_import_celery
 - ApiClient
 - fetch_skin.py
-- _FakeSession
-- FakeHistoryStore
-- buildconfig
+- test_onnx_analyzer.py
 
 ## God Nodes (most connected - your core abstractions)
 1. `upload()` - 120 edges
-2. `FakeAnthropic` - 77 edges
-3. `get_settings()` - 61 edges
-4. `make_assessment()` - 59 edges
+2. `FakeAnthropic` - 79 edges
+3. `get_settings()` - 64 edges
+4. `make_assessment()` - 63 edges
 5. `Settings` - 42 edges
-6. `EyeCarePreferencesRepository` - 42 edges
-7. `run_screening()` - 39 edges
-8. `ScreeningViewModelTest` - 39 edges
-9. `build_client()` - 36 edges
-10. `ScreeningViewModel` - 34 edges
+6. `ClaudeApp` - 42 edges
+7. `EyeCarePreferencesRepository` - 42 edges
+8. `run_screening()` - 40 edges
+9. `ScreeningViewModelTest` - 39 edges
+10. `build_client()` - 36 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `Things that bite` --references--> `ScreeningHistoryDatabase`  [INFERRED]
   .claude/skills/android-build/SKILL.md → composeApp/src/androidMain/kotlin/com/eyedetect/ai/data/history/ScreeningHistoryDatabase.kt
-- `What runs` --references--> `ClaudeExternalEyeAnalyzer`  [INFERRED]
-  backend/docs/EXTERNAL_EYE_EVAL.md → backend/app/analysis/claude_analyzer.py
+- `11. Phase 5 (later): `/analyze` through Claude` --references--> `overall_risk()`  [INFERRED]
+  backend/docs/MIGRATION_PLAN.md → backend/app/api/analyze.py
 - `3.7 `/predict/async` on Vercel (Phase 3)` --references--> `run_screening()`  [INFERRED]
   backend/docs/MIGRATION_PLAN.md → backend/app/api/predict.py
 - `How to run` --references--> `prepare_jpeg()`  [INFERRED]
   backend/docs/EXTERNAL_EYE_EVAL.md → backend/app/inference/claude_engine.py
-- `2. Issues to fix during the migration` --references--> `create_app()`  [INFERRED]
-  backend/docs/MIGRATION_PLAN.md → backend/app/main.py
+- `3.1 Request flow (`POST /api/v1/predict`, step numbers as in `predict.py`)` --references--> `decide_from_assessment()`  [INFERRED]
+  backend/docs/MIGRATION_PLAN.md → backend/app/inference/decision.py
 
 ## Import Cycles
 - None detected.
 
-## Communities (162 total, 44 thin omitted)
+## Communities (164 total, 40 thin omitted)
 
 ### Community 0 - "EyeCareComponents.kt"
-Cohesion: 0.12
-Nodes (7): DotTrackerCanvas(), GameCard(), IntervalChipRow(), MenuCard(), TimerRing(), LanguagePicker(), Sizing
-
-### Community 2 - "ApiClient.kt"
-Cohesion: 0.09
-Nodes (5): AnalysisFinding, AnalysisTypeInfo, AnalyzeResponse, KtorAnalysisApi, AiReport
+Cohesion: 0.13
+Nodes (11): DotTrackerCanvas(), ExerciseCompletionCard(), GameCard(), IntervalChipRow(), MenuCard(), TimerRing(), TextActionButton(), BlinkPalmScreen() (+3 more)
 
 ### Community 3 - "Image Preprocessing"
-Cohesion: 0.07
-Nodes (35): _to_tensor(), _as_rgb_uint8(), display_copy(), load_rgb(), retina_crop(), to_model_input(), render(), _framed() (+27 more)
+Cohesion: 0.08
+Nodes (29): _as_rgb_uint8(), display_copy(), load_rgb(), retina_crop(), to_model_input(), render(), _framed(), _jpeg() (+21 more)
 
 ### Community 4 - "EyeComponents.kt"
-Cohesion: 0.07
-Nodes (35): EyeSymmetryUiState, ErrorState(), EyeSelector(), EyeSymmetryCard(), HeatCell(), HeatmapCard(), InfoBanner(), isBelowOnePercent() (+27 more)
+Cohesion: 0.09
+Nodes (35): EyeSymmetryUiState, AnalysisResultScreen(), DisclaimerText(), ErrorState(), EyeSelector(), EyeSymmetryCard(), formatProbabilityPercent(), HeatCell() (+27 more)
 
 ### Community 5 - "main"
 Cohesion: 0.15
@@ -221,79 +218,75 @@ Nodes (7): Lesions, load_images(), main(), metrics(), normalise(), predict(), se
 
 ### Community 6 - "Camera & Language UI"
 Cohesion: 0.07
-Nodes (6): CameraScreen(), OnImageSavedCallback, CaptureReviewSheet(), fileLabel(), FlashModeChip(), GalleryPickSheet()
+Nodes (14): AppRoot(), AnalysisCaptureScreen(), CameraScreen(), OnImageSavedCallback, CaptureReviewSheet(), fileLabel(), FlashModeChip(), GalleryPickSheet() (+6 more)
 
-### Community 7 - "_shim.py"
-Cohesion: 0.06
-Nodes (17): _build_crud(), _build_db_base(), get_session(), _build_gradcam(), _build_preprocess(), _build_quality(), assess(), _FakeSession (+9 more)
+### Community 7 - "ModuleType"
+Cohesion: 0.20
+Nodes (4): _build_quality(), assess(), _StubFinder, _StubLoader
 
 ### Community 8 - "EyeDetectTheme"
 Cohesion: 0.12
 Nodes (3): EyeDetectTheme(), MainFlowTest, ResultScreenTest
 
 ### Community 9 - "Config & Mode Enforcement"
-Cohesion: 0.10
-Nodes (21): grade_for_mean(), mean_gray(), MockEngine, decode_rgb(), blur_var(), test_all_fifteen_legacy_keys_present(), test_blurry_and_dark_fixtures_fail_their_gates(), test_decide_handles_none_prediction() (+13 more)
-
-### Community 10 - "PomodoroScreen.kt"
 Cohesion: 0.11
-Nodes (4): DataConsentGate(), openUrl(), ReportAiButton(), Spacing
+Nodes (17): grade_for_mean(), mean_gray(), MockEngine, decode_rgb(), encode_jpeg(), blur_var(), test_blurry_and_dark_fixtures_fail_their_gates(), test_fixture_means_sit_clear_of_band_edges() (+9 more)
 
 ### Community 11 - "Image Quality Gate"
 Cohesion: 0.11
 Nodes (22): _as_rgb_uint8(), assess(), blur_variance(), mean_gray(), QualityReport, QualitySettings, _decode(), StubSettings (+14 more)
 
 ### Community 12 - "exams.py"
-Cohesion: 0.12
-Nodes (13): fill_additive_keys(), _detail(), get_exam(), _list(), list_exams(), get_predict_status(), _load(), ApiError (+5 more)
+Cohesion: 0.09
+Nodes (19): fill_additive_keys(), require_api_key(), _detail(), get_exam(), _list(), list_exams(), require_admin_key(), get_predict_status() (+11 more)
 
 ### Community 13 - "predict.py"
 Cohesion: 0.07
-Nodes (29): semaphore_for(), _lookup_replay(), _persist(), predict(), predict_async(), _read_capped(), run_screening(), _too_large_detail() (+21 more)
+Nodes (29): _persist(), predict(), predict_async(), _read_capped(), run_screening(), _to_tensor(), _too_large_detail(), _utc_now() (+21 more)
 
 ### Community 14 - "pytest"
-Cohesion: 0.15
-Nodes (35): FakeAnthropic, jpeg_bytes(), make_engine(), png_bytes(), run_assess(), sent_image(), test_bad_stop_reason_raises(), test_boundary_values_are_accepted() (+27 more)
+Cohesion: 0.16
+Nodes (30): jpeg_bytes(), make_engine(), png_bytes(), run_assess(), sent_image(), test_bad_stop_reason_raises(), test_boundary_values_are_accepted(), test_builtin_timeout_propagates() (+22 more)
 
 ### Community 15 - "test_claude_eval.py"
-Cohesion: 0.06
-Nodes (89): _decodes_to(), _is_upright(), _kept_app(), prepare_jpeg(), _strip_metadata(), _ClosableFake, ev(), fake() (+81 more)
+Cohesion: 0.07
+Nodes (84): _ClosableFake, ev(), fake(), FakeEngine, fundus_item(), good_summary(), _jpeg(), make_dataset() (+76 more)
 
 ### Community 17 - "ScreeningHistoryEntity"
-Cohesion: 0.14
-Nodes (4): ScreeningHistoryEntity, ScreeningHistoryRepository, ScreeningHistoryStore, HistoryViewModel
+Cohesion: 0.11
+Nodes (5): ScreeningHistoryEntity, ScreeningHistoryRepository, ScreeningHistoryStore, HistoryViewModel, UploadScheduler
 
 ### Community 18 - "AnalysisScreens.kt"
-Cohesion: 0.11
-Nodes (17): AnalysisCaptureScreen(), AnalysisResultContent(), AnalysisResultScreen(), AnalysisTypeScreen(), DetailRow(), FindingRow(), newCaptureUri(), qualityLabel() (+9 more)
+Cohesion: 0.10
+Nodes (12): AnalysisResultContent(), AnalysisTypeScreen(), DetailRow(), FindingRow(), newCaptureUri(), qualityLabel(), riskColor(), riskIcon() (+4 more)
 
 ### Community 19 - "History Screen UI"
-Cohesion: 0.08
-Nodes (8): DayStrip(), HistoryScreen(), HistoryStatsRow(), lastDays(), localizedQuality(), PendingUploadCard(), startOfDay(), StatTile()
+Cohesion: 0.09
+Nodes (10): DayStrip(), HistoryEntryCard(), HistoryScreen(), HistoryStatsRow(), lastDays(), localizedQuality(), PendingUploadCard(), startOfDay() (+2 more)
 
 ### Community 20 - "upload"
 Cohesion: 0.10
 Nodes (33): ExternalEyeAssessment, ExternalEyeFinding, message_response(), _analyzer_with(), ev(), _jpeg_with_exif_comment(), make_external_eye_assessment(), make_settings() (+25 more)
 
 ### Community 21 - "ScreeningViewModel.kt"
-Cohesion: 0.15
-Nodes (4): FromFile, FromGalleryUri, ScreeningViewModel, UploadSource
+Cohesion: 0.13
+Nodes (5): FromFile, FromGalleryUri, ScreeningViewModel, Success, UploadSource
 
-### Community 22 - "typing"
-Cohesion: 0.05
-Nodes (21): FundusAssessment, assessment_json_schema(), ClaudeEngine, ClaudeOutputError, _close_schema(), fewshot_blocks(), _image_block(), load_fewshot_examples() (+13 more)
+### Community 22 - "claude_engine.py"
+Cohesion: 0.09
+Nodes (14): FundusAssessment, Lesions, assessment_json_schema(), ClaudeEngine, ClaudeOutputError, _close_schema(), fewshot_blocks(), fewshot_input_tokens() (+6 more)
 
 ### Community 23 - "get_settings"
-Cohesion: 0.03
-Nodes (39): engine_for(), require_api_key(), require_admin_key(), get_settings(), BodyTooLarge, bind(), _clean(), _error_code() (+31 more)
+Cohesion: 0.05
+Nodes (26): engine_for(), RequestLogMiddleware, auth_disabled(), warn_if_no_admin_key(), warn_if_unprotected(), _claude_ok(), configure_logging(), create_app() (+18 more)
 
 ### Community 24 - "Exam Persistence Queries"
-Cohesion: 0.09
-Nodes (31): find_by_idempotency_key(), find_recent_duplicate(), get_exam(), _count(), _create(), _minutes_ago(), test_absent_patient_code_is_generated_and_persisted(), test_blank_patient_id_still_dedups() (+23 more)
+Cohesion: 0.08
+Nodes (34): _lookup_replay(), create_failed_upload(), find_by_idempotency_key(), find_recent_duplicate(), get_exam(), list_exams(), _newest_exam_within(), _select_by_patient_code() (+26 more)
 
-### Community 26 - "Analyzer Catalog"
-Cohesion: 0.05
-Nodes (39): Analyzer, colour_cue(), get_analyzer(), is_real_model_available(), MockAnalyzer, model_path(), OnnxAnalyzer, _softmax() (+31 more)
+### Community 26 - "get_settings"
+Cohesion: 0.08
+Nodes (23): AnalysisTypeOut, AnalyzeResponse, FindingOut, analyze(), _assess_external_eye(), _find_duplicate(), _findings(), get_analysis() (+15 more)
 
 ### Community 27 - "Duplicate Retry Tests"
 Cohesion: 0.11
@@ -301,11 +294,11 @@ Nodes (15): engine_calls(), post(), test_a_different_patient_is_a_new_exam(), te
 
 ### Community 28 - "ResultHero.kt"
 Cohesion: 0.06
-Nodes (24): formatProbabilityPercent(), drawEyeLayers(), drawLayer(), ease(), explodeAt(), EyeLayer, EyeLayersAnimation(), glowAt() (+16 more)
+Nodes (24): drawEyeLayers(), drawLayer(), ease(), explodeAt(), EyeLayer, EyeLayersAnimation(), glowAt(), IcdrScaleCard() (+16 more)
 
 ### Community 29 - "ExerciseType"
-Cohesion: 0.11
-Nodes (13): ExerciseStats, ExerciseType, BlinkPalm, FocusShift, FollowDot, isToday(), PomodoroPhase, BREAK (+5 more)
+Cohesion: 0.29
+Nodes (5): ExerciseType, BlinkPalm, FocusShift, FollowDot, ExerciseMenuItem
 
 ### Community 30 - "Audit Regression Tests"
 Cohesion: 0.09
@@ -316,28 +309,32 @@ Cohesion: 0.33
 Nodes (13): _img(), _labels(), prep(), _run(), test_csv_rows_point_at_renamed_copies(), test_exact_duplicates_and_cross_class_conflicts(), test_images_below_min_side_are_excluded(), test_label_map_is_fixed() (+5 more)
 
 ### Community 33 - "test_claude_engine.py"
-Cohesion: 0.13
-Nodes (36): fewshot_input_tokens(), assert_clean(), assert_lossless_copy(), cmyk_jpeg(), exif_blob(), header_segments(), insert_segment(), jfif_with_thumbnail() (+28 more)
+Cohesion: 0.14
+Nodes (39): FakeAnthropic, assert_clean(), assert_lossless_copy(), cmyk_jpeg(), exif_blob(), header_segments(), insert_segment(), jfif_with_thumbnail() (+31 more)
 
 ### Community 34 - "Integration Auth Tests"
-Cohesion: 0.07
-Nodes (13): build_client(), keyed_client(), test_a_configured_key_logs_no_such_warning(), test_a_second_client_without_default_headers_is_anonymous(), test_api_paths_are_all_guarded(), test_auth_rejection_never_reaches_the_database(), test_comparison_is_constant_time(), test_every_open_path_answers_without_a_key() (+5 more)
+Cohesion: 0.10
+Nodes (12): build_client(), _open(), keyed_client(), test_a_configured_key_logs_no_such_warning(), test_a_second_client_without_default_headers_is_anonymous(), test_api_paths_are_all_guarded(), test_auth_rejection_never_reaches_the_database(), test_comparison_is_constant_time() (+4 more)
 
-### Community 36 - "test_logging.py"
-Cohesion: 0.08
-Nodes (39): purge_app_modules(), _build_app(), _cleanup_app(), _is_app_line(), _named_handlers(), _probe_code(), _probe_lines(), _propagation_restored() (+31 more)
+### Community 36 - "test_config_claude.py"
+Cohesion: 0.18
+Nodes (20): _clean_env(), keyless_shadow_client(), settings_cls(), test_claude_defaults(), test_claude_fields_read_their_env_names(), test_claude_is_an_accepted_model_source(), test_database_url_is_rewritten_for_psycopg(), test_demo_claude_is_allowed() (+12 more)
 
 ### Community 38 - "Error Envelope Tests"
 Cohesion: 0.16
 Nodes (12): assert_envelope(), test_bad_eye_value_is_422(), test_empty_upload_is_invalid_image(), test_engine_failure_is_500_inference_error(), test_method_not_allowed_still_uses_the_envelope(), test_missing_file_part_is_a_string_detail_422(), test_no_error_response_ever_has_a_list_detail(), test_oversized_upload_is_413() (+4 more)
 
 ### Community 39 - "Rate Limit Tests"
-Cohesion: 0.07
-Nodes (24): _header(), RateLimitMiddleware, _explode(), _rendered(), test_dedup_failure_log_has_no_photo_hash(), test_postgres_engine_hides_bound_values(), test_rate_limit_new_bucket_log_has_no_ip(), inner() (+16 more)
+Cohesion: 0.05
+Nodes (43): _header(), RateLimitMiddleware, purge_app_modules(), _explode(), _rendered(), test_dedup_failure_log_has_no_photo_hash(), test_postgres_engine_hides_bound_values(), test_rate_limit_new_bucket_log_has_no_ip() (+35 more)
+
+### Community 40 - "PendingUploadRepository"
+Cohesion: 0.15
+Nodes (3): PendingUploadRepository, PendingUploadStore, UploadWorker
 
 ### Community 41 - "run_claude_eval.py"
-Cohesion: 0.08
-Nodes (28): _at_least(), _ci(), estimate_input_tokens(), evaluate(), bounded(), screen(), _held_out(), ImageResult (+20 more)
+Cohesion: 0.09
+Nodes (27): _at_least(), _ci(), evaluate(), bounded(), screen(), _held_out(), ImageResult, Item (+19 more)
 
 ### Community 42 - "main"
 Cohesion: 0.15
@@ -356,40 +353,44 @@ Cohesion: 0.08
 Nodes (11): report(), ReportIn, _build(), _connect_args(), dispose_engine(), get_engine(), get_session(), get_session_factory() (+3 more)
 
 ### Community 46 - "tests/conftest.py"
-Cohesion: 0.11
-Nodes (17): main(), authed_client(), blurry_jpeg_bytes(), _build_app(), client(), dark_jpeg_bytes(), norefer_jpeg_bytes(), _purge_app_modules() (+9 more)
+Cohesion: 0.17
+Nodes (10): authed_client(), blurry_jpeg_bytes(), _build_app(), client(), dark_jpeg_bytes(), norefer_jpeg_bytes(), _purge_app_modules(), refer_jpeg_bytes() (+2 more)
 
 ### Community 47 - "Focus Shift Exercise"
 Cohesion: 0.16
 Nodes (8): Completed, FocusPhase, Far, Near, FocusShiftUiState, FocusShiftViewModel, Idle, Running
 
 ### Community 48 - "Eye Symmetry Analysis"
-Cohesion: 0.32
-Nodes (3): EyeSymmetryAnalyzer, EyeSymmetrySample, EyeSymmetryAnalyzerTest
+Cohesion: 0.25
+Nodes (4): EyeSymmetryAnalyzer, EyeSymmetryResult, EyeSymmetrySample, EyeSymmetryAnalyzerTest
 
 ### Community 49 - "ScreeningHistoryDatabase"
-Cohesion: 0.14
+Cohesion: 0.13
 Nodes (5): Android app (composeApp/), Commands (run from repo root), local.properties (repo root, git-ignored, never commit), Things that bite, ScreeningHistoryDatabase
 
-### Community 50 - "Error Envelope Core"
-Cohesion: 0.18
-Nodes (9): _detail_for(), _envelope(), _name_for(), register_handlers(), _api_error(), _http(), _unhandled(), _validation() (+1 more)
+### Community 50 - "observability.py"
+Cohesion: 0.06
+Nodes (19): _insert(), record_failed_upload(), _detail_for(), _envelope(), _name_for(), register_handlers(), _api_error(), _http() (+11 more)
+
+### Community 51 - "AboutScreen.kt"
+Cohesion: 0.09
+Nodes (6): AppConfig, LocalePrefs, AboutCard(), AboutScreen(), openUrl(), LanguagePicker()
 
 ### Community 52 - "test_structured_logging.py"
-Cohesion: 0.13
-Nodes (28): _client_headers(), configured(), _events(), _external_eye_payload(), _fundus_failures(), _lines(), test_a_cancelled_call_is_its_own_outcome(), test_a_cancelled_fundus_call_still_writes_its_claude_call() (+20 more)
+Cohesion: 0.14
+Nodes (27): _client_headers(), configured(), _events(), _external_eye_payload(), _fundus_failures(), _lines(), test_a_cancelled_fundus_call_still_writes_its_claude_call(), test_a_line_is_one_json_object() (+19 more)
 
 ### Community 54 - "Superpowers Design Docs"
 Cohesion: 0.14
 Nodes (16): Release API URL Implementation Plan, checkReleaseSecrets Gradle guard task, RELEASE_API_URL local.properties setting, Security and PHI hardening implementation plan, Clean Architecture refactor design spec, Hilt NetworkModule, ScreeningRepository interface and ScreeningRepositoryImpl, ScreeningResult domain model and Decision enum (+8 more)
 
 ### Community 55 - "Follow-Dot Exercise"
-Cohesion: 0.17
+Cohesion: 0.19
 Nodes (6): runPhase(), Completed, FollowDotUiState, FollowDotViewModel, Idle, Running
 
 ### Community 56 - "run_external_eye_eval.py"
-Cohesion: 0.09
-Nodes (25): _ci(), classify_assessment(), display_code(), estimate_input_tokens(), _fmt_num(), ImageResult, _is_predicted_abnormal(), LabelRow (+17 more)
+Cohesion: 0.08
+Nodes (28): _ci(), classify_assessment(), display_code(), estimate_input_tokens(), evaluate(), bounded(), screen(), _fmt_num() (+20 more)
 
 ### Community 57 - "DB Failure Contract Tests"
 Cohesion: 0.26
@@ -400,28 +401,32 @@ Cohesion: 0.17
 Nodes (7): shadow_client(), test_demo_mode_readiness_is_200(), test_health_reports_the_model_as_not_loaded(), test_liveness_and_ping_still_answer(), test_no_mock_prediction_is_ever_served(), test_predict_is_503_model_unavailable(), test_readiness_is_503_without_a_verified_artifact()
 
 ### Community 59 - "Static Serving Integration"
-Cohesion: 0.22
+Cohesion: 0.17
 Nodes (9): created(), storage_root(), test_a_rejected_upload_leaves_no_file_behind(), test_an_ungradable_exam_writes_the_original_but_no_heatmap(), test_no_heatmap_file_is_written(), test_original_bytes_are_on_disk_unmodified(), test_png_upload_is_stored_with_a_png_extension(), test_served_bytes_equal_the_bytes_on_disk() (+1 more)
+
+### Community 60 - "PomodoroViewModel.kt"
+Cohesion: 0.17
+Nodes (5): PomodoroPhase, BREAK, FOCUS, PomodoroState, PomodoroViewModel
 
 ### Community 61 - "Frozen interface kit (schemas, engine Protocol, CRUD signatures)"
 Cohesion: 0.25
 Nodes (7): Backend Spec v4 (Parallel Worktree Execution Plan), Agent B: db (models, base, crud bodies), CRUD frozen signatures (create_exam_with_result, find_recent_duplicate), DB schema (patients, exams, results, audit_log), decide() decision logic (REFER/NO_REFER/UNGRADABLE), Frozen interface kit (schemas, engine Protocol, CRUD signatures), Pilot-phase deferred items (C7: RLS, consent, outbox, MinIO)
 
 ### Community 63 - "Predict Step Failure Tests"
-Cohesion: 0.14
+Cohesion: 0.15
 Nodes (18): post_predict(), _post(), upload(), test_blank_patient_id_is_treated_as_missing(), test_generated_code_is_persisted_not_just_returned(), test_generated_codes_are_distinct_per_exam(), test_missing_patient_id_gets_a_server_code(), test_provided_patient_id_is_echoed_verbatim() (+10 more)
 
 ### Community 64 - "test_admin_key.py"
-Cohesion: 0.15
-Nodes (25): admin_warnings(), assert_forbidden(), _clean_env(), make_exam(), open_app(), _open(), paths(), secured() (+17 more)
+Cohesion: 0.16
+Nodes (24): admin_warnings(), assert_forbidden(), _clean_env(), make_exam(), open_app(), paths(), secured(), settings() (+16 more)
 
 ### Community 66 - "Blink & Palm Exercise"
-Cohesion: 0.23
+Cohesion: 0.21
 Nodes (6): BlinkingRunning, BlinkPalmUiState, BlinkPalmViewModel, Completed, Idle, PalmingRunning
 
 ### Community 67 - "models.py"
-Cohesion: 0.08
-Nodes (21): create_exam_with_result(), _create_patient_with_generated_code(), generate_patient_code(), get_or_create_patient(), list_exams(), _newest_exam_within(), _select_by_patient_code(), _wire() (+13 more)
+Cohesion: 0.07
+Nodes (21): create_exam_with_result(), _create_patient_with_generated_code(), generate_patient_code(), get_or_create_patient(), as_utc(), AuditLog, Base, Exam (+13 more)
 
 ### Community 68 - "Screen Routes"
 Cohesion: 0.12
@@ -431,13 +436,17 @@ Nodes (16): Screen, About, AnalysisCapture, AnalysisResult, AnalysisTypes, Blink
 Cohesion: 0.22
 Nodes (5): _absolute(), fetch_exam(), fetch_exams(), _headers(), _table_row()
 
-### Community 72 - "make_assessment"
-Cohesion: 0.12
-Nodes (30): Lesions, make_assessment(), assert_ungradable(), run(), test_graded_results_are_good_quality_and_ungradable_are_poor(), test_rule1_gate_failure_equals_the_frozen_decide(), test_rule1_gate_failure_text_is_the_generic_one(), test_rule1_no_assessment_equals_the_frozen_decide() (+22 more)
+### Community 71 - "ScreeningViewModelTest.kt"
+Cohesion: 0.05
+Nodes (13): configureApi(), PredictPolling, PredictResponse, TaskResponse, TaskStatusResponse, AnalysisApiTest, ApiServiceTest, FakeApiService (+5 more)
 
-### Community 74 - "ScreeningViewModelTest"
-Cohesion: 0.29
-Nodes (3): FakeApiService, ScreeningViewModelTest, SequencedFakeApiService
+### Community 72 - "make_assessment"
+Cohesion: 0.17
+Nodes (29): make_assessment(), assert_ungradable(), run(), test_graded_results_are_good_quality_and_ungradable_are_poor(), test_rule1_gate_failure_equals_the_frozen_decide(), test_rule1_gate_failure_text_is_the_generic_one(), test_rule1_no_assessment_equals_the_frozen_decide(), test_rule2_non_fundus_is_ungradable_with_the_fundus_text() (+21 more)
+
+### Community 74 - "analyzer.py"
+Cohesion: 0.13
+Nodes (13): Analyzer, colour_cue(), get_analyzer(), is_real_model_available(), MockAnalyzer, model_path(), OnnxAnalyzer, _softmax() (+5 more)
 
 ### Community 75 - "Smoke Test Script"
 Cohesion: 0.26
@@ -454,6 +463,10 @@ Nodes (7): blurry_body(), test_blurry_image_is_ungradable(), test_dark_image_is_
 ### Community 78 - "DB Failure Integration"
 Cohesion: 0.28
 Nodes (5): _explode(), test_a_read_failure_does_not_masquerade_as_persistence_error(), test_failed_write_leaves_no_exam_in_the_history(), test_media_written_before_a_failed_write_is_not_advertised(), test_retry_after_recovery_yields_exactly_one_row()
+
+### Community 79 - "typing"
+Cohesion: 0.10
+Nodes (5): BodyTooLarge, test_report_is_stored(), test_report_rejects_bad_input(), pg_client(), test_async_then_status_round_trip()
 
 ### Community 81 - "Engine Spy Safety Test"
 Cohesion: 0.32
@@ -479,6 +492,10 @@ Nodes (5): 4.1 Request: `multipart/form-data`, 4.2 Async flow (recommended), 4.3
 Cohesion: 0.13
 Nodes (19): FakeBlob, blob_app(), BlobApp, png_bytes(), test_a_blob_failure_is_500_inference_error_and_nothing_is_stored(), test_a_replay_does_not_upload_again(), test_analyze_also_stores_in_blob(), test_async_flow_also_stores_in_blob() (+11 more)
 
+### Community 87 - "claude_analyzer.py"
+Cohesion: 0.10
+Nodes (6): ClaudeAPIError, ClaudeHTTPClient, _error_from(), log_claude_call(), outcome_of(), test_a_cancelled_call_is_its_own_outcome()
+
 ### Community 88 - "test_analyze.py"
 Cohesion: 0.20
 Nodes (17): _photo(), _post(), shadow_client(), test_analyze_requires_api_key(), test_blurry_photo_is_ungradable(), test_dr_predict_contract_is_untouched(), test_duplicate_upload_replays_instead_of_creating(), test_every_type_returns_a_full_result() (+9 more)
@@ -500,24 +517,28 @@ Cohesion: 0.25
 Nodes (7): PredictResponse schema (15 legacy keys + request_id, mode), Android README (EYE DETECT AI app), Android stack (Compose, CameraX, Retrofit/OkHttp, Coil), Eye exercises, 20-20-20 reminder, Pomodoro, Result sharing via Intent.ACTION_SEND, 3-screen flow (Patient, Camera, Result), Traffic-light result with confidence and Grad-CAM heatmap
 
 ### Community 93 - "test_analyze.py"
-Cohesion: 0.22
-Nodes (19): _analyzer(), _external_eye_type(), FakeClaudeClient, _payload(), _response(), test_app_lifespan_closes_claude_http_clients(), test_assess_accepts_a_top_finding_tied_with_another_code(), test_assess_accepts_all_classes_and_a_valid_gradable_result() (+11 more)
+Cohesion: 0.18
+Nodes (23): get_type(), external_eye_probs(), overall_risk(), test_high_risk_condition_escalates_even_when_not_top(), _analyzer(), _external_eye_type(), FakeClaudeClient, _payload() (+15 more)
 
 ### Community 94 - "Android PLAN.md (Keyingi ishlar rejasi)"
 Cohesion: 0.18
 Nodes (11): Android client evidence appendix (file:line cites at f6e4a0c), Android PLAN.md (Keyingi ishlar rejasi), Compose back-stack navigation with rememberSaveable, friendly()/httpErrorMapping showing detail, Network reliability (HTTP error mapping, retry, cancel, progress, health), Offline history (Room) and symmetry comparison, Release readiness (R8 minify, icon, build types, semver), Retry resends retained file (vm.retry) (+3 more)
 
+### Community 95 - "test_failed_uploads.py"
+Cohesion: 0.17
+Nodes (14): FailedUpload, _analyze(), _answer(), test_a_fundus_photo_sent_as_external_eye_is_ungradable_not_500(), test_an_invalid_gradable_external_eye_answer_is_still_500_and_not_stored(), _failed_rows(), _invalid_eye_answer(), _photos() (+6 more)
+
 ### Community 96 - "AnalysisViewModel"
-Cohesion: 0.13
-Nodes (7): AnalysisUiState, AnalysisViewModel, Error, Idle, Loading, Success, AnalysisApi
+Cohesion: 0.15
+Nodes (6): AnalysisUiState, AnalysisViewModel, Error, Idle, Loading, Success
 
 ### Community 97 - "test_claude_http.py"
-Cohesion: 0.11
-Nodes (15): ClaudeAPIError, _error_from(), Structured logging (2026-12-07), api_error(), call(), make_client(), test_key_is_not_in_the_client_repr(), test_no_anthropic_sdk_import_in_app_or_eval() (+7 more)
+Cohesion: 0.17
+Nodes (11): call(), make_client(), test_key_is_not_in_the_client_repr(), test_no_anthropic_sdk_import_in_app_or_eval(), test_no_automatic_retry(), test_non_2xx_raises_with_status_and_error_type(), test_non_json_error_body_still_raises_cleanly(), test_per_call_timeout_is_applied() (+3 more)
 
 ### Community 98 - "test_claude_wiring.py"
-Cohesion: 0.13
-Nodes (19): _analyze(), _answer(), test_a_fundus_photo_sent_as_external_eye_is_ungradable_not_500(), test_an_invalid_gradable_external_eye_answer_is_still_500_and_not_stored(), claude_app(), ClaudeApp, result_rows(), test_dark_image_makes_no_claude_call() (+11 more)
+Cohesion: 0.15
+Nodes (18): Result, claude_app(), ClaudeApp, result_rows(), test_dark_image_makes_no_claude_call(), test_dedup_replay_makes_exactly_one_claude_call(), test_engine_failure_is_500_inference_error_and_nothing_is_stored(), test_graded_no_refer() (+10 more)
 
 ### Community 99 - "Prompts for Claude Code — Claude engine migration"
 Cohesion: 0.11
@@ -532,12 +553,12 @@ Cohesion: 0.15
 Nodes (13): 10. Trying it out, 11. More, 1. Quick start, 2.1 Correlation headers (optional, recommended), 2. Authentication, 3. Endpoints the app uses, 5.1 Decision → UI, 5. Response: `PredictResponse` (+5 more)
 
 ### Community 102 - "MainActivity.kt"
-Cohesion: 0.09
-Nodes (13): AppRoot(), AboutCard(), AboutScreen(), ExerciseCompletionCard(), PrimaryButton(), TextActionButton(), BlinkPalmScreen(), FocusShiftScreen() (+5 more)
+Cohesion: 0.07
+Nodes (9): ExerciseStats, isToday(), ReminderSettings, cleanupStaleCaptures(), MainActivity, DataConsentGate(), ReportAiButton(), EyeCareMenuScreen() (+1 more)
 
 ### Community 105 - "Settings"
-Cohesion: 0.06
-Nodes (22): Settings, 0. Goal and scope, 10. For the Android developer (not backend work), 1. Current state (audited), 2. Issues to fix during the migration, 3.10 Requirements (Phase 1), 3.11 Vercel files (Phase 3), 3.2 Config (`app/config.py`) (+14 more)
+Cohesion: 0.05
+Nodes (29): Settings, get_engine(), UnavailableEngine, 0. Goal and scope, 10. For the Android developer (not backend work), 11. Phase 5 (later): `/analyze` through Claude, 12. Phase 0 decisions (approved 2026-11-21), 1. Current state (audited) (+21 more)
 
 ### Community 115 - "Backend verify & run (backend/)"
 Cohesion: 0.29
@@ -552,7 +573,7 @@ Cohesion: 0.40
 Nodes (4): CLAUDE.md — EYE DETECT AI, graphify, Project skills (`.claude/skills/`), pstack (vendored skill pack, `.claude/PSTACK.md`)
 
 ### Community 118 - "train_external_eye.py"
-Cohesion: 0.12
+Cohesion: 0.13
 Nodes (6): Fundus, main(), metrics(), normalise(), predict(), seed_all()
 
 ### Community 119 - "Camera and quality control (FrameQualityAnalyzer)"
@@ -564,28 +585,24 @@ Cohesion: 0.06
 Nodes (30): backend CLAUDE.md (agent rules), Two input domains reach engine.predict (RGB HWC vs normalised CHW), docker-compose.yml (api, admin, postgres services), compose admin service (streamlit), compose api service, compose postgres service (prod profile), backend README.md, DERETFound_DR_APTOS2019 staged checkpoint (unvalidated) (+22 more)
 
 ### Community 121 - "Any"
-Cohesion: 0.33
-Nodes (5): _bad_edema_case(), _bad_enum_case(), _bad_issue_case(), _bad_presence_case(), _walk()
+Cohesion: 0.25
+Nodes (7): _bad_edema_case(), _bad_enum_case(), _bad_issue_case(), _bad_presence_case(), make_settings(), test_get_engine_returns_a_claude_engine_for_the_claude_source(), _walk()
 
 ### Community 122 - "test_predict_async.py"
-Cohesion: 0.20
-Nodes (11): _submit(), test_a_failing_dedup_lookup_is_500_inference_error(), test_a_resent_payload_replays_the_stored_exam(), test_async_flow_returns_the_same_wire_shape_as_sync(), test_bad_input_is_rejected_synchronously(), test_engine_failure_is_an_immediate_500_and_nothing_is_stored(), test_importing_the_app_does_not_import_celery(), test_invalid_eye_is_rejected_synchronously() (+3 more)
+Cohesion: 0.24
+Nodes (10): _submit(), test_a_failing_dedup_lookup_is_500_inference_error(), test_a_resent_payload_replays_the_stored_exam(), test_async_flow_returns_the_same_wire_shape_as_sync(), test_bad_input_is_rejected_synchronously(), test_engine_failure_is_an_immediate_500_and_nothing_is_stored(), test_invalid_eye_is_rejected_synchronously(), test_missing_eye_stays_null_instead_of_defaulting_to_right() (+2 more)
 
 ### Community 124 - "Migration notes"
-Cohesion: 0.10
-Nodes (16): ClaudeExternalEyeOutputError, 2026-11-21 — Phase 0, at `d339fc5` (kit commit on `main` @ `212f773`), 2026-11-22 — local run with the real key (closes Phase 2's manual check), Baseline, Edit map, Eval results, External-eye evaluation, first real run (2026-12-08), External-eye probability-sum fix (2026-12-09) (+8 more)
+Cohesion: 0.07
+Nodes (22): ClaudeExternalEyeOutputError, 2026-11-21 — Phase 0, at `d339fc5` (kit commit on `main` @ `212f773`), 2026-11-21 — Phase 0, confirmed by grep of `tests/`, 2026-11-22 — local run with the real key (closes Phase 2's manual check), Baseline, Edit map, Eval results, External-eye evaluation, first real run (2026-12-08) (+14 more)
 
 ### Community 125 - "analysis_crud.py"
-Cohesion: 0.17
+Cohesion: 0.20
 Nodes (17): _build_synthetic_tree(), _make_jpeg(), prep(), test_average_hash_identical_and_near_duplicate(), test_detect_near_duplicates_reports_reencoded_pair(), test_docstring_notes_no_patient_id(), test_extract_zip_safe_rejects_path_traversal(), test_find_class_root_direct_and_nested() (+9 more)
 
-### Community 126 - "2026-11-21 — Phase 0, confirmed by grep of `tests/`"
-Cohesion: 0.40
-Nodes (4): 2026-11-21 — Phase 0, confirmed by grep of `tests/`, Test impact, install(), test_demo_defaults_are_safe()
-
-### Community 127 - "ReminderSettingsViewModel"
-Cohesion: 0.21
-Nodes (3): ReminderSettings, ReminderScheduler, ReminderSettingsViewModel
+### Community 126 - "AnalysisApi.kt"
+Cohesion: 0.22
+Nodes (5): AnalysisApi, AnalysisFinding, AnalysisTypeInfo, AnalyzeResponse, KtorAnalysisApi
 
 ### Community 128 - "prepare_external_eye_kaggle.py"
 Cohesion: 0.20
@@ -595,17 +612,17 @@ Nodes (9): Candidate, clean(), label_for(), main(), sample(), scan(), write_outp
 Cohesion: 0.42
 Nodes (10): expect(), expect_analysis(), fail(), find_image(), green(), pass(), post(), red() (+2 more)
 
-### Community 132 - "Backend ⇄ app wire contract"
-Cohesion: 0.50
-Nodes (3): Backend ⇄ app wire contract, Checklist for any contract change, Rules
+### Community 131 - "synthetic.py"
+Cohesion: 0.26
+Nodes (7): main(), blurry_jpeg(), calibrated_jpeg(), dark_jpeg(), norefer_jpeg(), not_an_image(), refer_jpeg()
 
-### Community 135 - "External-eye evaluation"
-Cohesion: 0.33
-Nodes (5): Data, External-eye evaluation, How to run, Results (2026-12-08), What runs
-
-### Community 136 - "PredictResponse"
+### Community 135 - "prepare_jpeg"
 Cohesion: 0.18
-Nodes (6): PendingUploadStore, PredictResponse, TaskResponse, TaskStatusResponse, FakePendingUploadStore, ApiService
+Nodes (6): _decodes_to(), _is_upright(), _kept_app(), prepare_jpeg(), _strip_metadata(), estimate_input_tokens()
+
+### Community 136 - "_install_in_memory_crud"
+Cohesion: 0.24
+Nodes (7): _build_crud(), _install_in_memory_crud(), create_exam_with_result(), find_by_idempotency_key(), find_recent_duplicate(), _fresh(), _wire_row()
 
 ### Community 137 - "fundus_v2.md"
 Cohesion: 0.25
@@ -635,9 +652,13 @@ Nodes (7): How sure this is, Next steps (the rule's "After the decision"), Paire
 Cohesion: 0.30
 Nodes (8): _percentile(), _predict(), test_four_concurrent_predicts_each_finish_under_25s(), one(), test_mock_predict_p95_under_300ms(), test_the_semaphore_is_released_under_concurrency(), one(), test_ungradable_path_is_not_slower_than_the_graded_one()
 
-### Community 145 - "external_eye_probs"
-Cohesion: 0.32
-Nodes (5): external_eye_probs(), _usable(), evaluate(), bounded(), screen()
+### Community 144 - "_FakeSession"
+Cohesion: 0.29
+Nodes (3): _build_db_base(), get_session(), _FakeSession
+
+### Community 145 - "prepare_dr.py"
+Cohesion: 0.43
+Nodes (3): convert(), main(), to_pixels()
 
 ### Community 146 - "db"
 Cohesion: 0.25
@@ -656,40 +677,44 @@ Cohesion: 0.50
 Nodes (3): maxDuration, functions, app/main.py
 
 ### Community 153 - "ClaudeExternalEyeAnalyzer"
-Cohesion: 0.26
-Nodes (5): ClaudeExternalEyeAnalyzer, _close_schema(), external_eye_json_schema(), External-eye evaluation harness (2026-12-08, not yet run on real API), test_external_eye_claude_schema_has_all_supported_classes()
+Cohesion: 0.13
+Nodes (12): ClaudeExternalEyeAnalyzer, _close_schema(), external_eye_json_schema(), _usable(), Data, External-eye evaluation, How to run, Results (2026-12-08) (+4 more)
 
-### Community 157 - "PredictPolling"
-Cohesion: 0.40
-Nodes (3): configureApi(), PredictPolling, ApiServiceTest
+### Community 155 - "test_claude_call_line_fields_and_no_secrets"
+Cohesion: 0.60
+Nodes (3): _call_records(), test_claude_call_line_fields_and_no_secrets(), test_quality_gate_failure_logs_no_claude_call()
 
 ### Community 158 - "ScreeningViewModel.kt"
 Cohesion: 0.09
-Nodes (12): friendlyErrorMessage(), httpErrorMessage(), Error, Idle, Loading, Queued, Success, UiState (+4 more)
+Nodes (11): friendlyErrorMessage(), httpErrorMessage(), Error, Idle, Loading, Queued, UiState, ApiService (+3 more)
 
 ### Community 163 - "fetch_skin.py"
-Cohesion: 0.16
-Nodes (7): main(), _pixel_hash(), download(), get_json(), main(), search(), main()
+Cohesion: 0.13
+Nodes (10): main(), _pixel_hash(), test_all_fifteen_legacy_keys_present(), test_golden_validates_against_frozen_schema(), main(), download(), get_json(), main() (+2 more)
+
+### Community 166 - "test_onnx_analyzer.py"
+Cohesion: 0.20
+Nodes (3): _FakeIO, _FakeSession, test_thread_counts_are_explicit_so_onnxruntime_never_pins_cpu_affinity()
 
 ## Knowledge Gaps
 - **57 isolated node(s):** `Idle`, `Loading`, `Error`, `Home`, `Patient` (+52 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1027 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **44 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1042 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **40 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `upload()` connect `Predict Step Failure Tests` to `Duplicate Retry Tests`, `Audit Regression Tests`, `Integration Auth Tests`, `test_logging.py`, `Error Envelope Tests`, `Rate Limit Tests`, `Contract Auth Tests`, `Predict Contract Tests`, `test_structured_logging.py`, `DB Failure Contract Tests`, `test_model_unavailable.py`, `Static Serving Integration`, `test_admin_key.py`, `Static Serving Contract`, `Ungradable Wire Tests`, `DB Failure Integration`, `Engine Spy Safety Test`, `test_storage_switch.py`, `test_analyze.py`, `test_error_detail_is_string.py`, `test_claude_wiring.py`?**
+- **Why does `upload()` connect `Predict Step Failure Tests` to `Duplicate Retry Tests`, `test_claude_call_line_fields_and_no_secrets`, `Audit Regression Tests`, `Integration Auth Tests`, `test_config_claude.py`, `Error Envelope Tests`, `Rate Limit Tests`, `Contract Auth Tests`, `Predict Contract Tests`, `test_structured_logging.py`, `DB Failure Contract Tests`, `test_model_unavailable.py`, `Static Serving Integration`, `test_admin_key.py`, `Static Serving Contract`, `Ungradable Wire Tests`, `DB Failure Integration`, `Engine Spy Safety Test`, `test_storage_switch.py`, `test_analyze.py`, `test_error_detail_is_string.py`, `test_failed_uploads.py`, `test_claude_wiring.py`?**
   _High betweenness centrality (0.072) - this node is a cross-community bridge._
 - **What connects `Idle`, `Loading`, `Error` to the rest of the system?**
   _57 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `EyeCareComponents.kt` be split into smaller, more focused modules?**
-  _Cohesion score 0.11724137931034483 - nodes in this community are weakly interconnected._
-- **Why does `PredictResponse` connect `PredictResponse` to `EyeComponents.kt`, `ScreeningViewModelTest.kt`, `EyeDetectTheme`, `ScreeningViewModelTest`, `ScreeningHistoryEntity`, `ResultHero.kt`, `ScreeningViewModel.kt`?**
-  _High betweenness centrality (0.048) - this node is a cross-community bridge._
+  _Cohesion score 0.12962962962962962 - nodes in this community are weakly interconnected._
+- **Why does `PredictResponse` connect `ScreeningViewModelTest.kt` to `EyeComponents.kt`, `EyeDetectTheme`, `ScreeningHistoryEntity`, `ResultHero.kt`, `ScreeningViewModel.kt`?**
+  _High betweenness centrality (0.049) - this node is a cross-community bridge._
 - **Should `ApiClient.kt` be split into smaller, more focused modules?**
-  _Cohesion score 0.09475806451612903 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.12418300653594772 - nodes in this community are weakly interconnected._
 - **Why does `QualityLevel` connect `EyeComponents.kt` to `QualityLevel`, `Camera & Language UI`, `PupilHeuristics`, `ScreeningViewModelTest.kt`, `QualityLevel`, `Eye Symmetry Analysis`, `History Screen UI`, `ScreeningViewModel.kt`, `PupilHeuristicsTest`?**
-  _High betweenness centrality (0.032) - this node is a cross-community bridge._
+  _High betweenness centrality (0.041) - this node is a cross-community bridge._
 - **Should `Image Preprocessing` be split into smaller, more focused modules?**
-  _Cohesion score 0.06804214223002635 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.08215488215488216 - nodes in this community are weakly interconnected._
