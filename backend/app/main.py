@@ -194,7 +194,12 @@ def _storage_ok() -> bool:
 _CLAUDE_OK_TTL_S = 60.0
 _CLAUDE_FAILED_TTL_S = 10.0
 _CLAUDE_PING_TIMEOUT_S = 5.0
-_clock = time.monotonic
+
+
+def _clock() -> float:
+    # Wall-clock time: Vercel pauses idle instances, and nothing documents that
+    # time.monotonic advances during the pause.
+    return time.time()
 
 
 async def _claude_ok(app: FastAPI) -> bool | None:

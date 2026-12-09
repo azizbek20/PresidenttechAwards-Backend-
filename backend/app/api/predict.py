@@ -380,6 +380,53 @@ async def run_screening(
                 # model output is a 500 and nothing is persisted (CLAUDE.md).
                 logger.exception("inference failed for exam %s", exam_id)
                 raise ApiError(500, "inference_error", _D_INFERENCE) from exc
+
+        # ---- 7. verdict (threshold lives server-side, only here) -------------
+        if wants_jpeg:
+            result = decide_from_assessment(
+                claude_pred["assessment"] if claude_pred else None,
+                report.ok,
+                settings.referable_threshold,
+                settings.uncertain_refers,
+            )
+        else:
+            result = decide(pred, report.ok, settings.referable_threshold)
+
+        # ---- 8. heatmap: removed in the Claude migration (plan §3.1) ----------
+        heatmap_url: str | None = None
+
+        # ---- 9. C2: the patient code is non-null from here on ----------------
+        patient_code = patient_id or crud.generate_patient_code()
+
+        # ---- 10. unconditional persistence (C10) -----------------------------
+        processed_at = _utc_now()
+        request_id = str(uuid4())
+        observability.bind(request_id=request_id)
+        if wants_jpeg:
+            # The engine's version even when the gate stopped the call, so a
+            # Claude deployment never records "mock-v0".
+            model_version = str(getattr(engine, "model_version", settings.eye_model_version))
+        else:
+            model_version = pred["model_version"] if pred else settings.eye_model_version
+        assessment_json = (
+            claude_pred["assessment"].model_dump_json() if claude_pred else None
+        )
+        if claude_pred is not None:
+            # One line per Claude call (backend/CLAUDE.md); failures are logged
+            # where they happen, above. Never the image bytes, the key or the
+            # patient id.
+            log_claude_call(
+                logger,
+                task="fundus",
+                request_id=request_id,
+                exam_id=exam_id,
+                model_version=claude_pred["model_version"],
+                latency_ms=round(claude_pred["latency_ms"]),
+                input_tokens=claude_pred["input_tokens"],
+                output_tokens=claude_pred["output_tokens"],
+                image_type=str(claude_pred["assessment"].image_type),
+                decision=str(result.decision),
+            )
     except Exception as exc:
         # Nothing is written before _persist, so record why this photo has no row.
         await record_failed_upload(
@@ -392,52 +439,6 @@ async def run_screening(
         )
         raise
 
-    # ---- 7. verdict (threshold lives server-side, only here) -------------
-    if wants_jpeg:
-        result = decide_from_assessment(
-            claude_pred["assessment"] if claude_pred else None,
-            report.ok,
-            settings.referable_threshold,
-            settings.uncertain_refers,
-        )
-    else:
-        result = decide(pred, report.ok, settings.referable_threshold)
-
-    # ---- 8. heatmap: removed in the Claude migration (plan §3.1) ----------
-    heatmap_url: str | None = None
-
-    # ---- 9. C2: the patient code is non-null from here on ----------------
-    patient_code = patient_id or crud.generate_patient_code()
-
-    # ---- 10. unconditional persistence (C10) -----------------------------
-    processed_at = _utc_now()
-    request_id = str(uuid4())
-    observability.bind(request_id=request_id)
-    if wants_jpeg:
-        # The engine's version even when the gate stopped the call, so a
-        # Claude deployment never records "mock-v0".
-        model_version = str(getattr(engine, "model_version", settings.eye_model_version))
-    else:
-        model_version = pred["model_version"] if pred else settings.eye_model_version
-    assessment_json = (
-        claude_pred["assessment"].model_dump_json() if claude_pred else None
-    )
-    if claude_pred is not None:
-        # One line per Claude call (backend/CLAUDE.md); failures are logged
-        # where they happen, above. Never the image bytes, the key or the
-        # patient id.
-        log_claude_call(
-            logger,
-            task="fundus",
-            request_id=request_id,
-            exam_id=exam_id,
-            model_version=claude_pred["model_version"],
-            latency_ms=round(claude_pred["latency_ms"]),
-            input_tokens=claude_pred["input_tokens"],
-            output_tokens=claude_pred["output_tokens"],
-            image_type=str(claude_pred["assessment"].image_type),
-            decision=str(result.decision),
-        )
     try:
         await run_in_threadpool(
             _persist,
