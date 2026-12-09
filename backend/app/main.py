@@ -208,7 +208,9 @@ async def _claude_ok(app: FastAPI) -> bool | None:
     if not getattr(engine, "wants_jpeg", False):
         return None
     client = getattr(engine, "_client", None)
-    if client is None:  # no key: the model check already says not ready
+    if client is None:
+        # No key: /predict answers 503 model_unavailable, so this is not ready in
+        # any mode (backend/CLAUDE.md, model gate).
         return False
     state = app.state
     if not hasattr(state, "claude_check_lock"):
