@@ -14,7 +14,8 @@ import pytest
 
 from tests.contract.test_analyze_non_eye_photo import _analyze, _answer
 from tests.contract.test_claude_wiring import ClaudeApp, claude_app  # noqa: F401
-from tests.fakes import FakeAnthropic
+from tests.contract.conftest import upload
+from tests.fakes import FakeAnthropic, make_assessment
 
 
 def _failed_rows() -> list[Any]:
@@ -154,3 +155,34 @@ def test_a_failure_record_that_cannot_be_written_leaves_the_500_unchanged(
     assert response.status_code == 500, response.text
     assert response.json()["error"] == "inference_error"
     assert _failed_rows() == []
+
+
+def test_a_failure_after_the_verdict_step_is_recorded_too(
+    claude_app: ClaudeApp,
+    refer_jpeg_bytes: bytes,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # The verdict, the model version and the claude_call log line run after
+    # inference and before the result is written: a failure there is the same case.
+    from fastapi.testclient import TestClient
+
+    def broken_verdict(*_: Any, **__: Any) -> Any:
+        raise RuntimeError("verdict went wrong")
+
+    claude_app.use(FakeAnthropic.returning(make_assessment()))
+    monkeypatch.setattr("app.api.predict.decide_from_assessment", broken_verdict)
+    quiet = TestClient(claude_app.client.app, raise_server_exceptions=False)
+
+    response = quiet.post("/api/v1/predict", files=upload(refer_jpeg_bytes), data={"eye": "right"})
+
+    assert response.status_code == 500, response.text
+    assert response.json()["error"] == "inference_error"
+    assert claude_app.client.get("/api/v1/exams").json() == []
+    [row] = _failed_rows()
+    assert row.route == "predict"
+    assert row.error == "inference_error"
+    assert row.error_type == "RuntimeError"
+    assert row.where.startswith("app/api/predict.py:")
+    [photo] = _photos()
+    assert photo.stem == row.id
+    assert "went wrong" not in _text_of(row)

@@ -99,3 +99,23 @@ def test_a_failed_claude_check_is_retried_after_ten_seconds(
     assert len(fake.calls) == 2
     assert response.status_code == 200, response.text
     assert response.json()["checks"]["claude"] is True
+
+
+def test_the_cache_counts_wall_clock_time(
+    claude_app: ClaudeApp, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Vercel pauses an idle instance between requests, and nothing documents that a
+    # monotonic clock advances during the pause. If it stopped, one cached answer,
+    # even a failure, could outlive its TTL by hours.
+    import time
+
+    real_time = time.time
+    offset = [0.0]
+    monkeypatch.setattr(time, "time", lambda: real_time() + offset[0])
+    fake = claude_app.use(FakeAnthropic.returning(make_assessment()))
+
+    _ready(claude_app)
+    offset[0] += 61
+    _ready(claude_app)
+
+    assert len(fake.calls) == 2
