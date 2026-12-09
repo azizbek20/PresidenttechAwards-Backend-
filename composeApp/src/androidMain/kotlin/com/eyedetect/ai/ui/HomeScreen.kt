@@ -1,14 +1,19 @@
 package com.eyedetect.ai.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -18,6 +23,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import com.eyedetect.ai.R
 import com.eyedetect.ai.data.eyecare.EyeCarePreferencesRepository
 import com.eyedetect.ai.data.eyecare.ExerciseStats
@@ -39,16 +46,18 @@ fun HomeScreen(
     onEyeCare: () -> Unit,
     onHistory: () -> Unit,
     onAnalysis: () -> Unit = {},
+    onChat: () -> Unit = {},
     onAbout: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val eyeCareRepo = remember { EyeCarePreferencesRepository(context) }
     val stats by eyeCareRepo.stats.collectAsState(initial = ExerciseStats())
 
-    Column(
-        modifier = Modifier.fillMaxSize().padding(Spacing.xl).verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(Spacing.lg),
-    ) {
+    Box(modifier = Modifier.fillMaxSize()) {
+        Column(
+            modifier = Modifier.fillMaxSize().padding(Spacing.xl).verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(Spacing.lg),
+        ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -126,6 +135,21 @@ fun HomeScreen(
                 subtitle = stringResource(R.string.home_history_subtitle),
                 emoji = "🗂️",
                 onClick = onHistory,
+            )
+            }
+        }
+        FloatingActionButton(
+            onClick = onChat,
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .windowInsetsPadding(WindowInsets.safeDrawing)
+                .padding(Spacing.md),
+        ) {
+            Text(
+                "💬",
+                modifier = Modifier.semantics {
+                    contentDescription = context.getString(R.string.chat_title)
+                },
             )
         }
         MenuCard(

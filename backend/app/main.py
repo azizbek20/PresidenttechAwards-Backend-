@@ -38,6 +38,7 @@ from starlette.concurrency import run_in_threadpool
 
 import app.db.base as db_base  # Agent B; arrives at the Phase 2 merge.
 from app.api import analyze as analyze_api
+from app.api import chat as chat_api
 from app.api import report as report_api
 from app.api import exams as exams_api
 from app.api import predict as predict_api
@@ -116,6 +117,12 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     await run_in_threadpool(db_base.init_db)
 
     app.state.engine = get_engine(settings)
+    app.state.chat_client = None
+    anthropic_api_key = (settings.anthropic_api_key or "").strip()
+    if anthropic_api_key:
+        from app.inference.claude_http import ClaudeHTTPClient
+
+        app.state.chat_client = ClaudeHTTPClient(anthropic_api_key)
     if settings.eye_model_source == "claude":
         from app.analysis.claude_analyzer import ClaudeExternalEyeAnalyzer
 
@@ -147,6 +154,9 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     try:
         yield
     finally:
+        chat_client = getattr(app.state, "chat_client", None)
+        if chat_client is not None:
+            await chat_client.close()
         analyzer = getattr(app.state, "external_eye_analyzer", None)
         try:
             if analyzer is not None:
@@ -311,6 +321,7 @@ def create_app() -> FastAPI:
     api.include_router(predict_api.router, tags=["predict"])
     api.include_router(exams_api.router, tags=["exams"])
     api.include_router(analyze_api.router, tags=["analysis"])
+    api.include_router(chat_api.router, tags=["chat"])
     api.include_router(report_api.router, tags=["report"])
     app.include_router(api)
 

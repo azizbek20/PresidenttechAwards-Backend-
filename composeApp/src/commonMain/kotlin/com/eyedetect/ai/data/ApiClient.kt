@@ -20,6 +20,7 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import io.ktor.http.Headers
 import io.ktor.http.HttpHeaders
+import io.ktor.http.contentType
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.json.Json
 
@@ -89,6 +90,27 @@ class KtorApiService(
     }
 }
 
+@Serializable
+data class ChatRequest(val message: String)
+
+@Serializable
+data class ChatResponse(val reply: String)
+
+interface ChatApi {
+    suspend fun send(message: String): ChatResponse
+}
+
+class KtorChatApi(
+    private val client: HttpClient,
+    private val baseUrl: () -> String,
+) : ChatApi {
+    override suspend fun send(message: String): ChatResponse =
+        client.post("${baseUrl()}api/v1/chat") {
+            contentType(ContentType.Application.Json)
+            setBody(ChatRequest(message))
+        }.body()
+}
+
 object ApiClient {
     val baseUrl: String get() = AppConfig.API_BASE_URL
 
@@ -104,6 +126,7 @@ object ApiClient {
     val service: ApiService = KtorApiService(client) { baseUrl }
 
     val analysis: AnalysisApi = KtorAnalysisApi(client) { baseUrl }
+    val chat: ChatApi = KtorChatApi(client) { baseUrl }
 
     /** `POST /api/v1/report`: foydalanuvchi AI natijasini noto'g'ri yoki nomaqbul deb belgilaydi. */
     suspend fun reportAi(report: AiReport) {

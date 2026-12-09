@@ -320,6 +320,34 @@ async def analyze(
 # Admin-only: without a patient_id the list holds every patient's analyses and
 # photo URLs, and the app key ships inside the APK. The app never calls these.
 @router.get(
+    "/analyses/by-patient/{patient_id}",
+    response_model=list[AnalyzeResponse],
+)
+async def list_patient_analyses(
+    patient_id: str,
+    analysis_type: str | None = Query(default=None),
+    limit: int = Query(default=50, ge=1, le=100),
+) -> list[AnalyzeResponse]:
+    patient_code = _clean(patient_id)
+    if patient_code is None:
+        raise ApiError(422, "validation_error", "Bemor ID majburiy")
+
+    mode = get_settings().eye_mode
+
+    def _read() -> list[dict[str, Any]]:
+        with db_base.get_session() as session:
+            rows = analysis_crud.list_analyses(
+                session,
+                patient_code=patient_code,
+                analysis_type=_clean(analysis_type),
+                limit=limit,
+            )
+            return [analysis_crud.analysis_to_wire(r, mode=mode) for r in rows]
+
+    return [AnalyzeResponse.model_validate(r) for r in await run_in_threadpool(_read)]
+
+
+@router.get(
     "/analyses",
     response_model=list[AnalyzeResponse],
     dependencies=[Depends(require_admin_key)],
