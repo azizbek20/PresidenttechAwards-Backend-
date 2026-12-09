@@ -454,3 +454,42 @@ The external-eye eval (PR #43, 298 web photos) found 31 answers (10.4%) rejected
 - A `top_finding` tied with another code at the highest probability is accepted (it used to fail when it named the second of the tied codes).
 - The server already takes the top finding and the risk from the per-code probabilities (`analyze.py`), so the wire contract does not change.
 - Re-sending the same 31 photos through the fixed code (2026-12-09): all 31 passed (Claude's raw sums 0.986–1.029, rescaled to 1.0), 29 of 31 were named correctly, none ungradable, $0.44. Counting those answers with the first run gives cataract 85/100, conjunctivitis 67/100 and normal 94/98: two runs combined, not a fresh measurement.
+
+## Non-eye photo sent as external_eye: 500 instead of ungradable (2026-12-09)
+
+- **Report (Komiljon, production, 04:46 and 04:48 UTC):** an IDRiD fundus JPEG (2000×1328, 323 KB) sent from the app (1.1.1-rc1) to `POST /api/v1/analyze` as `external_eye` returned `500 inference_error` twice, after 6–8 s. Expected: `risk_level=ungradable` (retake). The photo stayed in Blob both times.
+- **Cause (from the code):** `external_eye_probs()` ignores the findings of any answer that is not `gradable` with `image_type="external_eye"`. But `assess_with_usage()` still required all 21 codes for every answer, plus a probability sum of 1.0 and a matching top finding whenever `gradable` was true. Two answers to a non-eye photo turn into a 500:
+  - `image_type=other` with fewer than 21 findings fails the completeness check (`claude_analyzer.py:230`). Real Claude produced this answer (see below).
+  - `image_type=other, gradable=true` with every probability 0 fails the sum check (`:235`). The tests use this shape, but no real call has produced it.
+
+  The top-finding and probability checks (`:239`, `:241`) sit behind the same gate, and no real call has failed them. The external-eye eval (PR #43) had no non-eye photos, so no real answer had taken this path before.
+- **Reproduced with real Claude (local A/B, 2026-12-09, 6 billed calls):**
+  - **Setup:** two local servers, one built from `main` at `b9220a7` (the code production runs) and one from this branch. Both used `EYE_MODE=shadow`, `EYE_MODEL_SOURCE=claude`, `claude-sonnet-5-5`, external-eye prompt v1, `DEDUP_WINDOW_MIN=0`, and scratch SQLite and storage.
+  - **Photos:** IDRiD test photos 013, 058 and 073, resized to 2000×1328 like the reported photo. Each server received all three as `external_eye`.
+  - **`main`:** IDRiD_058 returned `500 inference_error` after 2.9 s; `where` was `claude_analyzer.py:230`. The other two returned 200 `ungradable`.
+  - **Branch:** all three returned 200 `ungradable`, with no findings and the retake advice.
+  - **Image type:** five of the six `claude_call` lines logged `image_type=other`. The failing call logged none. Its answer is inferred from the branch's run of the same photo: `other` with 175 output tokens, against 745–1331 for answers that list all 21 findings.
+  - **What this shows:** real Claude returns an answer that `main` rejects, through a check that the fix now gates. The three green results alone prove little, because `main` also passed 2 of the 3 photos without the fix. The contract tests fix that answer shape to 200 `ungradable`.
+- **Not confirmed from production:**
+  - Nobody read the Vercel logs for 04:46 and 04:48 (Hobby keeps them 1 hour).
+  - The photos above are IDRiD reconstructions, not Komiljon's bytes.
+  - The local failure took 2.9 s, where his took 6–8 s.
+  - In the JSON line `analysis inference failed (external_eye)`, `where` names the line that raised.
+- **Fix:** the completeness, sum, top-finding and probability checks now run under the same gate as `external_eye_probs()`. Every answer whose findings are used is checked exactly as before.
+- **Tests first (`3cecdde`):**
+  - Four unit shapes: `other`+gradable with sum 0; `other`+gradable with no findings; `other`+ungradable with no findings; `external_eye`+ungradable with 3 findings.
+  - One HTTP case in `tests/contract/test_analyze_non_eye_photo.py`: 200, `ungradable`, no findings, row stored.
+  - All 5 failed before the fix. The HTTP case returned the exact production envelope, logged at `claude_analyzer.py:235`. The fix commit (`808fc58`) touches no tests.
+  - After review (`e728679`): two HTTP guards. A gradable `external_eye` answer with a missing code, or summing to 0.93, must still be `500 inference_error` with no row stored. A mutant that turns every analyzer error into `ungradable` fails both guards.
+- **Independent review (three agents, given the diff but not the author's conclusion):**
+  - The safety reviewer found no defect. Every answer whose findings are used is checked as before, and nothing moved from 200 to 500.
+  - The test reviewer asked for the guards above.
+  - A blind root-cause pass on `main` reached the same cause. It reproduced the production envelope from the answer shapes `other`+gradable sum 0 (`:235`), short findings (`:230`), and top or probability mismatches (`:239`, `:241`).
+  - Not covered by this fix, and still a 500: an out-of-range number (`:225`), a refusal (`:207`), an API error, or Claude calling a fundus photo `external_eye` with a bad sum.
+- **`scripts/smoke_claude.sh`** now also posts to `/api/v1/analyze`, which makes 6 billed calls instead of 4. `external_eye.*` must be graded (low, medium or high). `referable.*` sent as external eye must be `ungradable`.
+- **Gate** (new Linux machine, Python 3.11.15 venv from `requirements-dev.txt`): ruff and mypy are clean; `748 passed, 1 skipped, 4 deselected`.
+- **Same class on the fundus path:** `claude_engine.py` only range-checks `icdr_grade` and `referable_probability`, on every answer. A non-fundus answer passes those checks, and the 2026-11-22 live smoke test returned UNGRADABLE for a front-of-eye photo. No change.
+- **Not changed (follow-ups):**
+  - The photo is saved before inference (the documented step order), so every 500 leaves a Blob with no row. This report left 2.
+  - Komiljon's morning ~30 s timeout is a different symptom: this bug fails in 6–8 s.
+  - `/health/ready` makes no Claude call on purpose, because each call would be billed.

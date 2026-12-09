@@ -1,1448 +1,1454 @@
 {
   "backend/admin/dashboard.py": {
-    "mtime": 1795335523.7683852,
-    "seen": 1796770072.35095,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2034426,
     "ast_hash": "a9298e385b9d572f2beb7451958a13d8",
     "semantic_hash": ""
   },
   "backend/app/__init__.py": {
-    "mtime": 1795285535.2010345,
-    "seen": 1796770072.350951,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2034445,
     "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
     "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
   },
   "backend/app/analysis/__init__.py": {
-    "mtime": 1795285535.2019324,
-    "seen": 1796770072.350952,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2034457,
     "ast_hash": "5084a3acdf4e2d6ed596318b8698b97c",
     "semantic_hash": "5084a3acdf4e2d6ed596318b8698b97c"
   },
   "backend/app/analysis/analyzer.py": {
-    "mtime": 1796667769.5562732,
-    "seen": 1796770072.350952,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2034464,
     "ast_hash": "03804e337e524d093bd2bb99c28c2878",
     "semantic_hash": ""
   },
   "backend/app/analysis/catalog.py": {
-    "mtime": 1796667769.5563798,
-    "seen": 1796770072.3509529,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.203447,
     "ast_hash": "0960bc67913d6e8a4d09eb0e2ab98f17",
     "semantic_hash": ""
   },
   "backend/app/analysis/schemas.py": {
-    "mtime": 1795285535.1932743,
-    "seen": 1796770072.350954,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2034488,
     "ast_hash": "f5c3f8e2a680792bf463b376d44ad6aa",
     "semantic_hash": "f5c3f8e2a680792bf463b376d44ad6aa"
   },
   "backend/app/api/__init__.py": {
-    "mtime": 1795285535.193405,
-    "seen": 1796770072.350954,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2034495,
     "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
     "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
   },
   "backend/app/api/analyze.py": {
-    "mtime": 1796669441.1335266,
-    "seen": 1796770072.350955,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2034502,
     "ast_hash": "b700ecaf43b28dd8f7e136a3c6abd586",
     "semantic_hash": ""
   },
   "backend/app/api/deps.py": {
-    "mtime": 1795288541.0569563,
-    "seen": 1796770072.350955,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.203451,
     "ast_hash": "66c6fcf177ac70d3871c7ce257ac0dc3",
     "semantic_hash": ""
   },
   "backend/app/api/exams.py": {
-    "mtime": 1795335505.949118,
-    "seen": 1796770072.350956,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2034514,
     "ast_hash": "154c23dbea86ededfbe432e93e1cf0ac",
     "semantic_hash": ""
   },
   "backend/app/api/predict.py": {
-    "mtime": 1796669441.1336985,
-    "seen": 1796770072.350956,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2034519,
     "ast_hash": "093b9395458766b59f5e7c43a29f8ac5",
     "semantic_hash": ""
   },
   "backend/app/config.py": {
-    "mtime": 1796667769.5567842,
-    "seen": 1796770072.350958,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.203454,
     "ast_hash": "9c36fc2b2aa08eb3dcf2fc5ab86e525b",
     "semantic_hash": ""
   },
   "backend/app/core/__init__.py": {
-    "mtime": 1795285535.1969614,
-    "seen": 1796770072.350958,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2034547,
     "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
     "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
   },
   "backend/app/core/errors.py": {
-    "mtime": 1795285535.1978633,
-    "seen": 1796770072.350958,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2034552,
     "ast_hash": "59e24e8a090b4e60bcb2b298b6fe756d",
     "semantic_hash": "59e24e8a090b4e60bcb2b298b6fe756d"
   },
   "backend/app/core/limits.py": {
-    "mtime": 1795285535.1984208,
-    "seen": 1796770072.350959,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2034564,
     "ast_hash": "a03de6432a7168a480aa65f473296155",
     "semantic_hash": "a03de6432a7168a480aa65f473296155"
   },
   "backend/app/core/rate_limit.py": {
-    "mtime": 1796668248.5687728,
-    "seen": 1796770072.35096,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.203458,
     "ast_hash": "af32da358d334d04f6b89af8083610d3",
     "semantic_hash": ""
   },
   "backend/app/core/security.py": {
-    "mtime": 1795335575.5238914,
-    "seen": 1796770072.350961,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2034588,
     "ast_hash": "2e2497c2394f1f7ac0cfc119837240f2",
     "semantic_hash": ""
   },
   "backend/app/db/__init__.py": {
-    "mtime": 1795285535.2001426,
-    "seen": 1796770072.350961,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2034593,
     "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
     "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
   },
   "backend/app/db/analysis_crud.py": {
-    "mtime": 1796667769.5568771,
-    "seen": 1796770072.350961,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.20346,
     "ast_hash": "0be9a9048b32e918919ea629ed2dcc50",
     "semantic_hash": ""
   },
   "backend/app/db/base.py": {
-    "mtime": 1796668248.5683613,
-    "seen": 1796770072.350962,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2034607,
     "ast_hash": "fc5205a6a5a0070c03f7c704bd70c5b6",
     "semantic_hash": ""
   },
   "backend/app/db/crud.py": {
-    "mtime": 1795288530.5858958,
-    "seen": 1796770072.350962,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2034612,
     "ast_hash": "df1e7e74cb3fbb3ad0d77d15bdd888d0",
     "semantic_hash": ""
   },
   "backend/app/db/models.py": {
-    "mtime": 1795289109.7450442,
-    "seen": 1796770072.3509629,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.203462,
     "ast_hash": "997c32d50b276904a63df188475b211a",
     "semantic_hash": ""
   },
   "backend/app/inference/__init__.py": {
-    "mtime": 1795285535.1935234,
-    "seen": 1796770072.3509629,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2034624,
     "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
     "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
   },
   "backend/app/inference/decision.py": {
-    "mtime": 1795288523.3269217,
-    "seen": 1796770072.350966,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.203467,
     "ast_hash": "629899b375591c8636a5dbda4e366db0",
     "semantic_hash": ""
   },
   "backend/app/inference/engine.py": {
-    "mtime": 1795288479.1672616,
-    "seen": 1796770072.350966,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2034676,
     "ast_hash": "1d82acea961da7fad21ef111343a463b",
     "semantic_hash": ""
   },
   "backend/app/inference/mock_engine.py": {
-    "mtime": 1795285535.1954985,
-    "seen": 1796770072.350967,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2034688,
     "ast_hash": "7871ae6008c4cd60be9e6445709f3a02",
     "semantic_hash": "7871ae6008c4cd60be9e6445709f3a02"
   },
   "backend/app/inference/preprocess.py": {
-    "mtime": 1795285535.1968784,
-    "seen": 1796770072.3509681,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2034693,
     "ast_hash": "18b1860d666b4481af9c8c94d5b87697",
     "semantic_hash": "18b1860d666b4481af9c8c94d5b87697"
   },
   "backend/app/inference/quality.py": {
-    "mtime": 1795285535.1973972,
-    "seen": 1796770072.3509681,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.20347,
     "ast_hash": "77790c1531caa65589f52f3e423da973",
     "semantic_hash": "77790c1531caa65589f52f3e423da973"
   },
   "backend/app/main.py": {
-    "mtime": 1796770365.9273305,
-    "seen": 1796770380.088369,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2034707,
     "ast_hash": "4a3c3e2c7cb113d3399de7de1d9a1f07",
     "semantic_hash": ""
   },
   "backend/app/schemas.py": {
-    "mtime": 1795285535.1999373,
-    "seen": 1796770072.350969,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2034712,
     "ast_hash": "52d1e0ec6ffb900f4276bc90350e2cda",
     "semantic_hash": "52d1e0ec6ffb900f4276bc90350e2cda"
   },
   "backend/app/storage/__init__.py": {
-    "mtime": 1795288922.9906092,
-    "seen": 1796770072.350969,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2034717,
     "ast_hash": "6658b870f30d65d731465b6606d24a41",
     "semantic_hash": ""
   },
   "backend/app/storage/local.py": {
-    "mtime": 1795287808.9105659,
-    "seen": 1796770072.35097,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2034726,
     "ast_hash": "3a5029eda21b6ce46c6456b456fb62a6",
     "semantic_hash": ""
   },
   "backend/scripts/make_test_images.py": {
-    "mtime": 1795285535.199872,
-    "seen": 1796770072.350973,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2034795,
     "ast_hash": "be23fcb0dba35b5ada9f9db962f11016",
     "semantic_hash": "be23fcb0dba35b5ada9f9db962f11016"
   },
   "backend/scripts/smoke_test.sh": {
-    "mtime": 1795285535.2004142,
-    "seen": 1796770072.3509738,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2034812,
     "ast_hash": "32835878a0f0d245f9a26ae638472e47",
     "semantic_hash": "32835878a0f0d245f9a26ae638472e47"
   },
   "backend/tests/__init__.py": {
-    "mtime": 1795285535.1924365,
-    "seen": 1796770072.3509738,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2034817,
     "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
     "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
   },
   "backend/tests/conftest.py": {
-    "mtime": 1795285535.193489,
-    "seen": 1796770072.350975,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2034824,
     "ast_hash": "02df06d81be3cef61ab1ebfcfd8728dd",
     "semantic_hash": "02df06d81be3cef61ab1ebfcfd8728dd"
   },
   "backend/tests/contract/__init__.py": {
-    "mtime": 1795285535.193768,
-    "seen": 1796770072.350975,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2034829,
     "ast_hash": "3b2459771bdcab4daa29809260541c75",
     "semantic_hash": "3b2459771bdcab4daa29809260541c75"
   },
   "backend/tests/contract/_appkit.py": {
-    "mtime": 1795285535.1942427,
-    "seen": 1796770072.350976,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2034836,
     "ast_hash": "989be157998bcaacf6ed2bc1ea89d67d",
     "semantic_hash": "989be157998bcaacf6ed2bc1ea89d67d"
   },
   "backend/tests/contract/_shim.py": {
-    "mtime": 1795285535.1951208,
-    "seen": 1796770072.350976,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.203484,
     "ast_hash": "127bea0a2f41335b1ff2cc67f2ecc0ad",
     "semantic_hash": "127bea0a2f41335b1ff2cc67f2ecc0ad"
   },
   "backend/tests/contract/conftest.py": {
-    "mtime": 1795285535.1957836,
-    "seen": 1796770072.350977,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.203485,
     "ast_hash": "317da3a8c7b7e4d046fba924b1a17683",
     "semantic_hash": "317da3a8c7b7e4d046fba924b1a17683"
   },
   "backend/tests/contract/test_analyze.py": {
-    "mtime": 1796667769.5601835,
-    "seen": 1796770072.3509781,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2034862,
     "ast_hash": "91285499d19f77ef751c9b98e57d4c78",
     "semantic_hash": ""
   },
   "backend/tests/contract/test_audit_regressions.py": {
-    "mtime": 1795285535.1975343,
-    "seen": 1796770072.3509781,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.203488,
     "ast_hash": "5ef87cf508e7a4938d3c8fb010a79cc9",
     "semantic_hash": "5ef87cf508e7a4938d3c8fb010a79cc9"
   },
   "backend/tests/contract/test_auth.py": {
-    "mtime": 1795285535.1980474,
-    "seen": 1796770072.3509781,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2034888,
     "ast_hash": "5bee63e9f75f202297c55b727baf10fa",
     "semantic_hash": "5bee63e9f75f202297c55b727baf10fa"
   },
   "backend/tests/contract/test_db_failure.py": {
-    "mtime": 1795285535.1984327,
-    "seen": 1796770072.350979,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.20349,
     "ast_hash": "2db656aab3f61ca9678806b15c6be8c3",
     "semantic_hash": "2db656aab3f61ca9678806b15c6be8c3"
   },
   "backend/tests/contract/test_duplicate_retry.py": {
-    "mtime": 1795285535.1993182,
-    "seen": 1796770072.35098,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2034905,
     "ast_hash": "a84bb14d9ff0c94792312ceb684b8cde",
     "semantic_hash": "a84bb14d9ff0c94792312ceb684b8cde"
   },
   "backend/tests/contract/test_engine_spy.py": {
-    "mtime": 1795285535.199994,
-    "seen": 1796770072.35098,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.203491,
     "ast_hash": "b15b44e6a05292ee7eebb61c204c4ab5",
     "semantic_hash": "b15b44e6a05292ee7eebb61c204c4ab5"
   },
   "backend/tests/contract/test_error_detail_is_string.py": {
-    "mtime": 1795285535.2011569,
-    "seen": 1796770072.3509812,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.203492,
     "ast_hash": "8e74efca6392f10456dcd881603630f2",
     "semantic_hash": "8e74efca6392f10456dcd881603630f2"
   },
   "backend/tests/contract/test_error_envelope.py": {
-    "mtime": 1795285535.201851,
-    "seen": 1796770072.3509812,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2034924,
     "ast_hash": "72c0f48082568a052ce5818e88f5394a",
     "semantic_hash": "72c0f48082568a052ce5818e88f5394a"
   },
   "backend/tests/contract/test_model_unavailable.py": {
-    "mtime": 1795285535.202304,
-    "seen": 1796770072.350983,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2034943,
     "ast_hash": "57758a42111457dff19590008729e4f9",
     "semantic_hash": "57758a42111457dff19590008729e4f9"
   },
   "backend/tests/contract/test_patient_autogen.py": {
-    "mtime": 1795285535.193621,
-    "seen": 1796770072.350983,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.203495,
     "ast_hash": "01ae61a6f31a76c890381afbad9c20b6",
     "semantic_hash": "01ae61a6f31a76c890381afbad9c20b6"
   },
   "backend/tests/contract/test_predict_contract.py": {
-    "mtime": 1795285535.1938384,
-    "seen": 1796770072.3509839,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2034955,
     "ast_hash": "06b1dc5af4e8c3bb615e58b816b363a2",
     "semantic_hash": "06b1dc5af4e8c3bb615e58b816b363a2"
   },
   "backend/tests/contract/test_predict_step_failures.py": {
-    "mtime": 1795285535.194274,
-    "seen": 1796770072.3509839,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2034957,
     "ast_hash": "cc51f2d558dfa2eb1a72abc0e75455ee",
     "semantic_hash": "cc51f2d558dfa2eb1a72abc0e75455ee"
   },
   "backend/tests/contract/test_rate_limit.py": {
-    "mtime": 1795285535.194997,
-    "seen": 1796770072.3509839,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2034965,
     "ast_hash": "af87b6778316d71d7c969cd0e4e7f82e",
     "semantic_hash": "af87b6778316d71d7c969cd0e4e7f82e"
   },
   "backend/tests/contract/test_static_serving.py": {
-    "mtime": 1795287670.8235674,
-    "seen": 1796770072.350985,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2034974,
     "ast_hash": "40113266a1bd68f4850299f2761e3b40",
     "semantic_hash": ""
   },
   "backend/tests/contract/test_ungradable_wire.py": {
-    "mtime": 1795285535.1957715,
-    "seen": 1796770072.350986,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2034988,
     "ast_hash": "481bb319afeaca1303c26605fe7ec615",
     "semantic_hash": "481bb319afeaca1303c26605fe7ec615"
   },
   "backend/tests/fixtures/golden_predict.json": {
-    "mtime": 1795285535.1964068,
-    "seen": 1796770072.350989,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035015,
     "ast_hash": "ba6f11b23daa83b807b53d0d686e2e34",
     "semantic_hash": "ba6f11b23daa83b807b53d0d686e2e34"
   },
   "backend/tests/integration/__init__.py": {
-    "mtime": 1795285535.1966422,
-    "seen": 1796770072.350989,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035022,
     "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
     "semantic_hash": "d41d8cd98f00b204e9800998ecf8427e"
   },
   "backend/tests/integration/test_auth.py": {
-    "mtime": 1795285535.1974359,
-    "seen": 1796770072.35099,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035031,
     "ast_hash": "f03ffd9499e42bf7ebaefbc90ab5705f",
     "semantic_hash": "f03ffd9499e42bf7ebaefbc90ab5705f"
   },
   "backend/tests/integration/test_db_failure.py": {
-    "mtime": 1795285535.1982386,
-    "seen": 1796770072.35099,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035038,
     "ast_hash": "d7b54bd85a158be7bc254abeedc3e353",
     "semantic_hash": "d7b54bd85a158be7bc254abeedc3e353"
   },
   "backend/tests/integration/test_persistence.py": {
-    "mtime": 1795285535.1993399,
-    "seen": 1796770072.350991,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035043,
     "ast_hash": "6a86fc41ac838d8dbdbcd8f44441f8b4",
     "semantic_hash": "6a86fc41ac838d8dbdbcd8f44441f8b4"
   },
   "backend/tests/integration/test_predict_async.py": {
-    "mtime": 1795288834.9752927,
-    "seen": 1796770072.350991,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035058,
     "ast_hash": "799800720ff82a8c4d1a5a5a572391b4",
     "semantic_hash": ""
   },
   "backend/tests/integration/test_static_serving.py": {
-    "mtime": 1795287673.7255633,
-    "seen": 1796770072.350992,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035062,
     "ast_hash": "a9aed43a8934221da8408ff1bec9a188",
     "semantic_hash": ""
   },
   "backend/tests/perf/__init__.py": {
-    "mtime": 1795285535.2019567,
-    "seen": 1796770072.350993,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035074,
     "ast_hash": "e54231c53fa4b6e3026813eb00c87cdc",
     "semantic_hash": "e54231c53fa4b6e3026813eb00c87cdc"
   },
   "backend/tests/perf/test_latency.py": {
-    "mtime": 1795285535.202378,
-    "seen": 1796770072.350993,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.203508,
     "ast_hash": "edd2ef75b42656230f560de462890291",
     "semantic_hash": "edd2ef75b42656230f560de462890291"
   },
   "backend/tests/synthetic.py": {
-    "mtime": 1795285535.193502,
-    "seen": 1796770072.3509939,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035084,
     "ast_hash": "db91e8cca2378f7432be1fb1ace9cf43",
     "semantic_hash": "db91e8cca2378f7432be1fb1ace9cf43"
   },
   "backend/tests/test_frozen_kit.py": {
-    "mtime": 1795285535.19403,
-    "seen": 1796770072.3509939,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.203509,
     "ast_hash": "087aa8006944ced4efd284d80d1881ef",
     "semantic_hash": "087aa8006944ced4efd284d80d1881ef"
   },
   "backend/tests/unit/__init__.py": {
-    "mtime": 1795285535.1948252,
-    "seen": 1796770072.3509939,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035098,
     "ast_hash": "7fb2219caab1af55e309cf28622118e7",
     "semantic_hash": "7fb2219caab1af55e309cf28622118e7"
   },
   "backend/tests/unit/test_preprocess.py": {
-    "mtime": 1795285535.1960213,
-    "seen": 1796770072.350998,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035167,
     "ast_hash": "8bbd995dfe89470584f5db01b3ca940b",
     "semantic_hash": "8bbd995dfe89470584f5db01b3ca940b"
   },
   "backend/tests/unit/test_quality.py": {
-    "mtime": 1795285535.196755,
-    "seen": 1796770072.350999,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035172,
     "ast_hash": "1902eea0e51ef072d2488abb02718c44",
     "semantic_hash": "1902eea0e51ef072d2488abb02718c44"
   },
   "build.gradle.kts": {
-    "mtime": 1795285535.1995966,
-    "seen": 1796770072.350999,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035184,
     "ast_hash": "0abeb4522f308b6090c32e910df8006f",
     "semantic_hash": "0abeb4522f308b6090c32e910df8006f"
   },
   "composeApp/build.gradle.kts": {
-    "mtime": 1796770365.9279387,
-    "seen": 1796770380.088407,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035189,
     "ast_hash": "51563126367a49bd2b18293381b36c87",
     "semantic_hash": ""
   },
   "composeApp/src/androidMain/kotlin/com/eyedetect/ai/AnalysisViewModel.kt": {
-    "mtime": 1796667769.561907,
-    "seen": 1796770072.351,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035196,
     "ast_hash": "d1f9f0266a2337aed87f2591bcf1cdc6",
     "semantic_hash": ""
   },
   "composeApp/src/androidMain/kotlin/com/eyedetect/ai/ErrorMessages.kt": {
-    "mtime": 1795285535.205502,
-    "seen": 1796770072.351001,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.20352,
     "ast_hash": "7b15cbbb7967278124cfa407bdac4220",
     "semantic_hash": "7b15cbbb7967278124cfa407bdac4220"
   },
   "composeApp/src/androidMain/kotlin/com/eyedetect/ai/EyeCareApp.kt": {
-    "mtime": 1795285535.2055593,
-    "seen": 1796770072.3510022,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035208,
     "ast_hash": "1562ceb7498b8887b9c5d489d8c31559",
     "semantic_hash": "1562ceb7498b8887b9c5d489d8c31559"
   },
   "composeApp/src/androidMain/kotlin/com/eyedetect/ai/LocalePrefs.kt": {
-    "mtime": 1795285535.2056146,
-    "seen": 1796770072.3510022,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035215,
     "ast_hash": "db691480c531ce68bd6ba2c31b0b8486",
     "semantic_hash": "db691480c531ce68bd6ba2c31b0b8486"
   },
   "composeApp/src/androidMain/kotlin/com/eyedetect/ai/MainActivity.kt": {
-    "mtime": 1796770365.9280753,
-    "seen": 1796770380.0884101,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035222,
     "ast_hash": "2f9650e40e17dad0f273f6972582424d",
     "semantic_hash": ""
   },
   "composeApp/src/androidMain/kotlin/com/eyedetect/ai/ScreeningViewModel.kt": {
-    "mtime": 1796753794.6353092,
-    "seen": 1796770072.351003,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.203523,
     "ast_hash": "20f388b0f5f7528c63c2acc9a9473e7d",
     "semantic_hash": ""
   },
   "composeApp/src/androidMain/kotlin/com/eyedetect/ai/data/AppConfig.kt": {
-    "mtime": 1795285535.2058764,
-    "seen": 1796770072.351003,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035236,
     "ast_hash": "72f296f57681cd78dbb6b5b4e21545b6",
     "semantic_hash": "72f296f57681cd78dbb6b5b4e21545b6"
   },
   "composeApp/src/androidMain/kotlin/com/eyedetect/ai/data/Eye.kt": {
-    "mtime": 1795285535.2059329,
-    "seen": 1796770072.351004,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.203524,
     "ast_hash": "1878913f532807554e1706288a35584f",
     "semantic_hash": "1878913f532807554e1706288a35584f"
   },
   "composeApp/src/androidMain/kotlin/com/eyedetect/ai/data/eyecare/EyeCareModels.kt": {
-    "mtime": 1795285535.2059953,
-    "seen": 1796770072.351004,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035246,
     "ast_hash": "4ba0725ac972e0b80f6c4090ace1886a",
     "semantic_hash": "4ba0725ac972e0b80f6c4090ace1886a"
   },
   "composeApp/src/androidMain/kotlin/com/eyedetect/ai/data/eyecare/EyeCarePreferencesRepository.kt": {
-    "mtime": 1795285535.2060645,
-    "seen": 1796770072.3510048,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035255,
     "ast_hash": "7eca1e0710ec0d3390efc956a76759ed",
     "semantic_hash": "7eca1e0710ec0d3390efc956a76759ed"
   },
   "composeApp/src/androidMain/kotlin/com/eyedetect/ai/data/history/DatabaseKeyProvider.kt": {
-    "mtime": 1795285535.2061234,
-    "seen": 1796770072.3510048,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035265,
     "ast_hash": "909f77411f4b979773473b464a89b15e",
     "semantic_hash": "909f77411f4b979773473b464a89b15e"
   },
   "composeApp/src/androidMain/kotlin/com/eyedetect/ai/data/history/ScreeningHistoryDao.kt": {
-    "mtime": 1795285535.2061765,
-    "seen": 1796770072.351006,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.203527,
     "ast_hash": "cb11a136006300d83e019d9270e387f2",
     "semantic_hash": "cb11a136006300d83e019d9270e387f2"
   },
   "composeApp/src/androidMain/kotlin/com/eyedetect/ai/data/history/ScreeningHistoryDatabase.kt": {
-    "mtime": 1795285535.2062457,
-    "seen": 1796770072.351006,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035277,
     "ast_hash": "76e83b7e3f97710883aca61922b307ff",
     "semantic_hash": "76e83b7e3f97710883aca61922b307ff"
   },
   "composeApp/src/androidMain/kotlin/com/eyedetect/ai/data/history/ScreeningHistoryEntity.kt": {
-    "mtime": 1795285535.206304,
-    "seen": 1796770072.351007,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035282,
     "ast_hash": "bda799bde1056b597b5610f6c58021a3",
     "semantic_hash": "bda799bde1056b597b5610f6c58021a3"
   },
   "composeApp/src/androidMain/kotlin/com/eyedetect/ai/data/history/ScreeningHistoryRepository.kt": {
-    "mtime": 1795285535.1942096,
-    "seen": 1796770072.351007,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035286,
     "ast_hash": "1a44850835f997c0609e8dc6737d6828",
     "semantic_hash": "1a44850835f997c0609e8dc6737d6828"
   },
   "composeApp/src/androidMain/kotlin/com/eyedetect/ai/data/upload/PendingUploadDao.kt": {
-    "mtime": 1795285535.1946952,
-    "seen": 1796770072.351008,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035291,
     "ast_hash": "0c89a74b20fcc4216a90cb0cb33c71e5",
     "semantic_hash": "0c89a74b20fcc4216a90cb0cb33c71e5"
   },
   "composeApp/src/androidMain/kotlin/com/eyedetect/ai/data/upload/PendingUploadEntity.kt": {
-    "mtime": 1795285535.195181,
-    "seen": 1796770072.351008,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035298,
     "ast_hash": "aa3d603c8fc90e413edf2615c275b947",
     "semantic_hash": "aa3d603c8fc90e413edf2615c275b947"
   },
   "composeApp/src/androidMain/kotlin/com/eyedetect/ai/data/upload/PendingUploadRepository.kt": {
-    "mtime": 1795285535.1961584,
-    "seen": 1796770072.3510091,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035306,
     "ast_hash": "8bfd4883c80f5c2ec2cdc7a2fa7b58a0",
     "semantic_hash": "8bfd4883c80f5c2ec2cdc7a2fa7b58a0"
   },
   "composeApp/src/androidMain/kotlin/com/eyedetect/ai/eyecare/BlinkPalmViewModel.kt": {
-    "mtime": 1795285535.1967041,
-    "seen": 1796770072.3510091,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.203531,
     "ast_hash": "130fd7bb1afd2d750499c8c121f70823",
     "semantic_hash": "130fd7bb1afd2d750499c8c121f70823"
   },
   "composeApp/src/androidMain/kotlin/com/eyedetect/ai/eyecare/ExerciseTimer.kt": {
-    "mtime": 1795285535.1974242,
-    "seen": 1796770072.3510091,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035315,
     "ast_hash": "42aa08fef99a52e658228179ad80df21",
     "semantic_hash": "42aa08fef99a52e658228179ad80df21"
   },
   "composeApp/src/androidMain/kotlin/com/eyedetect/ai/eyecare/FocusShiftViewModel.kt": {
-    "mtime": 1795285535.1982143,
-    "seen": 1796770072.35101,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.203532,
     "ast_hash": "d61e3645074da70b57622cb0d5ca18e5",
     "semantic_hash": "d61e3645074da70b57622cb0d5ca18e5"
   },
   "composeApp/src/androidMain/kotlin/com/eyedetect/ai/eyecare/FollowDotViewModel.kt": {
-    "mtime": 1795285535.19922,
-    "seen": 1796770072.35101,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035327,
     "ast_hash": "447a353b7dababb40bea2118fdaa0e46",
     "semantic_hash": "447a353b7dababb40bea2118fdaa0e46"
   },
   "composeApp/src/androidMain/kotlin/com/eyedetect/ai/eyecare/NotificationHelper.kt": {
-    "mtime": 1795285535.1997344,
-    "seen": 1796770072.351011,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035334,
     "ast_hash": "12f5c938e8cc2cbaec55ffc34642a919",
     "semantic_hash": "12f5c938e8cc2cbaec55ffc34642a919"
   },
   "composeApp/src/androidMain/kotlin/com/eyedetect/ai/eyecare/PomodoroScheduler.kt": {
-    "mtime": 1795285535.200724,
-    "seen": 1796770072.351011,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.203534,
     "ast_hash": "8831b3c60c703adc2e3a5dbad592074e",
     "semantic_hash": "8831b3c60c703adc2e3a5dbad592074e"
   },
   "composeApp/src/androidMain/kotlin/com/eyedetect/ai/eyecare/PomodoroViewModel.kt": {
-    "mtime": 1795285535.2015796,
-    "seen": 1796770072.351012,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035344,
     "ast_hash": "c33a13d63ae98b0fce941d21c25cca33",
     "semantic_hash": "c33a13d63ae98b0fce941d21c25cca33"
   },
   "composeApp/src/androidMain/kotlin/com/eyedetect/ai/eyecare/PomodoroWorker.kt": {
-    "mtime": 1795285535.202225,
-    "seen": 1796770072.351012,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.203535,
     "ast_hash": "66ff3e822fc484e0af652a316438d7cc",
     "semantic_hash": "66ff3e822fc484e0af652a316438d7cc"
   },
   "composeApp/src/androidMain/kotlin/com/eyedetect/ai/eyecare/ReminderScheduler.kt": {
-    "mtime": 1795285535.2024643,
-    "seen": 1796770072.3510132,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035353,
     "ast_hash": "8eb62b6335eee652e57846feb7bb848b",
     "semantic_hash": "8eb62b6335eee652e57846feb7bb848b"
   },
   "composeApp/src/androidMain/kotlin/com/eyedetect/ai/eyecare/ReminderSettingsViewModel.kt": {
-    "mtime": 1795285535.2026737,
-    "seen": 1796770072.3510132,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035358,
     "ast_hash": "3f61432ebca8510886a5788e55293872",
     "semantic_hash": "3f61432ebca8510886a5788e55293872"
   },
   "composeApp/src/androidMain/kotlin/com/eyedetect/ai/eyecare/ReminderWorker.kt": {
-    "mtime": 1795285535.2028813,
-    "seen": 1796770072.351014,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035363,
     "ast_hash": "2a050423defdb9ca1a51c4c6e5a14bac",
     "semantic_hash": "2a050423defdb9ca1a51c4c6e5a14bac"
   },
   "composeApp/src/androidMain/kotlin/com/eyedetect/ai/ui/CameraScreen.kt": {
-    "mtime": 1795285535.1937144,
-    "seen": 1796770072.351014,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035377,
     "ast_hash": "44a201b25257be628f53d90f534c96e7",
     "semantic_hash": "44a201b25257be628f53d90f534c96e7"
   },
   "composeApp/src/androidMain/kotlin/com/eyedetect/ai/ui/EyeLabels.kt": {
-    "mtime": 1795285535.1941898,
-    "seen": 1796770072.3510149,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035382,
     "ast_hash": "075398d1bfec36aac61c6efbccaed4e2",
     "semantic_hash": "075398d1bfec36aac61c6efbccaed4e2"
   },
   "composeApp/src/androidMain/kotlin/com/eyedetect/ai/ui/HistoryScreen.kt": {
-    "mtime": 1796753794.635664,
-    "seen": 1796770072.351016,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035387,
     "ast_hash": "77c2e136e4a9a6da989168ecc2f0e970",
     "semantic_hash": ""
   },
   "composeApp/src/androidMain/kotlin/com/eyedetect/ai/ui/HistoryViewModel.kt": {
-    "mtime": 1795285535.1957512,
-    "seen": 1796770072.351016,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035391,
     "ast_hash": "b733b6f478640cbfe3215e8be67235ef",
     "semantic_hash": "b733b6f478640cbfe3215e8be67235ef"
   },
   "composeApp/src/androidMain/kotlin/com/eyedetect/ai/ui/HomeScreen.kt": {
-    "mtime": 1796753794.6359153,
-    "seen": 1796770072.351016,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.20354,
     "ast_hash": "62a8e0b909ba9625524ec35568c3f4b7",
     "semantic_hash": ""
   },
   "composeApp/src/androidMain/kotlin/com/eyedetect/ai/ui/PatientScreen.kt": {
-    "mtime": 1795285535.1968718,
-    "seen": 1796770072.351017,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035406,
     "ast_hash": "44bc098878ff46f655873a5f7ff2cedd",
     "semantic_hash": "44bc098878ff46f655873a5f7ff2cedd"
   },
   "composeApp/src/androidMain/kotlin/com/eyedetect/ai/ui/ResultScreen.kt": {
-    "mtime": 1796770365.9283178,
-    "seen": 1796770380.088425,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035413,
     "ast_hash": "2e149cab8b4467db0ecf3517aba7023e",
     "semantic_hash": ""
   },
   "composeApp/src/androidMain/kotlin/com/eyedetect/ai/ui/analysis/AnalysisScreens.kt": {
-    "mtime": 1796770365.9284503,
-    "seen": 1796770380.0884259,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.203542,
     "ast_hash": "f66405b9080a7e5ccd5057580c5cc069",
     "semantic_hash": ""
   },
   "composeApp/src/androidMain/kotlin/com/eyedetect/ai/ui/components/EyeCareComponents.kt": {
-    "mtime": 1795285535.2005053,
-    "seen": 1796770072.351019,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035437,
     "ast_hash": "d4caa98bd73dc808f669821bcf9e1880",
     "semantic_hash": "d4caa98bd73dc808f669821bcf9e1880"
   },
   "composeApp/src/androidMain/kotlin/com/eyedetect/ai/ui/components/EyeComponents.kt": {
-    "mtime": 1796753794.6361933,
-    "seen": 1796770072.351019,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035444,
     "ast_hash": "2047f6de3ce7838af9a6a41bc854cf95",
     "semantic_hash": ""
   },
   "composeApp/src/androidMain/kotlin/com/eyedetect/ai/ui/components/LanguagePicker.kt": {
-    "mtime": 1795285535.2019434,
-    "seen": 1796770072.351019,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035449,
     "ast_hash": "ef825bb6a1aad239ed2519667e2408bc",
     "semantic_hash": "ef825bb6a1aad239ed2519667e2408bc"
   },
   "composeApp/src/androidMain/kotlin/com/eyedetect/ai/ui/eyecare/BlinkPalmScreen.kt": {
-    "mtime": 1795285535.202434,
-    "seen": 1796770072.35102,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035458,
     "ast_hash": "1a589341a12a98394e37c91e8265508d",
     "semantic_hash": "1a589341a12a98394e37c91e8265508d"
   },
   "composeApp/src/androidMain/kotlin/com/eyedetect/ai/ui/eyecare/EyeCareMenuScreen.kt": {
-    "mtime": 1795285535.2027254,
-    "seen": 1796770072.351021,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035465,
     "ast_hash": "d77705d3a2cea305afad8e847fc42ca9",
     "semantic_hash": "d77705d3a2cea305afad8e847fc42ca9"
   },
   "composeApp/src/androidMain/kotlin/com/eyedetect/ai/ui/eyecare/FocusShiftScreen.kt": {
-    "mtime": 1795285535.2028809,
-    "seen": 1796770072.351021,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035475,
     "ast_hash": "ac68cf6e5b70bcb724c4b9cfa2d21941",
     "semantic_hash": "ac68cf6e5b70bcb724c4b9cfa2d21941"
   },
   "composeApp/src/androidMain/kotlin/com/eyedetect/ai/ui/eyecare/FollowDotScreen.kt": {
-    "mtime": 1795285535.2030528,
-    "seen": 1796770072.351022,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.203548,
     "ast_hash": "be732e13c6671c9e86e817f51c3c271a",
     "semantic_hash": "be732e13c6671c9e86e817f51c3c271a"
   },
   "composeApp/src/androidMain/kotlin/com/eyedetect/ai/ui/eyecare/PomodoroScreen.kt": {
-    "mtime": 1795285535.1938353,
-    "seen": 1796770072.351022,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035484,
     "ast_hash": "28bbfd126606acd5c800b44f1ea86fd6",
     "semantic_hash": "28bbfd126606acd5c800b44f1ea86fd6"
   },
   "composeApp/src/androidMain/kotlin/com/eyedetect/ai/ui/eyecare/ReminderSettingsScreen.kt": {
-    "mtime": 1795285535.1943712,
-    "seen": 1796770072.351022,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.203549,
     "ast_hash": "4652d21fcca916b0db3c5fc2b3012f43",
     "semantic_hash": "4652d21fcca916b0db3c5fc2b3012f43"
   },
   "composeApp/src/androidMain/kotlin/com/eyedetect/ai/ui/theme/Color.kt": {
-    "mtime": 1796753794.6365879,
-    "seen": 1796770072.3510232,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035494,
     "ast_hash": "fc0a144b4cdfd3f750928c5cbd7f2ca8",
     "semantic_hash": ""
   },
   "composeApp/src/androidMain/kotlin/com/eyedetect/ai/ui/theme/Dimens.kt": {
-    "mtime": 1795285535.1961648,
-    "seen": 1796770072.3510232,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035499,
     "ast_hash": "273d93c7376156f4e5b1bfa6d4b20422",
     "semantic_hash": "273d93c7376156f4e5b1bfa6d4b20422"
   },
   "composeApp/src/androidMain/kotlin/com/eyedetect/ai/ui/theme/Theme.kt": {
-    "mtime": 1795285535.1968338,
-    "seen": 1796770072.3510242,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035506,
     "ast_hash": "d65c22d112bea4500ac143cdd9f0d9eb",
     "semantic_hash": "d65c22d112bea4500ac143cdd9f0d9eb"
   },
   "composeApp/src/androidMain/kotlin/com/eyedetect/ai/ui/theme/Type.kt": {
-    "mtime": 1795285535.1974764,
-    "seen": 1796770072.3510242,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035513,
     "ast_hash": "1715b9af5181163a15616a62521f1053",
     "semantic_hash": "1715b9af5181163a15616a62521f1053"
   },
   "composeApp/src/androidMain/kotlin/com/eyedetect/ai/upload/UploadScheduler.kt": {
-    "mtime": 1795285535.1984117,
-    "seen": 1796770072.3510249,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035515,
     "ast_hash": "e65d8768b340c816c8fd55fe5a806493",
     "semantic_hash": "e65d8768b340c816c8fd55fe5a806493"
   },
   "composeApp/src/androidMain/kotlin/com/eyedetect/ai/upload/UploadWorker.kt": {
-    "mtime": 1795285535.1988802,
-    "seen": 1796770072.3510249,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.203552,
     "ast_hash": "9fd512ab692c871afd629a1a9f25ad56",
     "semantic_hash": "9fd512ab692c871afd629a1a9f25ad56"
   },
   "composeApp/src/androidMain/kotlin/com/eyedetect/ai/vision/BitmapLoader.kt": {
-    "mtime": 1795285535.1997955,
-    "seen": 1796770072.3510258,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035525,
     "ast_hash": "27b9e84df8b5c7a30685b56a405d4465",
     "semantic_hash": "27b9e84df8b5c7a30685b56a405d4465"
   },
   "composeApp/src/androidMain/kotlin/com/eyedetect/ai/vision/EyeDetectionAnalyzer.kt": {
-    "mtime": 1795285535.2005033,
-    "seen": 1796770072.3510258,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.203553,
     "ast_hash": "4958e82b91586ede95367ab610fa93d0",
     "semantic_hash": "4958e82b91586ede95367ab610fa93d0"
   },
   "composeApp/src/androidMain/kotlin/com/eyedetect/ai/vision/EyeSymmetryAnalyzer.kt": {
-    "mtime": 1795285535.2016213,
-    "seen": 1796770072.351027,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035534,
     "ast_hash": "657d90dd0f60c4cd4ec6f20e1dd4ad0c",
     "semantic_hash": "657d90dd0f60c4cd4ec6f20e1dd4ad0c"
   },
   "composeApp/src/androidMain/kotlin/com/eyedetect/ai/vision/FrameQualityAnalyzer.kt": {
-    "mtime": 1795285535.2020197,
-    "seen": 1796770072.351027,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035542,
     "ast_hash": "34290cd0960bdaadb390806c2d4dbba8",
     "semantic_hash": "34290cd0960bdaadb390806c2d4dbba8"
   },
   "composeApp/src/androidMain/kotlin/com/eyedetect/ai/vision/IrisLandmarker.kt": {
-    "mtime": 1795285535.202374,
-    "seen": 1796770072.351028,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035546,
     "ast_hash": "d49154e9ad83306b813dbd9cae02db55",
     "semantic_hash": "d49154e9ad83306b813dbd9cae02db55"
   },
   "composeApp/src/androidMain/kotlin/com/eyedetect/ai/vision/PupilHeuristics.kt": {
-    "mtime": 1795285535.202958,
-    "seen": 1796770072.351028,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.203555,
     "ast_hash": "6c8f5b615912f82bb5bd46b23302c21e",
     "semantic_hash": "6c8f5b615912f82bb5bd46b23302c21e"
   },
   "composeApp/src/androidTest/java/com/eyedetect/ai/MainFlowTest.kt": {
-    "mtime": 1796667769.5632944,
-    "seen": 1796770072.351028,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035556,
     "ast_hash": "f8ee1185e3eff49cce82d619b004b86e",
     "semantic_hash": ""
   },
   "composeApp/src/androidTest/java/com/eyedetect/ai/ui/ResultScreenTest.kt": {
-    "mtime": 1795285535.1989079,
-    "seen": 1796770072.351029,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.203556,
     "ast_hash": "b1cf2cec35a66558e19d4f465b25a432",
     "semantic_hash": "b1cf2cec35a66558e19d4f465b25a432"
   },
   "composeApp/src/commonMain/kotlin/com/eyedetect/ai/data/AnalysisApi.kt": {
-    "mtime": 1796667769.5635889,
-    "seen": 1796770072.35103,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035577,
     "ast_hash": "84ccd6a9efa453f6f44ef805675b781f",
     "semantic_hash": ""
   },
   "composeApp/src/commonMain/kotlin/com/eyedetect/ai/data/ApiClient.kt": {
-    "mtime": 1796770365.9291317,
-    "seen": 1796770380.0884402,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035582,
     "ast_hash": "378208914c9aea375f7c2654e3767c3d",
     "semantic_hash": ""
   },
   "composeApp/src/commonMain/kotlin/com/eyedetect/ai/data/ApiService.kt": {
-    "mtime": 1795285535.201763,
-    "seen": 1796770072.351031,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035587,
     "ast_hash": "78d6129a1de85b0a272014b512722ef1",
     "semantic_hash": "78d6129a1de85b0a272014b512722ef1"
   },
   "composeApp/src/commonMain/kotlin/com/eyedetect/ai/data/AppConfig.kt": {
-    "mtime": 1795285535.2023807,
-    "seen": 1796770072.351031,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035592,
     "ast_hash": "0386c66507867a3125abf69014c3a213",
     "semantic_hash": "0386c66507867a3125abf69014c3a213"
   },
   "composeApp/src/commonMain/kotlin/com/eyedetect/ai/data/PredictResponse.kt": {
-    "mtime": 1795285535.202655,
-    "seen": 1796770072.351032,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035599,
     "ast_hash": "d01d57609d8a11703baf5886f4554416",
     "semantic_hash": "d01d57609d8a11703baf5886f4554416"
   },
   "composeApp/src/iosMain/kotlin/com/eyedetect/ai/data/AppConfig.kt": {
-    "mtime": 1795285535.2030542,
-    "seen": 1796770072.351032,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035604,
     "ast_hash": "1a91d8e54655b330d0eeb316f9194867",
     "semantic_hash": "1a91d8e54655b330d0eeb316f9194867"
   },
   "composeApp/src/test/java/com/eyedetect/ai/ScreeningViewModelTest.kt": {
-    "mtime": 1795285535.1958618,
-    "seen": 1796770072.351032,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.203561,
     "ast_hash": "a0650cb481e2261d91537c07ff343354",
     "semantic_hash": "a0650cb481e2261d91537c07ff343354"
   },
   "composeApp/src/test/java/com/eyedetect/ai/data/ApiServiceTest.kt": {
-    "mtime": 1795285535.1967487,
-    "seen": 1796770072.3510349,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.203562,
     "ast_hash": "0ab6343ccd60a3e3904b47ef791b584d",
     "semantic_hash": "0ab6343ccd60a3e3904b47ef791b584d"
   },
   "composeApp/src/test/java/com/eyedetect/ai/eyecare/PomodoroWorkerTest.kt": {
-    "mtime": 1795285535.1974602,
-    "seen": 1796770072.3510358,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035627,
     "ast_hash": "7920e7931a01fc66fd703167051b1b29",
     "semantic_hash": "7920e7931a01fc66fd703167051b1b29"
   },
   "composeApp/src/test/java/com/eyedetect/ai/eyecare/ReminderWorkerTest.kt": {
-    "mtime": 1795285535.1983008,
-    "seen": 1796770072.3510358,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035632,
     "ast_hash": "d4aeeb7af5f9635fda58136852338449",
     "semantic_hash": "d4aeeb7af5f9635fda58136852338449"
   },
   "composeApp/src/test/java/com/eyedetect/ai/vision/BitmapLoaderTest.kt": {
-    "mtime": 1795285535.198968,
-    "seen": 1796770072.351037,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035646,
     "ast_hash": "8306a23a1a169d21460329d9ce172e47",
     "semantic_hash": "8306a23a1a169d21460329d9ce172e47"
   },
   "composeApp/src/test/java/com/eyedetect/ai/vision/EyeSymmetryAnalyzerTest.kt": {
-    "mtime": 1795285535.1997488,
-    "seen": 1796770072.351037,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035654,
     "ast_hash": "cb09e6747c0d588995f3a77417b6a2bc",
     "semantic_hash": "cb09e6747c0d588995f3a77417b6a2bc"
   },
   "composeApp/src/test/java/com/eyedetect/ai/vision/PupilHeuristicsTest.kt": {
-    "mtime": 1795285535.2005072,
-    "seen": 1796770072.351038,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035658,
     "ast_hash": "59a54f94e300153de69227bbef96ba38",
     "semantic_hash": "59a54f94e300153de69227bbef96ba38"
   },
   "settings.gradle.kts": {
-    "mtime": 1795285535.203128,
-    "seen": 1796770072.351038,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035663,
     "ast_hash": "4ede5b42d8df0740e96cb12d244ed00e",
     "semantic_hash": "4ede5b42d8df0740e96cb12d244ed00e"
   },
   "training/eval_backend_dr.py": {
-    "mtime": 1795285535.2033594,
-    "seen": 1796770072.351039,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035668,
     "ast_hash": "59bb073a03b4f42c72c047c4af1de4f4",
     "semantic_hash": "59bb073a03b4f42c72c047c4af1de4f4"
   },
   "training/fetch_skin.py": {
-    "mtime": 1795285535.2034414,
-    "seen": 1796770072.351039,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035673,
     "ast_hash": "62f0ade3266eaaf8cf10acfcef564302",
     "semantic_hash": "62f0ade3266eaaf8cf10acfcef564302"
   },
   "training/prepare_dr.py": {
-    "mtime": 1795285535.203504,
-    "seen": 1796770072.35104,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035682,
     "ast_hash": "c49cbe68d1153106dcfaaf4b9585dfe2",
     "semantic_hash": "c49cbe68d1153106dcfaaf4b9585dfe2"
   },
   "training/train_dr.py": {
-    "mtime": 1795285535.203605,
-    "seen": 1796770072.351041,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035694,
     "ast_hash": "3f7e15f8f9f73ff709aa14390e3ce613",
     "semantic_hash": "3f7e15f8f9f73ff709aa14390e3ce613"
   },
   "training/train_skin.py": {
-    "mtime": 1795285535.203696,
-    "seen": 1796770072.351042,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035701,
     "ast_hash": "f664e09ce4449cdb17f3379400f5a5dd",
     "semantic_hash": "f664e09ce4449cdb17f3379400f5a5dd"
   },
   ".github/workflows/backend-ci.yml": {
-    "mtime": 1795287881.559613,
-    "seen": 1796770072.3510442,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035737,
     "ast_hash": "612639062c13273c0ac163742b3701c8",
     "semantic_hash": ""
   },
   "PLAN.md": {
-    "mtime": 1795285535.1935453,
-    "seen": 1796770072.3510458,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035756,
     "ast_hash": "3b9dcdc8cfc6e16a72ce8865a8ba8d3d",
     "semantic_hash": "3b9dcdc8cfc6e16a72ce8865a8ba8d3d"
   },
   "README.md": {
-    "mtime": 1796667769.55558,
-    "seen": 1796770072.3510458,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.203576,
     "ast_hash": "6e47ecbf414beef9920d1d05284d3a0f",
     "semantic_hash": ""
   },
   "backend/CLAUDE.md": {
-    "mtime": 1796667769.5561512,
-    "seen": 1796770072.3510468,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035766,
     "ast_hash": "5b004a3050ca8774bf52b9a38eda3d51",
     "semantic_hash": ""
   },
   "backend/README.md": {
-    "mtime": 1795335620.4981623,
-    "seen": 1796770072.3510468,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035768,
     "ast_hash": "39f91df8dfe009bf9ee04e5676a4a8d0",
     "semantic_hash": ""
   },
   "backend/SPEC.md": {
-    "mtime": 1795285535.1998243,
-    "seen": 1796770072.351048,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035775,
     "ast_hash": "e51d43beed529d69dc5b86dd83837579",
     "semantic_hash": "e51d43beed529d69dc5b86dd83837579"
   },
   "backend/docker-compose.yml": {
-    "mtime": 1795285535.1934578,
-    "seen": 1796770072.351049,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035794,
     "ast_hash": "6ecfd7de86fbf9c2a9c2ea86e19ed00b",
     "semantic_hash": "6ecfd7de86fbf9c2a9c2ea86e19ed00b"
   },
   "backend/requirements-dev.txt": {
-    "mtime": 1795287828.8844047,
-    "seen": 1796770072.3510542,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035875,
     "ast_hash": "d05e6eeb58913472e0cfc3b5f7732d50",
     "semantic_hash": ""
   },
   "backend/requirements.txt": {
-    "mtime": 1796667769.5597384,
-    "seen": 1796770072.3510551,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.203588,
     "ast_hash": "3f6d89a23da8c7f1b186ad00bd4366e3",
     "semantic_hash": ""
   },
   "backend_spec_v4.md": {
-    "mtime": 1795285535.1990669,
-    "seen": 1796770072.3510551,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035887,
     "ast_hash": "e51d43beed529d69dc5b86dd83837579",
     "semantic_hash": "e51d43beed529d69dc5b86dd83837579"
   },
   "clean-code-solid-dry-kiss.md": {
-    "mtime": 1795285535.200479,
-    "seen": 1796770072.3510559,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035892,
     "ast_hash": "fa3f9ff485619c00d7eb4ec5a76113a6",
     "semantic_hash": "fa3f9ff485619c00d7eb4ec5a76113a6"
   },
   "docs/superpowers/plans/2026-08-03-release-api-url.md": {
-    "mtime": 1795285535.2024176,
-    "seen": 1796770072.3510568,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035904,
     "ast_hash": "81b8c7cd3e599aec2f44a97790c3e27a",
     "semantic_hash": "81b8c7cd3e599aec2f44a97790c3e27a"
   },
   "docs/superpowers/plans/2026-08-03-security-hardening.md": {
-    "mtime": 1795285535.202824,
-    "seen": 1796770072.3510568,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035909,
     "ast_hash": "705a82932d22a74503b6fa2afd9ac60e",
     "semantic_hash": "705a82932d22a74503b6fa2afd9ac60e"
   },
   "docs/superpowers/specs/2026-07-31-clean-architecture-refactor-design.md": {
-    "mtime": 1795285535.203048,
-    "seen": 1796770072.3510568,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035913,
     "ast_hash": "b92ad64c514f3f0a2a8cda85e055383d",
     "semantic_hash": "b92ad64c514f3f0a2a8cda85e055383d"
   },
   "docs/superpowers/specs/2026-08-03-release-api-url-design.md": {
-    "mtime": 1795285535.203161,
-    "seen": 1796770072.351058,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035918,
     "ast_hash": "74756b1738bb7b750c04b21d2d9ece67",
     "semantic_hash": "74756b1738bb7b750c04b21d2d9ece67"
   },
   "docs/superpowers/specs/2026-08-03-security-hardening-design.md": {
-    "mtime": 1795285535.2033043,
-    "seen": 1796770072.351058,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035925,
     "ast_hash": "723dcc5b266513b5f8a7e49c1005aec2",
     "semantic_hash": "723dcc5b266513b5f8a7e49c1005aec2"
   },
   "training/README.md": {
-    "mtime": 1796667769.5685842,
-    "seen": 1796770072.351059,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035935,
     "ast_hash": "2a49f6b404ef867f2eea9ecaabe23f33",
     "semantic_hash": ""
   },
   ".claude/settings.json": {
-    "mtime": 1796667769.5544116,
-    "seen": 1796770072.350948,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.203439,
     "ast_hash": "3b541b9935fcf0831355da956f897645",
     "semantic_hash": ""
   },
   ".claude/skills/android-build/SKILL.md": {
-    "mtime": 1796667769.554553,
-    "seen": 1796770072.351042,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035706,
     "ast_hash": "3cc453e698d481ba018736585045ca64",
     "semantic_hash": ""
   },
   ".claude/skills/api-contract/SKILL.md": {
-    "mtime": 1796667769.5546577,
-    "seen": 1796770072.351043,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035716,
     "ast_hash": "590ea8711cd4302bd1fda87f59b52ef6",
     "semantic_hash": ""
   },
   ".claude/skills/backend-verify/SKILL.md": {
-    "mtime": 1796667769.554749,
-    "seen": 1796770072.351043,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035723,
     "ast_hash": "14aec4567b1e194a9e3ce00f5f244715",
     "semantic_hash": ""
   },
   ".claude/skills/model-training/SKILL.md": {
-    "mtime": 1796667769.5548353,
-    "seen": 1796770072.351043,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035728,
     "ast_hash": "ad5db19958c2cbfeec2eff531d3b0c55",
     "semantic_hash": ""
   },
   "CLAUDE.md": {
-    "mtime": 1796670415.6513536,
-    "seen": 1796770072.3510451,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035744,
     "ast_hash": "ecf9604783e5f30e204b86220264f723",
     "semantic_hash": ""
   },
   "backend/app/analysis/claude_analyzer.py": {
-    "mtime": 1796770365.9271042,
-    "seen": 1796770380.088352,
-    "ast_hash": "c5fb9b86b879a51e29e207e10ce4bec6",
+    "mtime": 1796796225.9568243,
+    "seen": 1796796808.203448,
+    "ast_hash": "eba94aa458e115d961e023df20ba4c47",
     "semantic_hash": ""
   },
   "backend/app/inference/assessment.py": {
-    "mtime": 1795288460.13522,
-    "seen": 1796770072.350964,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2034638,
     "ast_hash": "6e47654d36d6e48e92c8382529b0e7b2",
     "semantic_hash": ""
   },
   "backend/app/inference/claude_engine.py": {
-    "mtime": 1796669441.1340177,
-    "seen": 1796770072.350964,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.203465,
     "ast_hash": "5013a53bddef153892a03b0a113ac0a4",
     "semantic_hash": ""
   },
   "backend/app/inference/claude_http.py": {
-    "mtime": 1796667769.5572057,
-    "seen": 1796770072.350965,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2034657,
     "ast_hash": "5768029b4b27441ff57543207de594ff",
     "semantic_hash": ""
   },
   "backend/app/inference/fewshot/v2/examples.json": {
-    "mtime": 1796667769.5573177,
-    "seen": 1796770072.350967,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.203468,
     "ast_hash": "b9c2dbcb1d1dac6b2f1decc1a0a1a8f1",
     "semantic_hash": ""
   },
   "backend/app/storage/blob.py": {
-    "mtime": 1795288922.988358,
-    "seen": 1796770072.35097,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2034721,
     "ast_hash": "16bb608ff98af9ea86cf48b1ddd77da1",
     "semantic_hash": ""
   },
   "backend/eval/results/2026-11-22-claude-sonnet-5-5-v2-2.json": {
-    "mtime": 1796667769.5591118,
-    "seen": 1796770072.350971,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.203475,
     "ast_hash": "2ae04ed76ecf696790712df76d4e729f",
     "semantic_hash": ""
   },
   "backend/eval/results/2026-11-22-claude-sonnet-5-5-v2.json": {
-    "mtime": 1796667769.5592363,
-    "seen": 1796770072.350971,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.203476,
     "ast_hash": "b648a192d03d15e1bb227df09c8df278",
     "semantic_hash": ""
   },
   "backend/eval/run_claude_eval.py": {
-    "mtime": 1796667769.5595465,
-    "seen": 1796770072.350972,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2034779,
     "ast_hash": "30f5388da6e93cb472a5be9d90c23e66",
     "semantic_hash": ""
   },
   "backend/scripts/build_fewshot.py": {
-    "mtime": 1796667769.5597954,
-    "seen": 1796770072.350973,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.203479,
     "ast_hash": "5d2c659606cc496a8c81f169f75d2fd8",
     "semantic_hash": ""
   },
   "backend/scripts/smoke_claude.sh": {
-    "mtime": 1795288922.992689,
-    "seen": 1796770072.3509738,
-    "ast_hash": "08cf8e5d8fcae9c71b1a36421802cd0f",
+    "mtime": 1796795783.1474223,
+    "seen": 1796796808.2034805,
+    "ast_hash": "77eead97c803e03808fa8f08ce71a5fc",
     "semantic_hash": ""
   },
   "backend/tests/contract/test_admin_key.py": {
-    "mtime": 1796667769.5599964,
-    "seen": 1796770072.350977,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2034855,
     "ast_hash": "06938e09b7c6d83bed54dd38a625aa73",
     "semantic_hash": ""
   },
   "backend/tests/contract/test_claude_wiring.py": {
-    "mtime": 1796667769.5603726,
-    "seen": 1796770072.350979,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2034895,
     "ast_hash": "f44b2f86334b0160cb10cc788acf26fd",
     "semantic_hash": ""
   },
   "backend/tests/contract/test_log_privacy.py": {
-    "mtime": 1796668226.031144,
-    "seen": 1796770072.350982,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.203493,
     "ast_hash": "60a133e1594dcfdb7546871e48357302",
     "semantic_hash": ""
   },
   "backend/tests/contract/test_logging.py": {
-    "mtime": 1796669441.1349084,
-    "seen": 1796770072.350982,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2034938,
     "ast_hash": "f4e301627d07a877002c914db99f16c3",
     "semantic_hash": ""
   },
   "backend/tests/fakes/__init__.py": {
-    "mtime": 1796667769.5606816,
-    "seen": 1796770072.350987,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2034993,
     "ast_hash": "c69b7013b49b5fc123cba4970e94dc72",
     "semantic_hash": ""
   },
   "backend/tests/fakes/anthropic_client.py": {
-    "mtime": 1796667769.5607648,
-    "seen": 1796770072.350987,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035,
     "ast_hash": "1659769263a8644503a86026fc872306",
     "semantic_hash": ""
   },
   "backend/tests/fakes/assessments.py": {
-    "mtime": 1795288270.7522998,
-    "seen": 1796770072.3509881,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035005,
     "ast_hash": "df9d8642dd39f842fa1a5fa4463356f4",
     "semantic_hash": ""
   },
   "backend/tests/fakes/blob.py": {
-    "mtime": 1795288834.970627,
-    "seen": 1796770072.3509881,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.203501,
     "ast_hash": "5177779a0b7a076960b0ef4a09aa5142",
     "semantic_hash": ""
   },
   "backend/tests/integration/test_postgres_async.py": {
-    "mtime": 1795288834.979561,
-    "seen": 1796770072.350991,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.203505,
     "ast_hash": "b27adda6ff6de40e8ab644fe233391dc",
     "semantic_hash": ""
   },
   "backend/tests/integration/test_storage_switch.py": {
-    "mtime": 1796667769.5608735,
-    "seen": 1796770072.350992,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035067,
     "ast_hash": "05db9757ac1540cf2e90f06d59e483d9",
     "semantic_hash": ""
   },
   "backend/tests/unit/test_claude_analyzer.py": {
-    "mtime": 1796770365.9278078,
-    "seen": 1796770380.0884,
-    "ast_hash": "a49558fe861a81260359de38d36d94ee",
+    "mtime": 1796794447.2083793,
+    "seen": 1796796808.2035103,
+    "ast_hash": "f06542614a91d7e97cfa62b8f73c8893",
     "semantic_hash": ""
   },
   "backend/tests/unit/test_claude_engine.py": {
-    "mtime": 1796667769.5611615,
-    "seen": 1796770072.3509948,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035108,
     "ast_hash": "5f43e6dbfa1a2b3c570ac46dabbd16ec",
     "semantic_hash": ""
   },
   "backend/tests/unit/test_claude_eval.py": {
-    "mtime": 1796667769.5613747,
-    "seen": 1796770072.350996,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035115,
     "ast_hash": "eff8e5d3230a0d382d954125391297e7",
     "semantic_hash": ""
   },
   "backend/tests/unit/test_claude_http.py": {
-    "mtime": 1796667769.5614424,
-    "seen": 1796770072.350996,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.203512,
     "ast_hash": "8f0259febfe88c4a101c2c1b296c6746",
     "semantic_hash": ""
   },
   "backend/tests/unit/test_config_claude.py": {
-    "mtime": 1796667769.5615485,
-    "seen": 1796770072.350997,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.203513,
     "ast_hash": "8f146fc4f4cb04f1342bfe5ce97a1f15",
     "semantic_hash": ""
   },
   "backend/tests/unit/test_decision_claude.py": {
-    "mtime": 1795288304.9950604,
-    "seen": 1796770072.350997,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035134,
     "ast_hash": "86f656f5f794bd4388c563f28dd2fe8b",
     "semantic_hash": ""
   },
   "backend/tests/unit/test_onnx_analyzer.py": {
-    "mtime": 1796667769.5616057,
-    "seen": 1796770072.350998,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035146,
     "ast_hash": "f82c525be95f82ee9b926af418987f59",
     "semantic_hash": ""
   },
   "backend/vercel.json": {
-    "mtime": 1795289017.6719077,
-    "seen": 1796770072.350999,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.203518,
     "ast_hash": "7192b2948878a4984068e097d64d281f",
     "semantic_hash": ""
   },
   "composeApp/src/androidTest/java/com/eyedetect/ai/ui/analysis/AnalysisConsentTest.kt": {
-    "mtime": 1796667769.5633893,
-    "seen": 1796770072.351029,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035565,
     "ast_hash": "eb827d6e372044212735a6a17e276af3",
     "semantic_hash": ""
   },
   "composeApp/src/test/java/com/eyedetect/ai/data/AnalysisApiTest.kt": {
-    "mtime": 1796667769.5636678,
-    "seen": 1796770072.3510349,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035615,
     "ast_hash": "f0b3cce36adb40c86b428994a73d3319",
     "semantic_hash": ""
   },
   "training/prepare_external_eye.py": {
-    "mtime": 1796667769.568638,
-    "seen": 1796770072.35104,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035687,
     "ast_hash": "24da6beb6562110febf2ca42f4309a8c",
     "semantic_hash": ""
   },
   "training/train_external_eye.py": {
-    "mtime": 1796667769.5687041,
-    "seen": 1796770072.351041,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035697,
     "ast_hash": "2e5563ba5ca19d9f8b89f42fc6b32f09",
     "semantic_hash": ""
   },
   ".github/workflows/android-ci.yml": {
-    "mtime": 1796667769.5552557,
-    "seen": 1796770072.3510442,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035732,
     "ast_hash": "07714a6bf986e90df40af200c6460d35",
     "semantic_hash": ""
   },
   "KIT_README.md": {
-    "mtime": 1795287209.2678204,
-    "seen": 1796770072.3510451,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035751,
     "ast_hash": "440c074d0b6b1d03afeb40da3a13ac15",
     "semantic_hash": ""
   },
   "backend/app/inference/prompts/fundus_v1.md": {
-    "mtime": 1795287209.268456,
-    "seen": 1796770072.351048,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.203578,
     "ast_hash": "c0188b318a7547b6f4d1480a339b684e",
     "semantic_hash": ""
   },
   "backend/app/inference/prompts/fundus_v2.md": {
-    "mtime": 1796667769.5584497,
-    "seen": 1796770072.351048,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035787,
     "ast_hash": "c402bd39da190772ef006d99f4300413",
     "semantic_hash": ""
   },
   "backend/docs/ANDROID_INTEGRATION.md": {
-    "mtime": 1796770365.5917356,
-    "seen": 1796770380.088459,
-    "ast_hash": "77383cba29bd72dcb64e594cc8095483",
+    "mtime": 1796785594.0,
+    "seen": 1796796808.20358,
+    "ast_hash": "5fd4c35d4edba8414ded68642a246067",
     "semantic_hash": ""
   },
   "backend/docs/MIGRATION_PLAN.md": {
-    "mtime": 1795296510.7364485,
-    "seen": 1796770072.35105,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.203581,
     "ast_hash": "0106314bb3cf4be338e9839700e7e56c",
     "semantic_hash": ""
   },
   "backend/docs/NOTES.md": {
-    "mtime": 1796770373.2296035,
-    "seen": 1796770380.08846,
-    "ast_hash": "c3c039702d78aacd8e372959ed3148bd",
+    "mtime": 1796796005.2972329,
+    "seen": 1796796808.203582,
+    "ast_hash": "bcc36a840cf19715c2031ade3d6e95c2",
     "semantic_hash": ""
   },
   "backend/docs/PROMPTS.md": {
-    "mtime": 1795287209.2688298,
-    "seen": 1796770072.351051,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035828,
     "ast_hash": "7ca3dc89a2327971f861e300e8008490",
     "semantic_hash": ""
   },
   "backend/eval/results/2026-11-22-claude-sonnet-5-5-v2-2.md": {
-    "mtime": 1796667769.559176,
-    "seen": 1796770072.351052,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.203584,
     "ast_hash": "6e779d6e4d3fddc70ebc381e28487b2e",
     "semantic_hash": ""
   },
   "backend/eval/results/2026-11-22-claude-sonnet-5-5-v2.md": {
-    "mtime": 1796667769.5592933,
-    "seen": 1796770072.351052,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035844,
     "ast_hash": "e9da56d3cc3e31ce8208b2ef3a26dd7b",
     "semantic_hash": ""
   },
   "backend/requirements-admin.txt": {
-    "mtime": 1795287828.8861759,
-    "seen": 1796770072.3510542,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.203587,
     "ast_hash": "afa79531e472d5e8102d6eca12e0da64",
     "semantic_hash": ""
   },
   "docs/store_listing_visual_philosophy.md": {
-    "mtime": 1796667769.566153,
-    "seen": 1796770072.3510559,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.20359,
     "ast_hash": "55b3d980f21ac22a93a4473e407d47e0",
     "semantic_hash": ""
   },
   "training/EXTERNAL_EYE_DATASET_SPEC.md": {
-    "mtime": 1796667769.5684774,
-    "seen": 1796770072.351059,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.203593,
     "ast_hash": "6abb20bd8ec41973d4c3816a827483f4",
     "semantic_hash": ""
   },
   "backend/app/core/observability.py": {
-    "mtime": 1796669441.1338584,
-    "seen": 1796770072.35096,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2034576,
     "ast_hash": "bf597f25e9de12f5135fc5c9a7796f03",
     "semantic_hash": ""
   },
   "backend/app/inference/claude_log.py": {
-    "mtime": 1796669441.1341262,
-    "seen": 1796770072.350965,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2034662,
     "ast_hash": "74acb3b113a1abaf554b64c0cc512f19",
     "semantic_hash": ""
   },
   "backend/tests/contract/test_structured_logging.py": {
-    "mtime": 1796669441.1350434,
-    "seen": 1796770072.350986,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2034981,
     "ast_hash": "329d6ecb134db714496067e2d9daf28f",
     "semantic_hash": ""
   },
   "backend/app/api/report.py": {
-    "mtime": 1796770365.9271953,
-    "seen": 1796770380.0883572,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2034526,
     "ast_hash": "974d7b2a201fc5666dd380d9016043f7",
     "semantic_hash": ""
   },
   "backend/eval/results/2026-12-08-claude-sonnet-5-5-v1.json": {
-    "mtime": 1796670896.178352,
-    "seen": 1796770072.350972,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2034771,
     "ast_hash": "cf1602ed8effb612a8cacb91833b7e9a",
     "semantic_hash": ""
   },
   "backend/tests/contract/test_report.py": {
-    "mtime": 1796770365.9276698,
-    "seen": 1796770380.0883892,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.203497,
     "ast_hash": "84af53b9c66496cff036c1e93fd1b22e",
     "semantic_hash": ""
   },
   "composeApp/src/androidMain/kotlin/com/eyedetect/ai/ui/AboutScreen.kt": {
-    "mtime": 1796770365.9281933,
-    "seen": 1796770380.0884218,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035372,
     "ast_hash": "d4255f4979c3f7adec8f809388e0b2b8",
     "semantic_hash": ""
   },
   "composeApp/src/androidMain/kotlin/com/eyedetect/ai/ui/components/Compliance.kt": {
-    "mtime": 1796770365.9285488,
-    "seen": 1796770380.088427,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.203543,
     "ast_hash": "3764fdc81dcd02b9257e21f60d29cbef",
     "semantic_hash": ""
   },
   "composeApp/src/androidMain/kotlin/com/eyedetect/ai/ui/components/ResultHero.kt": {
-    "mtime": 1796753794.6363308,
-    "seen": 1796770072.35102,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035453,
     "ast_hash": "0580d16f734cf9d75cd60cd0a5b5ebec",
     "semantic_hash": ""
   },
   "composeApp/src/test/java/com/eyedetect/ai/ui/HistoryDaysTest.kt": {
-    "mtime": 1796753794.6372006,
-    "seen": 1796770072.351037,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.203564,
     "ast_hash": "59b808acad2adf270b70246db83ac1db",
     "semantic_hash": ""
   },
   "backend/docs/PROMPT_DECISION_RULE.md": {
-    "mtime": 1796669838.6047473,
-    "seen": 1796770072.351051,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035832,
     "ast_hash": "9244f1d665dca61cee0689534b9bb631",
     "semantic_hash": ""
   },
   "backend/eval/results/2026-12-08-claude-sonnet-5-5-v1.md": {
-    "mtime": 1796670896.1784554,
-    "seen": 1796770072.351053,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035859,
     "ast_hash": "02b87ec32f65f08ac50864ebfb2feb6a",
     "semantic_hash": ""
   },
   "backend/eval/results/2026-12-08-prompt-v1-vs-v2.md": {
-    "mtime": 1796670987.4846532,
-    "seen": 1796770072.351053,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035863,
     "ast_hash": "4f7be93ee6334cd8476eff663eb6bda8",
     "semantic_hash": ""
   },
   "backend/eval/prepare_external_eye_kaggle.py": {
-    "mtime": 1796770365.5928173,
-    "seen": 1796770380.088371,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2034736,
     "ast_hash": "8b7aed4022a79e885c421da71ebc9cb1",
     "semantic_hash": ""
   },
   "backend/eval/prepare_external_eye_mendeley.py": {
-    "mtime": 1796770365.592951,
-    "seen": 1796770380.088372,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2034743,
     "ast_hash": "43dcf2b7209f9015576023816e0d7c3f",
     "semantic_hash": ""
   },
   "backend/eval/results/2026-12-08-claude-sonnet-5-5-external-eye.json": {
-    "mtime": 1796770365.5933664,
-    "seen": 1796770380.088373,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2034767,
     "ast_hash": "c2323d60ce990208669fc8974a224d33",
     "semantic_hash": ""
   },
   "backend/eval/run_external_eye_eval.py": {
-    "mtime": 1796770365.593964,
-    "seen": 1796770380.088375,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2034783,
     "ast_hash": "2f6b923e1e0a5c4134c51e62d56b9cd9",
     "semantic_hash": ""
   },
   "backend/tests/unit/test_external_eye_eval.py": {
-    "mtime": 1796770365.5942714,
-    "seen": 1796770380.088403,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.203514,
     "ast_hash": "6235414fc6d13a5d1892e484ac4d404c",
     "semantic_hash": ""
   },
   "backend/tests/unit/test_prepare_external_eye.py": {
-    "mtime": 1796770365.5943916,
-    "seen": 1796770380.088404,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035155,
     "ast_hash": "bf76c66c92ca8b8b16dc5fc39c586972",
     "semantic_hash": ""
   },
   "backend/tests/unit/test_prepare_external_eye_kaggle.py": {
-    "mtime": 1796770365.594494,
-    "seen": 1796770380.088404,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035162,
     "ast_hash": "31d5432726f5848ef9da08f76db09d5f",
     "semantic_hash": ""
   },
   "backend/docs/EXTERNAL_EYE_EVAL.md": {
-    "mtime": 1796770365.5920143,
-    "seen": 1796770380.088459,
-    "ast_hash": "aefbb8ccd9bed48da4774674938c8296",
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035806,
+    "ast_hash": "112f6539663202a58967996d897fc94c",
     "semantic_hash": ""
   },
   "backend/eval/results/2026-12-08-claude-sonnet-5-5-external-eye.md": {
-    "mtime": 1796770365.5936563,
-    "seen": 1796770380.088463,
+    "mtime": 1796785594.0,
+    "seen": 1796796808.2035854,
     "ast_hash": "c7759c203d9e305e6306b26ad09a679c",
+    "semantic_hash": ""
+  },
+  "backend/tests/contract/test_analyze_non_eye_photo.py": {
+    "mtime": 1796795839.4811811,
+    "seen": 1796796808.203487,
+    "ast_hash": "043683a5b05ad5ac9c5bbf66051982cf",
     "semantic_hash": ""
   }
 }
