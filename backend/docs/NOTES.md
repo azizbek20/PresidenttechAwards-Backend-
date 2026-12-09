@@ -531,3 +531,23 @@ The external-eye eval (PR #43, 298 web photos) found 31 answers (10.4%) rejected
 - **Guard:** `tests/unit/test_vercelignore.py` fails if an unanchored pattern drops any file under `app/`. It failed before the fix (`35727e1`), passes after (`d2ba55a`).
 - **Still open:** `/models/` keeps `backend/models/` out of the bundle, so a skin model placed there (the skin branch's plan) would not reach Vercel.
 - **Gate:** ruff and mypy clean; `770 passed, 1 skipped, 4 deselected`.
+
+## QA of every endpoint after the outage; two fixes (2026-12-09)
+
+- **Production, no key (after #49):** 27 of 27 checks pass. `/health`, `/health/live` and `/health/ready` are 200, and ready reports database, storage, model and Claude as true. All 12 `/api/v1` routes answer 401 with no key and with a wrong key.
+- **Why not keyed on production:** the Vercel env vars are Sensitive, so `vercel env pull` returns placeholders. The keyed checks ran on a local server with the same `backend/app` code and production's settings (`EYE_MODE=shadow`, `EYE_MODEL_SOURCE=claude`, `QUALITY_BLUR_MIN_VAR=8`, `MAX_UPLOAD_MB=4`, prompt v2), SQLite and local storage. The app read the Anthropic key from the main checkout's `backend/.env` through `EYE_ENV_FILE`.
+- **Results, all as expected:**
+  - `scripts/smoke_claude.sh`: 10 of 10 (401, 413, REFER, NO_REFER, front-of-eye UNGRADABLE, blurred UNGRADABLE, external eye `low`, fundus sent as external eye `ungradable`).
+  - Chat answers in Uzbek with the "not a diagnosis" line; empty, 2001-character and broken bodies are 422.
+  - Report 201; async predict and status; analysis types (only external eye ready, skin 503); `/exams` and `/analyses` 403 with the app key alone, 200 with the admin key.
+  - Cost about $0.11 (upper bound, cache reads counted as full input).
+- **Not verified on Vercel:** writes to Neon and Blob, #47's `failed_uploads` table on Postgres, and `/chat` on Vercel. Readiness proves those services are reachable, not that writes work.
+- **Fixed here:**
+  - `GET /analyses/by-patient/{patient_id}` (added in #40) answered the app key alone and returned a patient's analyses and photo URLs. It now needs the admin key like its siblings. No client calls it (checked the app and every open branch).
+  - `/chat` made Claude calls with no `claude_call` line, so chat spend was invisible. It now logs one line per call on every outcome, with tokens; the user's message is never logged.
+  - Tests first: `236a7bb` failed on main; the fixes `64b2d36` and `1b87f1a` touch no tests.
+  - Proven on a running server with real Claude: by-patient 403 without the admin key and 200 with it; the chat line reads `task=chat outcome=ok ... input_tokens=222 output_tokens=800`.
+- **Open:**
+  - That chat answer used all 800 output tokens, so replies can be cut off mid-sentence.
+  - `/docs` is public in production.
+- **Gate:** ruff and mypy clean; `774 passed, 1 skipped, 4 deselected`.

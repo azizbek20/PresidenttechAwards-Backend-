@@ -322,6 +322,7 @@ async def analyze(
 @router.get(
     "/analyses/by-patient/{patient_id}",
     response_model=list[AnalyzeResponse],
+    dependencies=[Depends(require_admin_key)],
 )
 async def list_patient_analyses(
     patient_id: str,
