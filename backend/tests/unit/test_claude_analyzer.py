@@ -181,6 +181,38 @@ def test_assess_accepts_ungradable_image_without_probability_sum(
     assert result["gradable"] is False
 
 
+# 2026-12-09: an IDRiD fundus photo sent as external_eye was a 500, not ungradable.
+# Only a gradable external-eye answer's findings are used, so no other answer's can fail it.
+@pytest.mark.parametrize(
+    ("image_type", "gradable", "findings"),
+    [
+        ("other", True, "all-zero"),
+        ("other", True, "empty"),
+        ("other", False, "empty"),
+        ("external_eye", False, "short"),
+    ],
+    ids=["other-gradable-sum-0", "other-gradable-empty", "other-ungradable-empty", "eye-ungradable-short"],
+)
+def test_assess_ignores_the_findings_of_an_answer_that_is_not_a_gradable_eye_photo(
+    monkeypatch: pytest.MonkeyPatch, image_type: str, gradable: bool, findings: str
+) -> None:
+    import app.analysis.claude_analyzer as module
+    from app.analysis.catalog import get_type
+
+    monkeypatch.setattr(module, "prepare_jpeg", lambda _: b"prepared-jpeg")
+    value = _payload()
+    value.update(image_type=image_type, gradable=gradable, probability=0.0)
+    if findings == "all-zero":
+        for item in value["findings"]:
+            item["probability"] = 0.0
+    else:
+        value["findings"] = [] if findings == "empty" else value["findings"][:3]
+
+    result = asyncio.run(_analyzer(FakeClaudeClient(_response(value))).assess(b"raw-jpeg"))
+
+    assert module.external_eye_probs(result, get_type("external_eye")) is None
+
+
 def test_close_releases_analyzer_owned_http_client(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
