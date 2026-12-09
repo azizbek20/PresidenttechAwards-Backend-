@@ -225,10 +225,12 @@ class ClaudeExternalEyeAnalyzer:
         assessment = ExternalEyeAssessment.model_validate(parsed)
         if not math.isfinite(assessment.probability):
             raise ClaudeExternalEyeOutputError("probability is not finite")
-        codes = [item.code for item in assessment.findings]
-        if len(codes) != len(EXTERNAL_EYE_CODES) or set(codes) != set(EXTERNAL_EYE_CODES):
-            raise ClaudeExternalEyeOutputError("findings must contain each supported code exactly once")
-        if assessment.gradable:
+        # Same gate as external_eye_probs(): any other answer's findings are never used, so they
+        # must not turn a retake into a 500 (a fundus photo sent as external_eye, 2026-12-09).
+        if assessment.gradable and assessment.image_type == "external_eye":
+            codes = [item.code for item in assessment.findings]
+            if len(codes) != len(EXTERNAL_EYE_CODES) or set(codes) != set(EXTERNAL_EYE_CODES):
+                raise ClaudeExternalEyeOutputError("findings must contain each supported code exactly once")
             total = sum(item.probability for item in assessment.findings)
             # Claude's 21 rounded values sum to 0.98-1.02 (eval 2026-12-08): renormalise those.
             if abs(total - 1.0) > 0.05:
