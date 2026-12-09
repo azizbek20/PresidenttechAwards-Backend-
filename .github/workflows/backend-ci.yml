@@ -3,6 +3,7 @@
 # Gate chain, in order:
 #   lint (ruff + mypy) -> pytest -m "not model and not perf" -> docker build
 #   -> compose up api (mock engine, sqlite) -> scripts/smoke_test.sh -> down
+# and, beside test: lint -> vercel bundle boots (scripts/vercel_bundle_check.sh)
 #
 # NO SECRETS, NO PUSH, NO DEPLOY. Nothing here reads `secrets.*`, logs into a
 # registry, or touches an environment. The API key below is a literal CI value
@@ -119,6 +120,26 @@ jobs:
           path: backend/scripts/out/
           retention-days: 1
           if-no-files-found: error
+
+  # =========================================================================
+  # Vercel deploys a different file set from the one the jobs above test:
+  # backend/ minus .vercelignore, requirements.txt only, Python from
+  # .python-version. #40 passed every other job and crashed production.
+  vercel-bundle:
+    name: vercel bundle boots
+    needs: lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version-file: backend/.python-version
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+
+      - name: start the app from the Vercel upload
+        run: bash scripts/vercel_bundle_check.sh
 
   # =========================================================================
   docker:

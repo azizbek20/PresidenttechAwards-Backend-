@@ -551,3 +551,20 @@ The external-eye eval (PR #43, 298 web photos) found 31 answers (10.4%) rejected
   - That chat answer used all 800 output tokens, so replies can be cut off mid-sentence.
   - `/docs` is public in production.
 - **Gate:** ruff and mypy clean; `774 passed, 1 skipped, 4 deselected`.
+
+## Deploy safeguards after the outage (2026-12-09)
+
+- **Why the outage passed every check.** Tests and Docker see the whole repo; Vercel deploys `backend/` minus `.vercelignore`, installs only `requirements.txt`, and marks a deploy Ready without starting the app. The PR's "Vercel" status was green with "Canceled by Ignored Build Step" (previews are skipped). `.vercelignore` had no code owner, so #40 needed no review. Nothing watched production; a person noticed about 5 hours later.
+- **Before merge:** new CI job `vercel bundle boots` runs `scripts/vercel_bundle_check.sh`.
+  - It rebuilds the upload with git's matcher (`git ls-files -ci --exclude-per-directory=.vercelignore`), on the Python in `.python-version` with only `requirements.txt`.
+  - It imports every `app` module, starts the app, and expects 200 from `/health/live`, `/health/ready` and keyed `/api/v1/analysis/types` (mock engine, no outbound calls).
+  - Proven locally: passes on main (about 45 s); #40's `.vercelignore` fails it with exit 1, listing the three dropped `app/storage/` files, then the production crash `ModuleNotFoundError: No module named 'app.storage'`; dropping `vercel-blob` from `requirements.txt` fails it with `No module named 'vercel'`.
+- **After each push to main:** new workflow `production-check` runs `scripts/check_production.sh`.
+  - Vercel posts no GitHub Deployments here, only the commit status "Vercel", so the script polls that status for the pushed commit, then needs three 200s in a row from production `/health/live`.
+  - Proven locally: main's deploy passes; #40's head (skipped by Vercel) exits 0 with "did not deploy"; a server answering 404 fails with the rollback hint.
+  - It also runs on a PR that edits it, against main's current deploy.
+  - Shortcut: production does not say which deploy answered, so the check could pass against the old deploy if Vercel were slow to move the domain.
+- **Owner review:** `.vercelignore`, `vercel.json`, `.python-version`, `requirements*.txt`, both scripts and `.github/workflows/` are now in CODEOWNERS. This binds write-role collaborators; admins can still bypass the ruleset.
+- **Still open:**
+  - A red check does not block a merge. The ruleset has no required status checks.
+  - Nobody is paged when production breaks outside a deploy. An uptime monitor on `/health/live` would cover that.
