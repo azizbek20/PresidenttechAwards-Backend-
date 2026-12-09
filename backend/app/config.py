@@ -83,6 +83,11 @@ class Settings(BaseSettings):
         default="v2", pattern=r"^[A-Za-z0-9_-]+$", alias="PROMPT_VERSION"
     )
     uncertain_refers: bool = Field(default=True, alias="UNCERTAIN_REFERS")
+    #: External-eye prompt. v2 adds per-finding visible signs and the both-eyes
+    #: rule; it stays opt-in until the eval harness shows it is not worse.
+    external_eye_prompt_version: Literal["v1", "v2"] = Field(
+        default="v1", alias="EXTERNAL_EYE_PROMPT_VERSION"
+    )
 
     # ---- api -------------------------------------------------------------
     eye_api_key: str | None = Field(default=None, alias="EYE_API_KEY")

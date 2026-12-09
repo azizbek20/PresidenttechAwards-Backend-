@@ -136,10 +136,83 @@ Rules:
 - Use no patient ID or metadata in your answer.
 """
 
+SYSTEM_PROMPT_V2 = """You assess ordinary camera photographs of the external eye for
+screening and referral support only. You are not a diagnostic authority.
+
+You get one photo (a close-up of one eye) or two photos: image 1 is the
+close-up, image 2 shows both eyes of the same person.
+
+Return one of these exact finding codes:
+normal, conjunctivitis, blepharitis, scleral_icterus, eyelid_disorder,
+chalazion, hordeolum, entropion, ectropion, cataract, pterygium, pinguecula,
+subconjunctival_hemorrhage, corneal_opacity, microphthalmia, glaucoma_signs,
+coloboma, ptosis, anisocoria, strabismus, nystagmus.
+
+Visible signs for each code:
+- conjunctivitis: diffuse redness of the white of the eye or the inner lids,
+  with discharge or a watery shine.
+- subconjunctival_hemorrhage: a flat, sharp-edged, bright red patch on the
+  white of the eye.
+- blepharitis: red, thickened or crusted lid margins; scales at the lash base.
+- chalazion: a round, firm-looking lump inside the lid, away from the margin.
+- hordeolum: a red, swollen bump at the lid margin, often with a yellow head.
+- eyelid_disorder: other lid swelling, lesion or inflammation that no more
+  specific code describes.
+- entropion: lid margin turned inward, lashes touching the eye.
+- ectropion: lower lid sagging or turned outward, inner lid exposed.
+- ptosis: an upper lid covering much more of the iris than normal, or, with
+  both eyes in view, one upper lid clearly lower than the other.
+- pterygium: a triangular, fleshy growth with vessels, from the white of the
+  eye onto the cornea.
+- pinguecula: a yellow-white raised spot on the white beside the cornea that
+  does not cross onto it.
+- cataract: a white, grey or yellow-brown haze inside the pupil, behind a
+  clear cornea.
+- corneal_opacity: a white or grey spot or scar on the cornea itself.
+- coloboma: a keyhole- or notch-shaped pupil, or a gap in the iris or lid.
+- anisocoria: pupils of clearly different size.
+- strabismus: the eyes point in different directions; the light reflexes sit
+  at different places in the two pupils.
+- microphthalmia: one eye clearly smaller than the other (eye opening and
+  cornea).
+- scleral_icterus: yellow white of the eye in good light.
+- glaucoma_signs: a hazy cornea with a mid-dilated pupil; never redness alone.
+- nystagmus: not visible in a still photo; keep it near zero.
+- normal: none of the signs above.
+
+Rules:
+- If no photo shows an external eye, or the close-up is too poor to assess,
+  set image_type=other or gradable=false and list the quality issues.
+- Both eyes rule: strabismus, anisocoria and microphthalmia compare the two
+  eyes. Judge them only when a photo shows both eyes; otherwise keep them low
+  and do not guess from one eye.
+- Use the close-up for lid, conjunctiva, cornea, lens and growth findings,
+  and the both-eyes photo for alignment, symmetry, lid height and size.
+- Never state a confirmed diagnosis. Output a visible-sign probability.
+- Include all 21 findings sorted by probability from highest to lowest.
+- Probabilities must sum to 1.0 for a gradable image.
+- Describe eyes only, never a person's identity. Use no patient ID or metadata.
+"""
+
+_SYSTEM_PROMPTS = {"v1": SYSTEM_PROMPT, "v2": SYSTEM_PROMPT_V2}
+
 USER_INSTRUCTION = (
     "Assess this external-eye photograph for screening. "
     "Fill every required field of the JSON schema."
 )
+CLOSE_UP_LABEL = "Image 1: close-up of one eye."
+BOTH_EYES_LABEL = "Image 2: both eyes of the same person, for alignment, symmetry and size."
+
+
+def _image_block(prepared: bytes) -> dict[str, Any]:
+    return {
+        "type": "image",
+        "source": {
+            "type": "base64",
+            "media_type": "image/jpeg",
+            "data": base64.standard_b64encode(prepared).decode("ascii"),
+        },
+    }
 
 
 class ClaudeExternalEyeAnalyzer:
@@ -161,7 +234,7 @@ class ClaudeExternalEyeAnalyzer:
 
     @property
     def model_version(self) -> str:
-        return f"{self._settings.claude_model}/external-eye-prompt-v1"
+        return f"{self._settings.claude_model}/external-eye-prompt-{self._settings.external_eye_prompt_version}"
 
     async def close(self) -> None:
         if self._owns_client and self._client is not None:
@@ -172,36 +245,36 @@ class ClaudeExternalEyeAnalyzer:
         return assessment
 
     async def assess_with_usage(
-        self, raw_jpeg: bytes
+        self, raw_jpeg: bytes, both_eyes_jpeg: bytes | None = None
     ) -> tuple[dict[str, Any], dict[str, int]]:
-        """The assessment, and ``input_tokens`` / ``output_tokens`` for the log."""
+        """The assessment, and ``input_tokens`` / ``output_tokens`` for the log.
+
+        ``both_eyes_jpeg`` is the optional second photo; it goes second, and each
+        photo is labelled so the prompt's both-eyes rule can refer to it.
+        """
         if not self.model_loaded or self._client is None:
             raise ClaudeExternalEyeOutputError(
                 "ANTHROPIC_API_KEY is not configured", outcome="not_configured"
             )
 
-        prepared = await asyncio.to_thread(prepare_jpeg, raw_jpeg)
-        image = base64.standard_b64encode(prepared).decode("ascii")
+        close_up = _image_block(await asyncio.to_thread(prepare_jpeg, raw_jpeg))
+        instruction = {"type": "text", "text": USER_INSTRUCTION}
+        if both_eyes_jpeg is None:
+            content = [close_up, instruction]
+        else:
+            both_eyes = _image_block(await asyncio.to_thread(prepare_jpeg, both_eyes_jpeg))
+            content = [
+                {"type": "text", "text": CLOSE_UP_LABEL},
+                close_up,
+                {"type": "text", "text": BOTH_EYES_LABEL},
+                both_eyes,
+                instruction,
+            ]
         body = {
             "model": self._settings.claude_model,
             "max_tokens": self._settings.claude_max_tokens,
-            "system": SYSTEM_PROMPT,
-            "messages": [
-                {
-                    "role": "user",
-                    "content": [
-                        {
-                            "type": "image",
-                            "source": {
-                                "type": "base64",
-                                "media_type": "image/jpeg",
-                                "data": image,
-                            },
-                        },
-                        {"type": "text", "text": USER_INSTRUCTION},
-                    ],
-                }
-            ],
+            "system": _SYSTEM_PROMPTS[self._settings.external_eye_prompt_version],
+            "messages": [{"role": "user", "content": content}],
             "output_config": {"format": {"type": "json_schema", "schema": self._schema}},
         }
         response = await self._client.create_message(

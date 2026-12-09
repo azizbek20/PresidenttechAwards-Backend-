@@ -60,6 +60,7 @@ _D_PERSISTENCE = "Natija saqlanmadi — qayta urining"
 _D_MODEL = "Bu tahlil turi uchun model tayyor emas — administratorga murojaat qiling"
 _D_NOT_FOUND = "So'ralgan yozuv topilmadi"
 _D_BODY_SITE = "Tana qismi nomi juda uzun (64 belgidan oshmasin)"
+_D_BOTH_EYES = "Ikkala ko'z rasmi faqat tashqi ko'z tahlili uchun yuboriladi"
 
 
 def _utc_now() -> datetime:
@@ -115,12 +116,12 @@ def _persist(**kwargs: Any) -> dict[str, Any]:
 
 
 async def _assess_external_eye(
-    model: ClaudeExternalEyeAnalyzer, raw: bytes, analysis_id: str
+    model: ClaudeExternalEyeAnalyzer, raw: bytes, analysis_id: str, both_eyes: bytes | None = None
 ) -> dict[str, Any]:
     """One Claude call, and its ``claude_call`` line on every outcome."""
     started = time.perf_counter()
     try:
-        assessment, usage = await model.assess_with_usage(raw)
+        assessment, usage = await model.assess_with_usage(raw, both_eyes)
     except (Exception, asyncio.CancelledError) as exc:
         log_claude_call(
             logger,
@@ -171,6 +172,7 @@ async def analyze(
     analysis_type: str = Form(...),
     patient_id: str | None = Form(default=None),
     body_site: str | None = Form(default=None),
+    file_both_eyes: UploadFile | None = File(default=None),  # noqa: B008
 ) -> AnalyzeResponse:
     settings = get_settings()
 
@@ -181,6 +183,8 @@ async def analyze(
     body_site = _clean(body_site)
     if body_site is not None and len(body_site) > 64:
         raise ApiError(422, "validation_error", _D_BODY_SITE)
+    if file_both_eyes is not None and atype.code != "external_eye":
+        raise ApiError(422, "validation_error", _D_BOTH_EYES)
 
     raw = await _read_capped(request, file, settings.max_upload_bytes)
     if storage.sniff_ext(raw) is None:
@@ -188,6 +192,12 @@ async def analyze(
     img = preprocessing.load_rgb(raw)
     if img is None:
         raise ApiError(400, "invalid_image", _D_INVALID_IMAGE)
+    # shortcut: the both-eyes photo goes to Claude only and is not stored; store it if audits need it.
+    both_eyes: bytes | None = None
+    if file_both_eyes is not None:
+        both_eyes = await _read_capped(request, file_both_eyes, settings.max_upload_bytes)
+        if storage.sniff_ext(both_eyes) is None or preprocessing.load_rgb(both_eyes) is None:
+            raise ApiError(400, "invalid_image", _D_INVALID_IMAGE)
 
     # Model gate before any state is read or written (same reasoning as C9 in
     # predict.py: a shadow deployment must never replay a stored mock result).
@@ -218,7 +228,10 @@ async def analyze(
             raise ApiError(503, "model_unavailable", _D_MODEL) from exc
         model_version = analysis_model.model_version
 
-    content_sha256 = hashlib.sha256(raw).hexdigest()
+    digest = hashlib.sha256(raw)
+    if both_eyes is not None:  # a new both-eyes photo is a new analysis, not a replay
+        digest.update(both_eyes)
+    content_sha256 = digest.hexdigest()
     try:
         stored = await run_in_threadpool(
             _find_duplicate,
@@ -257,7 +270,7 @@ async def analyze(
                     from app.analysis.claude_analyzer import external_eye_probs
 
                     assessment = await _assess_external_eye(
-                        external_eye_model, raw, analysis_id
+                        external_eye_model, raw, analysis_id, both_eyes
                     )
                     probs = external_eye_probs(assessment, atype)
                 else:
