@@ -458,8 +458,23 @@ The external-eye eval (PR #43, 298 web photos) found 31 answers (10.4%) rejected
 ## Non-eye photo sent as external_eye: 500 instead of ungradable (2026-12-09)
 
 - **Report (Komiljon, production, 04:46 and 04:48 UTC):** an IDRiD fundus JPEG (2000×1328, 323 KB) sent from the app (1.1.1-rc1) to `POST /api/v1/analyze` as `external_eye` returned `500 inference_error` twice, after 6–8 s. Expected: `risk_level=ungradable` (retake). The photo stayed in Blob both times.
-- **Cause (from the code):** `external_eye_probs()` ignores the findings of any answer that is not `gradable` with `image_type="external_eye"`. But `assess_with_usage()` still required all 21 codes for every answer, plus a probability sum of 1.0 and a matching top finding whenever `gradable` was true. A sharp non-eye photo can come back as `image_type=other, gradable=true` with every probability 0. That answer fails the sum check (`claude_analyzer.py:235`), and the result is a 500. The external-eye eval (PR #43) had no non-eye photos, so no real answer had taken this path.
-- **Not confirmed from production yet:** nobody read the Vercel logs for those minutes (Hobby keeps them 1 hour), and no real Claude call was made for this fix. In the JSON line `analysis inference failed (external_eye)`, `where` names the raising line: `:235` for the sum check, `:230` for the completeness check.
+- **Cause (from the code):** `external_eye_probs()` ignores the findings of any answer that is not `gradable` with `image_type="external_eye"`. But `assess_with_usage()` still required all 21 codes for every answer, plus a probability sum of 1.0 and a matching top finding whenever `gradable` was true. Two answers to a non-eye photo turn into a 500:
+  - `image_type=other` with fewer than 21 findings fails the completeness check (`claude_analyzer.py:230`). Real Claude produced this answer (see below).
+  - `image_type=other, gradable=true` with every probability 0 fails the sum check (`:235`). The tests use this shape, but no real call has produced it.
+
+  The top-finding and probability checks (`:239`, `:241`) sit behind the same gate, and no real call has failed them. The external-eye eval (PR #43) had no non-eye photos, so no real answer had taken this path before.
+- **Reproduced with real Claude (local A/B, 2026-12-09, 6 billed calls):**
+  - **Setup:** two local servers, one built from `main` at `b9220a7` (the code production runs) and one from this branch. Both used `EYE_MODE=shadow`, `EYE_MODEL_SOURCE=claude`, `claude-sonnet-5-5`, external-eye prompt v1, `DEDUP_WINDOW_MIN=0`, and scratch SQLite and storage.
+  - **Photos:** IDRiD test photos 013, 058 and 073, resized to 2000×1328 like the reported photo. Each server received all three as `external_eye`.
+  - **`main`:** IDRiD_058 returned `500 inference_error` after 2.9 s; `where` was `claude_analyzer.py:230`. The other two returned 200 `ungradable`.
+  - **Branch:** all three returned 200 `ungradable`, with no findings and the retake advice.
+  - **Image type:** five of the six `claude_call` lines logged `image_type=other`. The failing call logged none. Its answer is inferred from the branch's run of the same photo: `other` with 175 output tokens, against 745–1331 for answers that list all 21 findings.
+  - **What this shows:** real Claude returns an answer that `main` rejects, through a check that the fix now gates. The three green results alone prove little, because `main` also passed 2 of the 3 photos without the fix. The contract tests fix that answer shape to 200 `ungradable`.
+- **Not confirmed from production:**
+  - Nobody read the Vercel logs for 04:46 and 04:48 (Hobby keeps them 1 hour).
+  - The photos above are IDRiD reconstructions, not Komiljon's bytes.
+  - The local failure took 2.9 s, where his took 6–8 s.
+  - In the JSON line `analysis inference failed (external_eye)`, `where` names the line that raised.
 - **Fix:** the completeness, sum, top-finding and probability checks now run under the same gate as `external_eye_probs()`. Every answer whose findings are used is checked exactly as before.
 - **Tests first (`3cecdde`):**
   - Four unit shapes: `other`+gradable with sum 0; `other`+gradable with no findings; `other`+ungradable with no findings; `external_eye`+ungradable with 3 findings.
