@@ -39,6 +39,7 @@ import app.db.base as db_base
 import app.inference.preprocess as preprocessing
 import app.inference.quality as quality_gate
 from app.api.deps import engine_for, fill_additive_keys, semaphore_for
+from app.api.failed_uploads import record_failed_upload
 from app.config import Settings, get_settings
 from app.core import observability
 from app.core.errors import ApiError
@@ -330,54 +331,66 @@ async def run_screening(
         logger.exception("failed to write the original image for exam %s", exam_id)
         raise ApiError(500, "inference_error", _D_INFERENCE) from exc
 
-    # ---- 5. quality gate, on the FULL image, before any crop -------------
-    report = await run_in_threadpool(quality_gate.assess, img, settings)
+    try:
+        # ---- 5. quality gate, on the FULL image, before any crop -------------
+        report = await run_in_threadpool(quality_gate.assess, img, settings)
 
-    # ---- 6. inference, only when the gate passed -------------------------
-    # Two engine kinds (plan §3.6): a `wants_jpeg` engine (Claude) is awaited
-    # with the uploaded bytes and nothing else — never patient_id or eye; the
-    # mock still receives the normalised tensor.
-    wants_jpeg = bool(getattr(engine, "wants_jpeg", False))
-    pred: Prediction | None = None
-    claude_pred: ClaudePrediction | None = None
-    # The C9 gate ran at 3c, before dedup and before anything was written.
-    if report.ok:
-        try:
-            if wants_jpeg:
-                claude = cast("ClaudeEngine", engine)
-                # `async with` (not acquire/release): a client that navigates
-                # away mid-request is cancelled here, and the permit must still
-                # come back or the server dies of slow permit exhaustion (C16).
-                async with semaphore_for(request.app):
-                    started = time.perf_counter()
-                    try:
-                        claude_pred = await claude.assess(raw)
-                    except (Exception, asyncio.CancelledError) as exc:
-                        log_claude_call(
-                            logger,
-                            exc=exc,
-                            task="fundus",
-                            exam_id=exam_id,
-                            model_version=claude.model_version,
-                            latency_ms=ms_since(started),
-                        )
-                        raise
-            else:
-                tensor = await run_in_threadpool(
-                    _to_tensor, img, settings.engine_input_size
-                )
-                tensor_engine = cast(InferenceEngine, engine)
-                async with semaphore_for(request.app):
-                    pred = await run_in_threadpool(tensor_engine.predict, tensor)
-        except ModelUnavailable as exc:
-            raise ApiError(503, "model_unavailable", _D_MODEL) from exc
-        except ApiError:
-            raise
-        except Exception as exc:
-            # No fallback verdict: an API error, timeout, refusal or invalid
-            # model output is a 500 and nothing is persisted (CLAUDE.md).
-            logger.exception("inference failed for exam %s", exam_id)
-            raise ApiError(500, "inference_error", _D_INFERENCE) from exc
+        # ---- 6. inference, only when the gate passed -------------------------
+        # Two engine kinds (plan §3.6): a `wants_jpeg` engine (Claude) is awaited
+        # with the uploaded bytes and nothing else — never patient_id or eye; the
+        # mock still receives the normalised tensor.
+        wants_jpeg = bool(getattr(engine, "wants_jpeg", False))
+        pred: Prediction | None = None
+        claude_pred: ClaudePrediction | None = None
+        # The C9 gate ran at 3c, before dedup and before anything was written.
+        if report.ok:
+            try:
+                if wants_jpeg:
+                    claude = cast("ClaudeEngine", engine)
+                    # `async with` (not acquire/release): a client that navigates
+                    # away mid-request is cancelled here, and the permit must still
+                    # come back or the server dies of slow permit exhaustion (C16).
+                    async with semaphore_for(request.app):
+                        started = time.perf_counter()
+                        try:
+                            claude_pred = await claude.assess(raw)
+                        except (Exception, asyncio.CancelledError) as exc:
+                            log_claude_call(
+                                logger,
+                                exc=exc,
+                                task="fundus",
+                                exam_id=exam_id,
+                                model_version=claude.model_version,
+                                latency_ms=ms_since(started),
+                            )
+                            raise
+                else:
+                    tensor = await run_in_threadpool(
+                        _to_tensor, img, settings.engine_input_size
+                    )
+                    tensor_engine = cast(InferenceEngine, engine)
+                    async with semaphore_for(request.app):
+                        pred = await run_in_threadpool(tensor_engine.predict, tensor)
+            except ModelUnavailable as exc:
+                raise ApiError(503, "model_unavailable", _D_MODEL) from exc
+            except ApiError:
+                raise
+            except Exception as exc:
+                # No fallback verdict: an API error, timeout, refusal or invalid
+                # model output is a 500 and nothing is persisted (CLAUDE.md).
+                logger.exception("inference failed for exam %s", exam_id)
+                raise ApiError(500, "inference_error", _D_INFERENCE) from exc
+    except Exception as exc:
+        # Nothing is written before _persist, so record why this photo has no row.
+        await record_failed_upload(
+            exc,
+            upload_id=exam_id,
+            route="predict",
+            analysis_type=None,
+            image_path=image_url,
+            content_sha256=content_sha256,
+        )
+        raise
 
     # ---- 7. verdict (threshold lives server-side, only here) -------------
     if wants_jpeg:
