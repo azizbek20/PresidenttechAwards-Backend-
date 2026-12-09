@@ -228,7 +228,7 @@ Every error is `{"error": "<code>", "detail": "<short Uzbek text>"}`. **Show `de
 
 - `HEAD /` → **204**, no key needed. Any HTTP response means "online".
 - `GET /health` → 200 when the process is up.
-- `GET /health/ready` → 200 `{"status": "ready", "checks": {"database": true, "storage": true, "model": true}}`, or **503** when something isn't ready.
+- `GET /health/ready` → 200 `{"status": "ready", "checks": {"database": true, "storage": true, "model": true, "claude": true}}`, or **503** when something isn't ready. `claude` appears when the server uses Claude, as production does: the server sends Claude one tiny request at most once a minute and reuses the answer. Do not poll this endpoint to keep the server awake; use `HEAD /` or `GET /health/live`.
 
 ---
 
