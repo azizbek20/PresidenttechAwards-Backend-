@@ -567,4 +567,5 @@ The external-eye eval (PR #43, 298 web photos) found 31 answers (10.4%) rejected
 - **Owner review:** `.vercelignore`, `vercel.json`, `.python-version`, `requirements*.txt`, both scripts and `.github/workflows/` are now in CODEOWNERS. This binds write-role collaborators; admins can still bypass the ruleset.
 - **Still open:**
   - A red check does not block a merge. The ruleset has no required status checks.
+    Closed the same day: `vercel bundle boots` is now a required status check on main, and backend CI runs on every PR so that check always reports.
   - Nobody is paged when production breaks outside a deploy. An uptime monitor on `/health/live` would cover that.
