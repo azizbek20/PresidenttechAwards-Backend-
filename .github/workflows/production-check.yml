@@ -1,0 +1,48 @@
+# EYE DETECT AI — does production answer after each deploy?
+#
+# Vercel marks a deploy Ready without starting the app, so a crash on start
+# passes every other check (2026-12-09: #40, about 5 hours down). After a push
+# to main this waits for Vercel's deploy of that commit and calls production.
+# A failure marks the commit red and GitHub notifies whoever pushed (merged).
+#
+# No secrets: it reads the commit's public statuses and calls a public URL.
+
+name: production-check
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "backend/**"
+      - ".github/workflows/production-check.yml"
+  # A PR that changes this check runs it against main's current deploy.
+  pull_request:
+    paths:
+      - ".github/workflows/production-check.yml"
+      - "backend/scripts/check_production.sh"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  statuses: read
+
+concurrency:
+  group: production-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  live:
+    name: production answers after deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: wait for Vercel, then call /health/live
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.pull_request.base.sha || github.sha }}
+        run: bash scripts/check_production.sh "$SHA"

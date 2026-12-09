@@ -365,6 +365,21 @@ After deploying, run the live check:
 bash scripts/smoke_claude.sh https://<project>.vercel.app "$EYE_API_KEY" eval/manual
 ```
 
+Vercel marks a deploy Ready without starting the app, so two checks guard
+each deploy (2026-12-09: a `.vercelignore` line took production down for
+about 5 hours while every check stayed green):
+
+* **Before merge:** CI's `vercel bundle boots` job runs
+  `scripts/vercel_bundle_check.sh`. It starts the app from exactly the files
+  Vercel uploads, with only `requirements.txt` installed.
+* **After each push to main:** the `production-check` workflow runs
+  `scripts/check_production.sh`. It waits for Vercel's deploy of the commit
+  and calls `/health/live`. A failure marks the commit red.
+
+If production breaks, roll back first: Vercel → Deployments → the last good
+deploy → Instant Rollback. Then fix it. After a rollback, Vercel stops
+promoting new deploys to production until one is promoted by hand.
+
 ---
 
 ## 7. Next phase — deliberately NOT built now (C7)

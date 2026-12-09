@@ -1,8 +1,9 @@
-# Changes to what the model is told, what it is shown, and how its answer
-# becomes a verdict need the owner's review (branch ruleset on main:
-# code-owner review required, 0 approvals for everything else).
-# Production's PROMPT_VERSION stays a Vercel variable only the owner changes.
+# The paths below need the owner's review (branch ruleset on main:
+# code-owner review required, 0 approvals for everything else; admins can
+# bypass it). Production's PROMPT_VERSION stays a Vercel variable only the
+# owner changes.
 
+# What the model is told, what it is shown, and how its answer becomes a verdict.
 /backend/app/inference/prompts/          @azizbek20
 /backend/app/inference/fewshot/          @azizbek20
 /backend/app/inference/claude_engine.py  @azizbek20
@@ -11,3 +12,14 @@
 /backend/app/analysis/catalog.py         @azizbek20
 /backend/app/config.py                   @azizbek20
 /.github/CODEOWNERS                      @azizbek20
+
+# How the backend ships: what Vercel uploads, installs and runs, and the checks
+# that catch a broken upload. #40's .vercelignore took production down for
+# about 5 hours on 2026-12-09.
+/backend/.vercelignore                   @azizbek20
+/backend/vercel.json                     @azizbek20
+/backend/.python-version                 @azizbek20
+/backend/requirements*.txt               @azizbek20
+/backend/scripts/vercel_bundle_check.sh  @azizbek20
+/backend/scripts/check_production.sh     @azizbek20
+/.github/workflows/                      @azizbek20
