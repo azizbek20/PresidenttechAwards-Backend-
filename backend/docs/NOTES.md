@@ -522,3 +522,12 @@ The external-eye eval (PR #43, 298 web photos) found 31 answers (10.4%) rejected
   - Also checked on Postgres 17: the DDL, inserts from both routes, and a too-long value (the record is skipped, the original error stands).
 - **Tests first:** `4c29e42`, `2da6065` and `7f313d6` add tests that failed before their fixes (`5a58dc5`, `616dc3b`, `43e4550`). `54ab8db` adds one test that failed before `3e13bb9` (the 2 s limit) and six that pin behaviour that was already right. The fix commits touch no tests.
 - **Gate:** ruff and mypy clean; `767 passed, 1 skipped, 4 deselected`.
+
+## Production down after #40: `.vercelignore` dropped `app/storage/` (2026-12-09)
+
+- **What happened:** #40 added `backend/.vercelignore` with `storage/`. With no leading slash, a pattern matches that folder name at any depth, so Vercel uploaded the API without `app/storage/`. From the 17:50 (+05) deploy on, every request failed on import with `ModuleNotFoundError: No module named 'app.storage'` (`FUNCTION_INVOCATION_FAILED`, 500 on `/health` too). CI stayed green: no check builds the Vercel bundle.
+- **Fix:** anchor every folder pattern to the backend root (`/storage/`, `/models/`, `/eval/`, `/tests/`, `/docs/`, `/admin/`, `/venv/`, `/.venv/`). Git's own matcher (`git ls-files -ci --exclude-per-directory=.vercelignore`) then drops nothing under `app/`.
+- **Offline proof:** the tracked files minus the ignored ones, copied to a clean folder, then `import app.main`. With the old file: `No module named 'app.storage'`, the production error. With the fix: imports, and `/health` answers 200 from that copy.
+- **Guard:** `tests/unit/test_vercelignore.py` fails if an unanchored pattern drops any file under `app/`. It failed before the fix (`35727e1`), passes after (`d2ba55a`).
+- **Still open:** `/models/` keeps `backend/models/` out of the bundle, so a skin model placed there (the skin branch's plan) would not reach Vercel.
+- **Gate:** ruff and mypy clean; `770 passed, 1 skipped, 4 deselected`.
